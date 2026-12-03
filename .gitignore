@@ -48,5 +48,12 @@ google-services.json
 *.apkm
 *.xapk
 
-# Claude Code agent worktrees
-.claude/
+# shiroikuma fork: CLAUDE.md and .claude/skills ARE committed; only the local settings, the
+# agent worktrees and the scratch directory stay out.
+.claude/settings.local.json
+.claude/worktrees/
+.scratch/
+
+# shiroikuma fork: signing material stays local (the keystore itself lives outside the tree)
+keystore.properties
+*.pw
