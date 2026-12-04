@@ -1,5 +1,9 @@
 package shiroikuma.kuruma
 
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.foundation.layout.offset
 import androidx.compose.ui.unit.Dp
@@ -130,7 +134,7 @@ fun SkPhoneTheme(content: @Composable () -> Unit) {
  * The fork's car theme, built from the roles as they are now. [context] finds an imported font;
  * without one (the registry's entry, which only names the theme) the default family stands in.
  */
-fun skCarTheme(context: Context? = null, barWidth: Dp = skBarWidth()): CarThemeSpec {
+fun skCarTheme(context: Context? = null): CarThemeSpec {
     val scheme = carScheme()
     val colors = carColors()
     val family = context?.let { SkFonts.family(it, SkUi.font(SkFont.CAR_TEXT)) } ?: FontFamily.Default
@@ -145,7 +149,7 @@ fun skCarTheme(context: Context? = null, barWidth: Dp = skBarWidth()): CarThemeS
         nightColors = colors,
         typography = CarTypography.sk(family, family, (weight - 100).coerceAtLeast(100), weight, SkUi.size(SkSize.CAR_TEXT_SCALE) / 100f),
         shapes = CarShapes,
-        dimens = CarDimens(cardRadius = SkUi.dp(SkSize.CAR_CARD_RADIUS), railWidth = barWidth),
+        dimens = CarDimens(cardRadius = SkUi.dp(SkSize.CAR_CARD_RADIUS), gutter = SkUi.dp(SkSize.CAR_GUTTER), railWidth = SkUi.dp(SkSize.CAR_BAR_WIDTH)),
         cardBorder = SkUi.dp(SkSize.CAR_CARD_FRAME),
     )
 }
@@ -157,9 +161,7 @@ fun liveCarTheme(theme: CarThemeSpec): CarThemeSpec {
     val context = LocalContext.current
     SkUi.init(context)
     val revision = SkUi.revision
-    // The bar is divided by the control scale here, because the theme's measures are multiplied by it.
-    val bar = skBarWidthLive() / net.prototux.aare.ui.theme.LocalCarControlScale.current.coerceAtLeast(0.1f)
-    return remember(revision, bar) { skCarTheme(context, bar) }
+    return remember(revision) { skCarTheme(context) }
 }
 
 /** The frame every button of the car screen gets in the fork's theme; nothing in upstream's themes. */
@@ -179,43 +181,33 @@ fun SkBar(horizontal: Boolean = false, onRight: Boolean = false, content: @Compo
     if (!LocalSkActive.current) { content(); return }
     val d = net.prototux.aare.ui.theme.LocalCarDimens.current
     val scale = net.prototux.aare.ui.theme.LocalCarControlScale.current
-    // A button grows with its icon: the icon's size is never held back by the button's.
-    val button = minOf(maxOf(SkUi.dp(SkSize.CAR_BAR_BUTTON) * scale, d.iconSize * skBarIconScale()), d.railWidth)
+    val place = remember(horizontal, onRight) { SkBarPlace(horizontal, onRight) }
+    // A button grows with its icon; the bar keeps its set width and cuts what does not fit.
+    val button = maxOf(SkUi.dp(SkSize.CAR_BAR_BUTTON) * scale, d.iconSize * skBarIconScale())
     CompositionLocalProvider(
         LocalSkBar provides true,
-        // 0 % stands at the screen's edge, 100 % at the edge towards the content.
-        LocalSkBarAlign provides ((SkUi.size(SkSize.CAR_BAR_ALIGN) - 50) / 50f).let { b ->
-            if (horizontal) BiasAlignment(0f, -b) else BiasAlignment(if (onRight) -b else b, 0f)
-        },
+        LocalSkBarPlace provides place,
+        LocalSkBarAlign provides place.align(SkBarKind.APPS),
         net.prototux.aare.ui.theme.LocalCarDimens provides d.copy(touchTarget = button, iconSize = d.iconSize * skBarIconScale()),
         content = content,
     )
 }
 
-/** The bar's width: the set one, or the icon's size where that is larger. */
-fun skBarWidth(): Dp = maxOf(SkUi.dp(SkSize.CAR_BAR_WIDTH), CarDimens().iconSize * (SkUi.size(SkSize.CAR_BAR_ICON) / 100f))
+private fun SkBarPlace.align(kind: SkBarKind): Alignment = bias(kind).let { if (horizontal) BiasAlignment(0f, it) else BiasAlignment(it, 0f) }
+
+/** Where an item of [kind] stands inside a box of its own, such as the bell in its circle. */
+@Composable
+fun skBarAlign(kind: SkBarKind): Alignment = LocalSkBarPlace.current?.align(kind) ?: Alignment.Center
 
 /**
- * The bar's width as it is drawn: [skBarWidth], or the clock's where the clock is wider, so that
- * the clock is never cut. The widest digit stands in for every digit of the time.
+ * An item of the fork's bar: it keeps its own size whatever the bar's width, stands across the bar
+ * at the position of its [kind], and is cut by the bar where it does not fit. Nothing elsewhere.
  */
-@Composable
-fun skBarWidthLive(): Dp {
-    val context = LocalContext.current
-    val measurer = androidx.compose.ui.text.rememberTextMeasurer()
-    val density = androidx.compose.ui.platform.LocalDensity.current
-    val revision = SkUi.revision
-    val fonts = SkUi.fontRevision
-    val clock = remember(revision, fonts, density) {
-        val style = TextStyle(
-            fontFamily = SkFonts.family(context, SkUi.font(SkFont.CAR_CLOCK)),
-            fontSize = androidx.compose.ui.unit.TextUnit(SkUi.size(SkSize.CAR_CLOCK_SIZE).toFloat(), androidx.compose.ui.unit.TextUnitType.Sp),
-            fontWeight = FontWeight(SkUi.size(SkSize.CAR_CLOCK_WEIGHT)),
-        )
-        val px = (0..9).maxOf { d -> measurer.measure("$d$d:$d$d", style, maxLines = 1, softWrap = false).size.width }
-        with(density) { px.toDp() } + 2.dp
-    }
-    return maxOf(skBarWidth(), clock)
+fun Modifier.skBarItem(kind: SkBarKind): Modifier = composed {
+    val place = LocalSkBarPlace.current ?: return@composed this
+    val bias = place.bias(kind)
+    if (place.horizontal) fillMaxHeight().wrapContentHeight(BiasAlignment.Vertical(bias), unbounded = true)
+    else fillMaxWidth().wrapContentWidth(BiasAlignment.Horizontal(bias), unbounded = true)
 }
 
 /**
@@ -243,6 +235,25 @@ fun skBarIconScale(): Float = if (LocalSkActive.current) SkUi.size(SkSize.CAR_BA
 /** The padding at the bar's two ends in the fork's theme; [upstream]'s own otherwise. */
 @Composable
 fun skBarPadding(upstream: Dp): Dp = if (LocalSkActive.current) SkUi.dp(SkSize.CAR_BAR_PADDING) else upstream
+
+/**
+ * The width of a side card of the home screen's automatic layout as a share of the big card's: in
+ * the fork's theme `CAR_SIDE_WIDTH` per cent (a third card keeps upstream's proportion to the
+ * second); null, upstream's own weights, otherwise. A saved layout has its own sizes.
+ */
+@Composable
+fun skSideScale(): Float? = if (LocalSkActive.current) SkUi.size(SkSize.CAR_SIDE_WIDTH) / 100f else null
+
+/** The gap between the bar's items in the fork's theme, one measure for all of them; [upstream]'s own otherwise. */
+@Composable
+fun skBarGap(upstream: Dp): Dp = if (LocalSkActive.current) SkUi.dp(SkSize.CAR_BAR_GAP) else upstream
+
+/**
+ * In the fork's theme the bar keeps every item whatever the screen's size: it has its own measures
+ * and cuts what does not fit, so upstream's dropping of items on a low or narrow screen is not used.
+ */
+@Composable
+fun skBarKeepsAll(): Boolean = LocalSkActive.current
 
 /**
  * The ground of a button upstream fills with the accent. In the fork's theme nothing is filled:

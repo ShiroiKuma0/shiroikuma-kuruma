@@ -977,7 +977,11 @@ internal fun defaultDashLayout(
     isVisible: (String) -> Boolean = { true },
     fallbackCardId: String = DashCard.MAP.id,
     mapBig: Boolean = false,
+    /** 白い熊: the width of a side card as a share of the big card's (CAR_SIDE_WIDTH); null keeps upstream's weights. */
+    sideScale: Float? = null,
 ): DashNode {
+    // 白い熊: a side card's weight beside a big card of weight [bigWeight].
+    fun side(upstream: Float, bigWeight: Float) = if (sideScale == null) upstream else (bigWeight * sideScale * upstream).coerceAtLeast(0.01f)
     val g = gutterDp.coerceAtLeast(0f)
     val shape = dashboardLayout(widthDp, heightDp, g)
     val maxSlots = if (shape == DashLayout.NARROW) 2 else 3
@@ -1032,7 +1036,7 @@ internal fun defaultDashLayout(
         }
         DashLayout.THREE_COLUMNS -> {
             // Up to three cards side by side (1.6 : 1.0 : 0.9).
-            val byRank = listOf(BIG_WEIGHT, MEDIA_WEIGHT, THIRD_WEIGHT)
+            val byRank = listOf(BIG_WEIGHT, side(MEDIA_WEIGHT, BIG_WEIGHT), side(THIRD_WEIGHT, BIG_WEIGHT)) // 白い熊
             normalizeTree(DashNode.Split(SplitAxis.HORIZONTAL, cards.map(::leaf), cards.indices.map { byRank[rank(it)] }))
         }
         DashLayout.BIG_AND_STACKED -> {
@@ -1045,7 +1049,7 @@ internal fun defaultDashLayout(
             }
             val bigLeaf = leaf(cards[big])
             val children = if (bigFirst) listOf(bigLeaf, column) else listOf(column, bigLeaf)
-            val weights = if (bigFirst) listOf(1.65f, 1f) else listOf(1f, 1.65f)
+            val weights = side(1f, 1.65f).let { if (bigFirst) listOf(1.65f, it) else listOf(it, 1.65f) } // 白い熊
             normalizeTree(DashNode.Split(SplitAxis.HORIZONTAL, children, weights))
         }
     }

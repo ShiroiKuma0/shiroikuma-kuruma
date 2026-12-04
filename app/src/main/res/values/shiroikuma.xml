@@ -199,8 +199,13 @@
     <string name="sk_size_car_bar_width">Bar: width</string>
     <string name="sk_size_car_bar_padding">Bar: padding at its ends</string>
     <string name="sk_size_car_bar_button">Bar: button size</string>
+    <string name="sk_size_car_bar_gap">Bar: gap between items</string>
     <string name="sk_size_car_bar_icon">Bar: icon size</string>
-    <string name="sk_size_car_bar_align">Bar: position of the items (0 % = screen edge)</string>
+    <string name="sk_size_car_bar_clock_align">Bar: position of the clock (0 % = screen edge)</string>
+    <string name="sk_size_car_bar_status_align">Bar: position of battery, weather, network and bell (0 % = screen edge)</string>
+    <string name="sk_size_car_bar_align">Bar: position of the app icons (0 % = screen edge)</string>
+    <string name="sk_size_car_gutter">Cards: gap around and between</string>
+    <string name="sk_size_car_side_width">Cards: width of the side cards (% of the big card)</string>
     <string name="sk_size_car_bar_frame">Bar buttons: frame width</string>
     <string name="sk_ui_sec_backup">Export / Import</string>
     <string name="sk_backup_open">Export / Import</string>
