@@ -78,7 +78,7 @@ object VoipCalls {
      */
     fun place(context: Context, target: VoipTarget): Boolean {
         if (startBlocked(context)) {
-            Log.w(TAG, "the phone is locked or AARE isn't in front: ${target.app.packageName} can't start the call")
+            Log.w(TAG, "the phone is locked or 白い熊 車 isn't in front: ${target.app.packageName} can't start the call")
             return false
         }
         val intent = Intent(Intent.ACTION_VIEW)

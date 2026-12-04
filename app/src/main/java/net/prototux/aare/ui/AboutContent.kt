@@ -4,9 +4,9 @@ import net.prototux.aare.R
 
 /** The project's own links, for the About screen. Not translatable: URLs, not UI text. */
 object AboutLinks {
-    const val REPOSITORY = "https://github.com/prototux/AARE"
-    const val ISSUES = "https://github.com/prototux/AARE/issues"
-    const val DISCUSSIONS = "https://github.com/prototux/AARE/discussions"
+    const val REPOSITORY = "https://github.com/ShiroiKuma0/shiroikuma-kuruma"
+    const val ISSUES = "https://github.com/ShiroiKuma0/shiroikuma-kuruma/issues"
+    // shiroikuma fork: the fork has no Discussions page, so that link is gone.
 
     /** Where a GitHub handle shown in the About screen's Thanks list opens to. */
     fun profile(handle: String) = "https://github.com/$handle"
