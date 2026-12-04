@@ -51,7 +51,7 @@ class WirelessException(message: String, cause: Throwable? = null, val quickTry:
  * address range from the VPN doesn't help then; excluding AARE from the VPN app does.
  */
 class WirelessVpnBlockedException(cause: Throwable) : IOException(
-    "the phone's VPN doesn't let AARE use the car's Wi-Fi (${cause.message}): add AARE to the VPN app's " +
+    "the phone's VPN doesn't let 白い熊 車 use the car's Wi-Fi (${cause.message}): add 白い熊 車 to the VPN app's " +
         "excluded apps (split tunnelling), or turn the VPN off", cause)
 
 class WirelessPermissionException(val missing: List<String>) :

@@ -269,6 +269,7 @@ private fun Home() {
     }
     BackHandler(enabled = page != null) { page = null }
     OldAndroidNotice(settings)
+    CertificateQuestion(settings)
 
     key(settingsGeneration) { AnimatedContent(page, label = "page", transitionSpec = { fadeIn(tween(150)) togetherWith fadeOut(tween(100)) }) { p ->
         if (p == null) {
@@ -448,6 +449,38 @@ private fun OldAndroidNotice(settings: Settings) {
                 if (dontShowAgain) settings.oldAndroidNoticeDismissed = true
                 open = false
             }) { Text(stringResource(R.string.common_ok)) }
+        },
+    )
+}
+
+/**
+ * shiroikuma fork: asked once, at the first start, whether to download the Android Auto certificate.
+ * Cars running Google's head unit software accept no other one, so without it the first connection
+ * to such a car is refused. Not asked when a Google-issued certificate is already there.
+ */
+@Composable
+private fun CertificateQuestion(settings: Settings) {
+    if (settings.certificateQuestionAnswered) return
+    val ctx = LocalContext.current
+    var open by remember { mutableStateOf(true) }
+    if (!open) return
+    val alreadyThere = remember { runCatching { net.prototux.aare.cert.CertificateStore(ctx).hasGoogleCertificate() }.getOrDefault(false) }
+    if (alreadyThere) { settings.certificateQuestionAnswered = true; return }
+    AlertDialog(
+        onDismissRequest = { open = false },
+        title = { Text(stringResource(R.string.cert_question_title)) },
+        text = { Text(stringResource(R.string.cert_question_message), style = MaterialTheme.typography.bodyMedium) },
+        confirmButton = {
+            TextButton(onClick = {
+                settings.certificateQuestionAnswered = true
+                open = false
+                ctx.startService(Intent(ctx, ProjectionService::class.java).setAction(ProjectionService.ACTION_DOWNLOAD_CERT))
+            }) { Text(stringResource(R.string.cert_action_download)) }
+        },
+        dismissButton = {
+            TextButton(onClick = { settings.certificateQuestionAnswered = true; open = false }) {
+                Text(stringResource(R.string.cert_question_not_now))
+            }
         },
     )
 }
@@ -2236,9 +2269,6 @@ private fun AboutScreen() {
             }
             Pill(stringResource(R.string.about_link_issues), Icons.Rounded.BugReport) {
                 ctx.startSafely(Intent(Intent.ACTION_VIEW, Uri.parse(AboutLinks.ISSUES)))
-            }
-            Pill(stringResource(R.string.about_link_discussions), Icons.Rounded.Forum) {
-                ctx.startSafely(Intent(Intent.ACTION_VIEW, Uri.parse(AboutLinks.DISCUSSIONS)))
             }
         }
     }

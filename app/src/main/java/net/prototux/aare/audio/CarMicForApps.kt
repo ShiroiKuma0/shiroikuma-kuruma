@@ -72,7 +72,7 @@ class CarMicForApps(
 
     private fun bind() {
         if (service != null) return
-        val h = helper(context) ?: run { DiagLog.add("car mic for phone apps: needs Shizuku or root, allowed for AARE, and Android 10 or newer"); return }
+        val h = helper(context) ?: run { DiagLog.add("car mic for phone apps: needs Shizuku or root, allowed for 白い熊 車, and Android 10 or newer"); return }
         val s = h.acquire(context) ?: run { DiagLog.add("car mic for phone apps: the ${h.name} helper didn't start"); return }
         val (read, write) = ParcelFileDescriptor.createPipe()
         val ok = runCatching { s.startMicInjection(read, rate, channels, listener) }.onFailure { Log.w(TAG, "startMicInjection", it) }.getOrDefault(false)

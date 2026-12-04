@@ -861,8 +861,8 @@ class ProjectionService : Service() {
                 if (ok) {
                     if (location && t and locationType == 0) {
                         Log.i(TAG, "no location foreground type: ${last?.message}")
-                        log("navigation apps lose the position once the phone locks: allow AARE's location all the time " +
-                            "(AARE settings > Location > Navigation with the phone locked) to keep it when AARE starts by itself")
+                        log("navigation apps lose the position once the phone locks: allow 白い熊 車's location all the time " +
+                            "(白い熊 車 settings > Location > Navigation with the phone locked) to keep it when 白い熊 車 starts by itself")
                     }
                     if (mic && t and micType == 0) Log.i(TAG, "no microphone foreground type: ${last?.message}")
                     return@runCatching
@@ -1089,7 +1089,7 @@ class ProjectionService : Service() {
                 ContextCompat.startForegroundService(context, intent)
             } catch (e: Exception) {
                 Log.w(TAG, "can't start from background, asking the user", e)
-                DiagLog.add("wireless: Android didn't let AARE start in the background; tap the notification to connect")
+                DiagLog.add("wireless: Android didn't let 白い熊 車 start in the background; tap the notification to connect")
                 ensureChannel(context)
                 val pi = PendingIntent.getForegroundService(context, 2, intent, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
                 context.getSystemService(NotificationManager::class.java).notify(2, notificationBuilder(context).setSmallIcon(R.drawable.ic_notification)
