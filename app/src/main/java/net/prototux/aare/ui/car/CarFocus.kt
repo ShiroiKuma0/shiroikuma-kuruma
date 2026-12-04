@@ -1,5 +1,6 @@
 package net.prototux.aare.ui.car
 
+import shiroikuma.kuruma.skCarFrame
 import android.view.KeyEvent
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -116,9 +117,9 @@ fun Modifier.carClickable(
     onClick: (() -> Unit)?,
 ): Modifier = when {
     onClick == null -> this
-    onLongClick != null -> carFocusHighlight(shape, card)
+    onLongClick != null -> skCarFrame(shape).carFocusHighlight(shape, card)
         .combinedClickable(enabled = enabled, onLongClickLabel = onLongClickLabel, onLongClick = onLongClick, onClick = onClick)
-    else -> carFocusHighlight(shape, card).clickable(enabled = enabled, onClick = onClick)
+    else -> skCarFrame(shape).carFocusHighlight(shape, card).clickable(enabled = enabled, onClick = onClick)
 }
 
 /**
