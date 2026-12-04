@@ -1,5 +1,7 @@
 package net.prototux.aare.ui.car
 
+import androidx.compose.ui.draw.clipToBounds
+import shiroikuma.kuruma.skBarItem
 import shiroikuma.kuruma.skBarSymbol
 import shiroikuma.kuruma.skAccentFill
 import shiroikuma.kuruma.skOnAccent
@@ -349,7 +351,7 @@ private fun RailContent(state: CarUiState, actions: CarActions, horizontal: Bool
     val recent = state.recentAppIds.filter { it !in fixed }.mapNotNull(state::app)
     // A bottom bar on a portrait screen is short of width (76 dp per button): fewer apps and no
     // weather there, the launcher has them all. Landscape bars keep everything.
-    val tightBar = horizontal && area.height > area.width && area.width < 800.dp
+    val tightBar = !shiroikuma.kuruma.skBarKeepsAll() && horizontal && area.height > area.width && area.width < 800.dp
     val tighterBar = tightBar && area.width < 640.dp
     // The compact rail setting: smaller icons and tighter gaps, so it shows the same things in less
     // room. The touch target never shrinks: 76 dp is the car-safety floor (glance and tap while
@@ -361,8 +363,8 @@ private fun RailContent(state: CarUiState, actions: CarActions, horizontal: Bool
     val logoSize = 48.dp * scale * shiroikuma.kuruma.skBarIconScale() // 白い熊
     val railSize = if (compact) minOf(d.railWidth, d.touchTarget + 4.dp) else d.railWidth
     val outerPadding = shiroikuma.kuruma.skBarPadding(if (compact) 10.dp else 16.dp) // 白い熊
-    val appSpacing = if (compact) 6.dp else 8.dp
-    val appGap = (state.railSpacing ?: railGapDp(compact, horizontal)).dp
+    val appSpacing = shiroikuma.kuruma.skBarGap(if (compact) 6.dp else 8.dp) // 白い熊
+    val appGap = shiroikuma.kuruma.skBarGap((state.railSpacing ?: railGapDp(compact, horizontal)).dp) // 白い熊
     // The apps chosen on the phone (Settings.railApps), resolved against what's installed now; empty
     // (nothing chosen, or everything chosen is gone) falls back to the rail's built-in set below.
     val selfPackage = LocalContext.current.packageName
@@ -391,7 +393,7 @@ private fun RailContent(state: CarUiState, actions: CarActions, horizontal: Bool
     }
     if (horizontal) {
         Row(
-            Modifier.fillMaxWidth().height(railSize).background(container).padding(horizontal = outerPadding),
+            Modifier.fillMaxWidth().height(railSize).clipToBounds().background(container).padding(horizontal = outerPadding),
             verticalAlignment = shiroikuma.kuruma.skBarUpright(),
         ) {
             val driverEnd: @Composable () -> Unit = { Row(horizontalArrangement = Arrangement.spacedBy(appSpacing), verticalAlignment = Alignment.CenterVertically) {
@@ -399,9 +401,9 @@ private fun RailContent(state: CarUiState, actions: CarActions, horizontal: Bool
             } }
             // On a tight bar the weather gives up its spot first; the clock and battery stay.
             val widgets = if (tightBar) railWidgets - RailWidget.WEATHER else railWidgets
-            val status: @Composable () -> Unit = { Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                RailWidgets(widgets, state.weather.takeIf { state.weatherInBar }, phoneStatus, horizontal = true, spacing = 10.dp)
-                if (state.chrome.phoneSignal) NetworkStatusIcons(phoneStatus)
+            val status: @Composable () -> Unit = { Row(horizontalArrangement = Arrangement.spacedBy(shiroikuma.kuruma.skBarGap(10.dp)), verticalAlignment = Alignment.CenterVertically) {
+                RailWidgets(widgets, state.weather.takeIf { state.weatherInBar }, phoneStatus, horizontal = true, spacing = shiroikuma.kuruma.skBarGap(10.dp))
+                if (state.chrome.phoneSignal) androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.skBarItem(shiroikuma.kuruma.SkBarKind.STATUS)) { NetworkStatusIcons(phoneStatus) } // 白い熊
                 NotificationBell(state) { bell() }
             } }
             if (state.driverOnRight) status() else driverEnd()
@@ -413,17 +415,18 @@ private fun RailContent(state: CarUiState, actions: CarActions, horizontal: Bool
             if (state.driverOnRight) driverEnd() else status()
         }
     } else {
-        val fit = sideRailFit(area.height - 32.dp)
+        // 白い熊: in the fork's theme nothing is dropped by the screen's height; the bar cuts what does not fit.
+        val fit = if (shiroikuma.kuruma.skBarKeepsAll()) SideRailFit(recentSlots = 1, status = true, settings = true) else sideRailFit(area.height - 32.dp)
         Column(
-            Modifier.fillMaxHeight().width(railSize).background(container).padding(vertical = outerPadding),
+            Modifier.fillMaxHeight().width(railSize).clipToBounds().background(container).padding(vertical = outerPadding),
             horizontalAlignment = shiroikuma.kuruma.skBarAcross(),
         ) {
             // Short on room: only the clock stays, the rest (and the network icons) give up their place.
             val widgets = if (fit.status) railWidgets else railWidgets.filter { it == RailWidget.CLOCK }
-            RailWidgets(widgets, state.weather.takeIf { state.weatherInBar }, phoneStatus, horizontal = false, spacing = 6.dp)
+            RailWidgets(widgets, state.weather.takeIf { state.weatherInBar }, phoneStatus, horizontal = false, spacing = shiroikuma.kuruma.skBarGap(6.dp))
             if (fit.status) {
-                Spacer(Modifier.height(4.dp))
-                if (state.chrome.phoneSignal) NetworkStatusIcons(phoneStatus)
+                Spacer(Modifier.height(shiroikuma.kuruma.skBarGap(4.dp)))
+                if (state.chrome.phoneSignal) androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.skBarItem(shiroikuma.kuruma.SkBarKind.STATUS)) { NetworkStatusIcons(phoneStatus) } // 白い熊
             }
             NotificationBell(state) { bell() }
             // The apps are the only weighted child, so they are measured last and are the part that
@@ -436,7 +439,7 @@ private fun RailContent(state: CarUiState, actions: CarActions, horizontal: Bool
                 ) { apps(fit.recentSlots, fit.settings, fit.phone) }
             }
             menu()
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(shiroikuma.kuruma.skBarGap(8.dp)))
             mic()
         }
     }
@@ -484,7 +487,7 @@ private fun RailButton(
     val bg = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
     val fg = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
     Box(
-        Modifier.size(size).clip(MaterialTheme.shapes.medium).background(bg).carClickable(MaterialTheme.shapes.medium, onClick = onClick),
+        Modifier.skBarItem(shiroikuma.kuruma.SkBarKind.APPS).size(size).clip(MaterialTheme.shapes.medium).background(bg).carClickable(MaterialTheme.shapes.medium, onClick = onClick),
         contentAlignment = shiroikuma.kuruma.LocalSkBarAlign.current, // 白い熊
     ) {
         Icon(icon, contentDescription = label, tint = fg, modifier = Modifier.size(iconSize).skBarSymbol(iconSize))
@@ -505,7 +508,7 @@ private fun RailApp(
     }
     val ring = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
     Box(
-        Modifier.size(size).clip(MaterialTheme.shapes.medium).background(ring).carClickable(MaterialTheme.shapes.medium,
+        Modifier.skBarItem(shiroikuma.kuruma.SkBarKind.APPS).size(size).clip(MaterialTheme.shapes.medium).background(ring).carClickable(MaterialTheme.shapes.medium,
             onLongClick = onLongClick, onLongClickLabel = stringResource(R.string.car_split_open_beside), onClick = onClick),
         contentAlignment = shiroikuma.kuruma.LocalSkBarAlign.current, // 白い熊
     ) {
@@ -525,7 +528,7 @@ internal fun MicButton(
     val bg = when { stop -> scheme.error; listening -> skAccentFill(); else -> scheme.surfaceContainerHigh }
     val fg = when { stop -> scheme.onError; listening -> skOnAccent(); else -> scheme.primary }
     Box(
-        Modifier.size(size).clip(CircleShape).background(bg).skCarFrame(CircleShape, main = listening).carClickable(CircleShape, onClick = onClick),
+        Modifier.skBarItem(shiroikuma.kuruma.SkBarKind.APPS).size(size).clip(CircleShape).background(bg).skCarFrame(CircleShape, main = listening).carClickable(CircleShape, onClick = onClick),
         contentAlignment = shiroikuma.kuruma.LocalSkBarAlign.current, // 白い熊
     ) {
         if (stop) Icon(Icons.Rounded.Stop, contentDescription = stringResource(R.string.assistant_stop), tint = fg, modifier = Modifier.size(iconSize).skBarSymbol(iconSize))
@@ -589,7 +592,7 @@ internal fun Dashboard(
             val layout = dashboardLayout(state.dashboardCards, 3, state.dashboardMapBig, shown)
             Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(gutter)) {
                 layout.cards.forEachIndexed { i, card ->
-                    slot(card, Modifier.weight(when (layout.rank(i)) { 0 -> 1.6f; 1 -> 1f; else -> 0.9f }).fillMaxHeight(), false)
+                    slot(card, Modifier.weight(when (layout.rank(i)) { 0 -> 1.6f; 1 -> shiroikuma.kuruma.skSideWeight(1f, 1.6f); else -> shiroikuma.kuruma.skSideWeight(0.9f, 1.6f) }).fillMaxHeight(), false) // 白い熊
                 }
             }
         } else {
@@ -599,7 +602,7 @@ internal fun Dashboard(
             val bigSlot: @Composable RowScope.() -> Unit = { slot(cards[layout.big], Modifier.weight(1.65f).fillMaxHeight(), false) }
             Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(gutter)) {
                 if (layout.bigFirst) bigSlot()
-                if (cards.size > 1) Column(Modifier.weight(1f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(gutter)) {
+                if (cards.size > 1) Column(Modifier.weight(shiroikuma.kuruma.skSideWeight(1f, 1.65f)).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(gutter)) { // 白い熊
                     cards.filterIndexed { i, _ -> i != layout.big }.forEachIndexed { i, card ->
                         slot(card, Modifier.weight(if (i == 0 && cards.size > 2) 1.3f else 1f).fillMaxWidth(), false)
                     }

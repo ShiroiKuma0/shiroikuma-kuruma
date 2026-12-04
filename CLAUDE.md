@@ -157,9 +157,19 @@ The list of what the fork adds on top of upstream — each entry is checked afte
 13. The bar’s clock in the fork’s car theme is `SkCarClock` (`SkHooks.kt`): role `CAR_CLOCK`,
    measures `CAR_CLOCK_SIZE` and `CAR_CLOCK_WEIGHT`, font `SkFont.CAR_CLOCK`.
 14. The car’s bar in the fork’s theme (`SkBar` in `SkTheme.kt`, wrapped around `RailContent` in
-   `CarShell.kt`): measures `CAR_BAR_WIDTH`, `CAR_BAR_PADDING`, `CAR_BAR_BUTTON`, `CAR_BAR_ICON`,
-   `CAR_BAR_ALIGN` (0 % = the items at the screen’s edge) and `CAR_BAR_FRAME` (0 by default: no frame around the bar’s buttons), role `CAR_BAR_FRAME`. The bar widens to its
-   icons and to the clock (`skBarWidthLive`); `skBarSymbol` moves a symbol outward by its rim.
+   `CarShell.kt`): the width is fixed at `CAR_BAR_WIDTH` (down to 0) and the bar cuts what does
+   not fit (白い熊, 2026-12-04). Measures `CAR_BAR_PADDING`, `CAR_BAR_BUTTON`, `CAR_BAR_ICON`,
+   `CAR_BAR_FRAME` (0 by default), role `CAR_BAR_FRAME`. Every item carries `Modifier.skBarItem(kind)`
+   and stands at its kind’s own position: `CAR_BAR_CLOCK_ALIGN`, `CAR_BAR_STATUS_ALIGN`,
+   `CAR_BAR_ALIGN` (apps), 0 % = the screen’s edge. Hooks: `CarShell.kt`, `RailWidgets.kt`,
+   `NotificationsScreen.kt`; `skBarSymbol` moves a symbol outward by its rim.
+   The gap around and between the car’s cards is `CAR_GUTTER` (upstream’s `gutter`); the width of
+   the home screen’s side cards is `CAR_SIDE_WIDTH`, per cent of the big card (`skSideWeight`, two
+   hooks in the dashboard of `CarShell.kt`).
+   In the fork’s theme the bar drops nothing by the screen’s size (`skBarKeepsAll`, replacing
+   upstream’s `sideRailFit` and `tightBar`), and one measure, `CAR_BAR_GAP` (`skBarGap`), is the gap
+   between all of its items — it replaces upstream’s “space between the apps” setting there
+   (白い熊, 2026-12-04, after the first drive with the Cadillac: 476–560 dp high).
 15. On the UI page the preview of the open section is pinned above the rows (at most half the
    screen), so that it is seen during every drag of a slider (白い熊, 2026-12-04).
 16. Not shown (白い熊, 2026-12-04), each behind a constant in `SkHooks.kt`: upstream’s “Thanks” list
