@@ -1,5 +1,7 @@
 package net.prototux.aare.host.templates
 
+import shiroikuma.kuruma.skAccentFill
+import shiroikuma.kuruma.skOnAccent
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -128,7 +130,7 @@ internal fun CarKeyboard(mode: KeyboardMode, sink: KeyboardSink, submitIcon: Ima
                         }
                         is Key.Fn -> {
                             val (bg, fg) = when {
-                                key.kind == FnKind.Submit -> scheme.primary to scheme.onPrimary
+                                key.kind == FnKind.Submit -> skAccentFill() to skOnAccent()
                                 key.kind == FnKind.Shift && shift -> scheme.primaryContainer to scheme.onPrimaryContainer
                                 else -> scheme.surfaceContainerHigh to scheme.onSurface
                             }

@@ -101,13 +101,14 @@ private fun Dock(state: CarUiState, actions: CarActions, horizontal: Boolean = f
     val nav = state.app(state.activeNavAppId) ?: state.apps.firstOrNull { it.isNavigation }
     val media = state.app(state.activeMediaAppId) ?: state.apps.firstOrNull { it.kind == CarAppKind.MEDIA }
     val phone = state.apps.firstOrNull { it.kind == CarAppKind.PHONE }
-    val voice: @Composable () -> Unit = {
+    val voice: @Composable () -> Unit = voice@{
+        if (!shiroikuma.kuruma.SkUi.micButton) return@voice // 白い熊: the bar's microphone button is a setting, off by default
         val scheme = MaterialTheme.colorScheme
         val stop = state.voiceButtonIsStop
-        Box(Modifier.size(52.dp).clip(CircleShape).background(when { stop -> scheme.error; state.listening -> scheme.primary; else -> scheme.secondaryContainer })
+        Box(Modifier.size(52.dp).clip(CircleShape).background(when { stop -> scheme.error; state.listening -> shiroikuma.kuruma.skAccentFill(); else -> scheme.secondaryContainer })
             .carClickable(CircleShape) { actions.assistant() }, contentAlignment = Alignment.Center) {
             if (stop) Icon(Icons.Rounded.Stop, stringResource(R.string.assistant_stop), tint = scheme.onError)
-            else Icon(Icons.Rounded.Mic, "Voice", tint = if (state.listening) scheme.onPrimary else scheme.onSecondaryContainer)
+            else Icon(Icons.Rounded.Mic, "Voice", tint = if (state.listening) shiroikuma.kuruma.skOnAccent() else scheme.onSecondaryContainer)
         }
     }
     // The home button: the app grid, or the dashboard when already on it.

@@ -1,5 +1,7 @@
 package net.prototux.aare.host.templates
 
+import shiroikuma.kuruma.skAccentFill
+import shiroikuma.kuruma.skOnAccent
 import androidx.car.app.model.Action
 import androidx.car.app.model.ActionStrip
 import androidx.car.app.model.CarIcon
@@ -131,7 +133,7 @@ internal fun ActionView(
     val custom = if (action.backgroundColor.isSet()) carColor(action.backgroundColor, scheme.primary) else null
     val (bg, fg) = when {
         custom != null -> custom to contentColorOn(custom)
-        primary -> scheme.primary to scheme.onPrimary
+        primary -> skAccentFill() to skOnAccent()
         look == ActionLook.Header && !titled -> Color.Transparent to scheme.onSurface
         look == ActionLook.Fab -> scheme.primaryContainer to scheme.onPrimaryContainer
         look == ActionLook.Button -> scheme.surfaceContainerHighest to scheme.onSurface

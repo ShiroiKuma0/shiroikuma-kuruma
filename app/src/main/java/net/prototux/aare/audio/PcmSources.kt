@@ -87,7 +87,8 @@ object CaptureMethods {
         privileged = audioPolicyAvailable(context),
         rootFound = Root.found(),
         rootAllowed = Root.allowed(context),
-        shizukuInstalled = runCatching { context.packageManager.getPackageInfo(SHIZUKU_PACKAGE, 0) }.isSuccess,
+        // 白い熊: the Shizuku fork installs under its own package; a running server counts as installed too.
+        shizukuInstalled = shiroikuma.kuruma.SkShizuku.managerPackage(context) != null || runCatching { Shizuku.pingBinder() }.getOrDefault(false),
         shizukuRunning = runCatching { Shizuku.pingBinder() && !Shizuku.isPreV11() }.getOrDefault(false),
         shizukuAllowed = shizukuReady(),
         consent = playbackConsent,
