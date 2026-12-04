@@ -170,6 +170,7 @@ object SettingsBackup {
      */
     val NOT_BACKED_UP: Set<String> = setOf(
         "defaults_settled", // whether this install's defaults were set up
+        "certificate_question_answered", // 白い熊: the fork's first-start question, answered on this phone
         "instance_id", // this install's identity
         "requested_permissions", // what this phone was already asked for
         "phone_bt_address", // this phone's own Bluetooth address
