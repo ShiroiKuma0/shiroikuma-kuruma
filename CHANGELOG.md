@@ -1,0 +1,228 @@
+# Changelog
+
+This file carries both histories: what 白い熊 車 adds, and the notes of the AARE versions each
+release is built on. Newest first.
+
+## 1.6.0+2026-11-25.21-11.g04030d19+013 — 2026-12-04
+
+Built on AARE 1.6.0 and the 52 commits of its main branch up to `04030d19` (2026-11-25).
+
+### 白い熊 車
+
+The first release of the fork. Everything it adds on top of AARE:
+
+**Identity and packaging**
+- Application id `shiroikuma.kuruma`, name “白い熊 車”: it installs beside AARE and never over it.
+- Own signing key; the version names the upstream commit the build stands on.
+- Launcher icon: the kanji 車 as a yellow outline on black.
+- Upstream’s update check is off, since upstream’s releases cannot install over the fork.
+- At first start the app asks once whether to download the Android Auto certificate.
+
+**Languages**
+- A full Japanese translation of the whole app (upstream has none), and of everything the fork adds.
+- “App language” on the phone: 21 languages with their flags, switched inside the app.
+
+**The black-and-yellow look**
+- Black ground, pure yellow text, frames and accents on the phone and on the car screen.
+- Every button is an outlined pill, every switch an outlined pill with a dot; nothing is filled.
+- A car theme of its own, the default. Upstream’s car themes stay selectable.
+
+**The page “白い熊 車 UI”** (the cog of the home screen)
+- Every colour is a role of its own and settable: ground, texts, buttons, switches, dialogs, lists, menus, the car screen, the section icons.
+- Measures as sliders: text sizes and weights, frame widths, corner radii, roundness.
+- Fonts: import a font file and assign it to the phone’s text, its headings, the car’s text and the car’s clock.
+- Sections fold, reorder by dragging their chips, and remember both.
+- The preview of the section in work stays pinned above the rows, so every drag of a slider is seen at once.
+- Reset per colour and measure, and for everything.
+
+**The car screen**
+- The bar’s clock has its own colour, size, weight and font.
+- The bar is settable: width, padding at its ends, button size, icon size up to 400 %, the position of the items across the bar down to the screen’s edge.
+- The bar’s buttons have no frame by default; frame width and colour are settable separately from the other buttons.
+- The bar widens to its icons and to the clock, so neither is cut.
+- The microphone button of the bar is a setting, off by default. The steering wheel’s voice button is unaffected.
+
+**Export / Import**
+- One ZIP `shiroikuma-kuruma_<date>_<time>.zip` in a backup directory of your choice, with the parts chosen one by one: the UI page, the app’s settings, the imported fonts.
+- Import reads the same file back and offers a restart.
+- Automation for the sister apps: an export on request by broadcast and a data door, behind a switch and an optional token, open to two named callers only.
+
+**Car audio**
+- The Shizuku fork `shiroikuma.shizuku` is recognised beside the original.
+- Each capture method offers its setup button right on its row in “Tried in this order”.
+
+**Not shown**
+- Upstream’s “Thanks” list on the About page and upstream’s single-file settings export; the code is kept.
+
+### Upstream AARE 1.6.0
+
+## Downloads
+
+| File | What |
+|---|---|
+| `aare-1.6.0.apk` | the Android app (signed with AARE's release key): `adb install -r aare-1.6.0.apk` or open it on the phone |
+| `aare-1.6.0-magisk.zip` | **deprecated**, removed in 2.0.0, but still needed in 1.6.0 (see below): installs AARE as a privileged app on rooted phones |
+| `aare-headunit-1.6.0.zip` | the desktop head unit, to try AARE without a car (needs Java 17+, ffmpeg and adb) |
+| `SHA256SUMS` | checksums |
+
+See the [README](https://github.com/prototux/AARE#readme) for setup and compatibility.
+
+> **Correction: keep the Magisk module for now.** An earlier version of this notice said that root alone replaces it. It doesn't in 1.6.0: root car audio fails to start (fixed after the release, for 2.0.0). The module is deprecated and will be removed in 2.0.0, where root alone takes over.
+> If you already removed the module and lost car audio, reinstall `aare-1.6.0-magisk.zip` from your root manager and reboot, or use Shizuku.
+
+
+## What's Changed
+* README: users first, then developers, and an up-to-date picture of where it works by @prototux in https://github.com/prototux/AARE/pull/219
+* Bump actions/setup-java from 6.2.0 to 6.3.0 in the actions group by @dependabot[bot] in https://github.com/prototux/AARE/pull/340
+* Bump the gradle group across 1 directory with 2 updates by @dependabot[bot] in https://github.com/prototux/AARE/pull/341
+* About: wrap the project links when they don't fit by @l0rdg3x in https://github.com/prototux/AARE/pull/250
+* vehicles.json: say where it is malformed, without quoting it by @l0rdg3x in https://github.com/prototux/AARE/pull/258
+* Desktop head unit: identity, fault and discovery options for testing by @l0rdg3x in https://github.com/prototux/AARE/pull/257
+* Dashboard: a "Map always big" switch by @l0rdg3x in https://github.com/prototux/AARE/pull/299
+* Bluetooth: calls go through the car again on a VW Play (address in upper case, announce once running) by @filipeniquini in https://github.com/prototux/AARE/pull/268
+* Car audio: open an AAC-only music sink again, sending it PCM (#82) by @prototux in https://github.com/prototux/AARE/pull/282
+* Touch at a lower resolution, and the side rail on 480 dp screens (#269) by @prototux in https://github.com/prototux/AARE/pull/283
+* README: the Renault Zoe doesn't work (#76) by @prototux in https://github.com/prototux/AARE/pull/275
+* Protos: add the newer protocol fields and messages by @prototux in https://github.com/prototux/AARE/pull/225
+* Version: answer 6.2 to head units newer than 1.7 by @prototux in https://github.com/prototux/AARE/pull/224
+* Sensors: one request at a time, energy model; signal strength always by @prototux in https://github.com/prototux/AARE/pull/240
+* Media: drop-overflow streams, key frames, UI config updates and timestamps by @prototux in https://github.com/prototux/AARE/pull/235
+* Media: ack accounting and audio format choice by @prototux in https://github.com/prototux/AARE/pull/236
+* Nav status: maneuver types, legacy turn events, lanes and turn arrows by @prototux in https://github.com/prototux/AARE/pull/239
+* Car screen: hide the clock, signal and battery the head unit draws itself by @prototux in https://github.com/prototux/AARE/pull/262
+* Wireless and USB: bootstrap and accessory handling fixes by @prototux in https://github.com/prototux/AARE/pull/232
+* Settings: a Car quirks page to override each vehicles.json quirk by @prototux in https://github.com/prototux/AARE/pull/261
+* Car screen settings: drop-downs for the long lists, so the labels fit by @prototux in https://github.com/prototux/AARE/pull/215
+* Updates: check when the app comes back, every 6 hours, and a "Check now" button by @prototux in https://github.com/prototux/AARE/pull/216
+* Search in the car app list by @prototux in https://github.com/prototux/AARE/pull/218
+* Car: send album art and caller photos as PNG, at most 256x256 by @prototux in https://github.com/prototux/AARE/pull/228
+* Car launcher, media and messages: default media app, calendar icons, nav fallback, toast limit by @prototux in https://github.com/prototux/AARE/pull/260
+* Car apps, messages and media: per-app workarounds by @prototux in https://github.com/prototux/AARE/pull/234
+* Remap steering-wheel buttons by @prototux in https://github.com/prototux/AARE/pull/227
+* Duck the music under AARE's own speech, don't pause it by @prototux in https://github.com/prototux/AARE/pull/249
+* Media: show a media app's video on the car screen while parked by @prototux in https://github.com/prototux/AARE/pull/245, ported from [@HyperCriSiS](https://github.com/HyperCriSiS)'s fork
+* Let an assistant's reply trigger car tools through an aare:// link by @prototux in https://github.com/prototux/AARE/pull/248, ported from [@HyperCriSiS](https://github.com/HyperCriSiS)'s fork
+* Decode diagnostic trouble codes instead of showing raw hex by @prototux in https://github.com/prototux/AARE/pull/251
+* Phone: call contacts through WhatsApp from the car by @prototux in https://github.com/prototux/AARE/pull/265
+* Setup through Shizuku: grant AARE's permissions in one tap, and stop Android Auto taking the car by @prototux in https://github.com/prototux/AARE/pull/266
+* Sensors, video and nav status: bring the merged changes to main by @prototux in https://github.com/prototux/AARE/pull/344
+* Fix the bar disappears when opening the map in full-screen mode (bug) by @jhahvhi in https://github.com/prototux/AARE/pull/272
+* Screen-capture consent given again is kept by @HyperCriSiS in https://github.com/prototux/AARE/pull/308
+* Shizuku car audio: read the capture with audio priority and a bigger buffer, log lost sound by @HyperCriSiS in https://github.com/prototux/AARE/pull/277
+* Xposed: make the module load and its hooks actually install by @Charlie284 in https://github.com/prototux/AARE/pull/335
+* Framing: one AAP frame per USB transfer, frames capped at 16128 bytes by @PCCV in https://github.com/prototux/AARE/pull/342
+* Recents keeps working after a phone app on the car screen by @HyperCriSiS in https://github.com/prototux/AARE/pull/306
+* Car screen text size and control size by @prototux in https://github.com/prototux/AARE/pull/217
+* Night mode from the phone's light sensor by @prototux in https://github.com/prototux/AARE/pull/223
+* Wireless: handshake for aftermarket wireless adapters (Wireless compatibility setting) by @prototux in https://github.com/prototux/AARE/pull/252
+* Verbose protocol log: what was sent, the video channel, no pings, and more room by @prototux in https://github.com/prototux/AARE/pull/259
+* Car rail: let the user choose its apps, with a compact size by @prototux in https://github.com/prototux/AARE/pull/237, ported from [@HyperCriSiS](https://github.com/HyperCriSiS)'s fork
+* Rail: configurable status widgets by @prototux in https://github.com/prototux/AARE/pull/241
+* README: 16 more cars, the Baleno's later tries and Open Headunit 4.0.0 by @prototux in https://github.com/prototux/AARE/pull/350
+* fix the 'Here We Go' icon above the speed indicator by @jhahvhi in https://github.com/prototux/AARE/pull/273
+* Car keys in the connection log by @HyperCriSiS in https://github.com/prototux/AARE/pull/301
+* Dashboard: a configurable calendar agenda by @prototux in https://github.com/prototux/AARE/pull/242, ported from [@HyperCriSiS](https://github.com/HyperCriSiS)'s fork
+* Control channel and framing: errors, channel order, pings and bye-bye by @prototux in https://github.com/prototux/AARE/pull/226
+* Hide Phone and Notifications from the car app list by @prototux in https://github.com/prototux/AARE/pull/220
+* Wireless: reconnect by itself when the link drops mid-drive by @prototux in https://github.com/prototux/AARE/pull/253
+* Wireless: one-tap wireless with companion device association (Android 13+) by @prototux in https://github.com/prototux/AARE/pull/254
+* vehicles.json: year, head unit and protocol matching, with built-in per-car quirks by @prototux in https://github.com/prototux/AARE/pull/233
+* Bluetooth: pairing method choice and passkey/PIN authentication by @prototux in https://github.com/prototux/AARE/pull/229
+* Wireless: turning it off ends the wireless session with the right bye-bye reason by @prototux in https://github.com/prototux/AARE/pull/263
+* Open a phone assistant without a car app on the car screen by @prototux in https://github.com/prototux/AARE/pull/247, ported from [@HyperCriSiS](https://github.com/HyperCriSiS)'s fork
+* Car microphone for phone apps: voice typing and voice messages hear the car (Shizuku, opt-in) by @prototux in https://github.com/prototux/AARE/pull/256
+* Car apps: app theme colours, default action countdown, map header refresh rule by @prototux in https://github.com/prototux/AARE/pull/264
+* Home actions: smart-home buttons and values on the car screen (MQTT and HTTP) by @prototux in https://github.com/prototux/AARE/pull/267
+* Car Bluetooth: optional automatic pairing for calls through Shizuku by @prototux in https://github.com/prototux/AARE/pull/255
+* Input: touchpad navigation, input feedback, key metastate and long press by @prototux in https://github.com/prototux/AARE/pull/230
+* Location: optional background location, for navigation with the phone locked by @prototux in https://github.com/prototux/AARE/pull/351
+* Bluetooth: ask for the first listed pairing method again, even unavailable by @prototux in https://github.com/prototux/AARE/pull/352
+* Standalone apps: choose per app what it may do while driving by @prototux in https://github.com/prototux/AARE/pull/246
+* Export and import settings as a JSON file by @prototux in https://github.com/prototux/AARE/pull/222, ported from [@HyperCriSiS](https://github.com/HyperCriSiS)'s fork
+* Split screen on the car screen by @prototux in https://github.com/prototux/AARE/pull/243, ported from [@HyperCriSiS](https://github.com/HyperCriSiS)'s fork
+* Car screen: a check that every control works with the knob by @prototux in https://github.com/prototux/AARE/pull/345
+* Translations: the 39 new strings in all 19 languages by @prototux in https://github.com/prototux/AARE/pull/354
+* Credits: the 1.6.0 contributors and reporters by @prototux in https://github.com/prototux/AARE/pull/355
+* Voice button: a second press stops the assistant by @prototux in https://github.com/prototux/AARE/pull/356
+* Assistant bar: a big red stop button that really stops the assistant by @prototux in https://github.com/prototux/AARE/pull/357
+* Assistant: the voice button turns into Stop while the assistant is on by @prototux in https://github.com/prototux/AARE/pull/358
+* Car settings: long lists as a select, not a row of pills by @prototux in https://github.com/prototux/AARE/pull/359
+* USB: a head unit's fresh link replaces a retry it already gave up by @HyperCriSiS in https://github.com/prototux/AARE/pull/276
+* Android 6 and 7: minSdk 23, with a notice about what's limited by @prototux in https://github.com/prototux/AARE/pull/372
+* Car audio: music and navigation voice apart with root alone by @prototux in https://github.com/prototux/AARE/pull/376
+* Desktop head unit: fix the flaky bye-bye in the loopback test by @prototux in https://github.com/prototux/AARE/pull/373
+* Touchpad navigation: follow a sensitivity update during the session by @prototux in https://github.com/prototux/AARE/pull/374
+* Split screen: let the knob and D-pad move the divider (carAdjustable) by @prototux in https://github.com/prototux/AARE/pull/375
+* Credits: #276 and the idea behind Android 6 and 7 support by @prototux in https://github.com/prototux/AARE/pull/377
+* Translations: the 9 strings added for 1.6.0 by @prototux in https://github.com/prototux/AARE/pull/378
+* Style lists: a dot in each style's colors by @HyperCriSiS in https://github.com/prototux/AARE/pull/361
+* Rail: the space between its apps by @HyperCriSiS in https://github.com/prototux/AARE/pull/364
+
+## New Contributors
+* @jhahvhi made their first contribution in https://github.com/prototux/AARE/pull/272
+* @HyperCriSiS made their first contribution in https://github.com/prototux/AARE/pull/308
+* @Charlie284 made their first contribution in https://github.com/prototux/AARE/pull/335
+* @PCCV made their first contribution in https://github.com/prototux/AARE/pull/342
+
+**Full Changelog**: https://github.com/prototux/AARE/compare/v1.5.0...v1.6.0
+
+## Thanks
+
+Thanks to [@HyperCriSiS](https://github.com/HyperCriSiS): #222, #237, #242, #243, #245, #247 and #248 port features from his fork (settings backup, the rail's own apps and compact size, the calendar agenda, split screen, video from media apps, the assistant on the car screen and its car links), along with his own #276, #277, #301, #306, #308, #361 and #364.
+
+Thanks to [@l0rdg3x](https://github.com/l0rdg3x), [@filipeniquini](https://github.com/filipeniquini), [@jhahvhi](https://github.com/jhahvhi), [@PCCV](https://github.com/PCCV) and [@Charlie284](https://github.com/Charlie284) for their fixes, to [@Pirrotto](https://github.com/Pirrotto) (navigation with the phone locked, #329), [@JVKeller](https://github.com/JVKeller) (the knob/D-pad check, #320) and [@burtshulman](https://github.com/burtshulman) (Android 6 and 7, #314) for the ideas, and to everyone who reported their car: 16 more cars are in the [compatibility list](https://github.com/prototux/AARE#tested-on-real-head-units).
+
+### Unreleased upstream (after 1.6.0, up to `04030d19`)
+
+- README: the 2019 Ford F-150 from discussion #333 (#435)
+- README: eight more cars, and the 1.7.0 credits so far (#431)
+- Steadier car apps: a crash-retry limit, the map surface handed back, photo tiles (#305)
+- Wireless: throttle SDP refreshes, and take the answer in the manifest receiver (#288)
+- Car apps: restart OsmAnd's and TomTom's session when the map changes size (#430)
+- Car keys: a hold the car opens as a long press ends without an up (#429)
+- Session: take a service discovery response sent in the clear after TLS (#428)
+- Settings backup: every setting needs a backup decision (#419)
+- Location: off after the car also when it was on before, as an option (#416)
+- Messages: no driving auto-reply from an app muted for the car (#417)
+- Car audio: the new page, the new defaults and the car's screen-capture notice (#412)
+- Car audio: the session publishes each method's state, and refusals are remembered (#411)
+- Car audio: root before Shizuku, and a method can be forced (#410)
+- Car microphone for phone apps: through root as well as Shizuku (#409)
+- Root: one permission for the whole app, with its own switch (#408)
+- Root car audio: the helper serves the same binder as Shizuku's (#403)
+- Root helpers: hand the binder back behind a one-time token (#402)
+- README: the Discord server (#405)
+- F-Droid: store listing, the version in the build file, notes for the submitter (#404)
+- Build: no built-in phone certificate, and a switch for the update check (#401)
+- Car audio: the car's audio focus in its own class (#400)
+- Car audio: tests for the pump that feeds the car (#399)
+- Car audio: one capture order for the session and the settings screen (#398)
+- Docs: plan for the car audio overhaul, Magisk module deprecated (#397)
+- Wireless: end the attempt when the head unit restarts its setup mid-dial (#395)
+- Wireless: say when the phone's VPN keeps AARE off the car's Wi-Fi (#394)
+- Root audio helper: prepare a main Looper before building the system context (#393)
+- Touchscreen calibration (#172)
+- Cockpit: a car app for the OBD2 adapter (dashboard, trip, history, track) and a Car card (#328)
+- Car data: read an OBD2 adapter (ELM327 over Bluetooth), opt-in and read only (#327)
+- Switch the phone's location with the car (#307)
+- Car themes: Frosted glass and Dark glass (#362)
+- Developer mode: keep AARE's log in files, with a privacy filter (#184)
+- Messages: which apps' messages show in the car (#309)
+- Car audio: full volume to the car, as a setting (off by default) (#390)
+- Car audio: pause while an app records, as a setting (off by default) (#389)
+- Car audio: music back after a call, as a setting (off by default) (#388)
+- Phone microphone: a read error ends the loop (#387)
+- Voice reply: two comments still said "only on Send" (#391)
+- README: four more cars, and the RAV4 and Polo updates (#386)
+- Notifications: a tap on a message opens its app (#367)
+- Split screen: car apps in the second pane (#360)
+- Quirks: send the video headers only once (#385)
+- Reply by voice from the car screen (opt-in) (#353)
+- Phone apps through Shizuku: start, take touches and show their keyboard (#363)
+- Apps: the rail and the app order are sorted by dragging (#284)
+- Car rail: launched phone apps can be put on it (#304)
+- Settings backup: add the 1.6.0 settings to the export list (#370)
+- Launched apps: an empty display shows nothing, not the phone's screen (#369)
+- Media video: Back returns to the player (#368)
+- Verbose log: how the car takes the video (#366)
+- Connection log: less private data (#365)
