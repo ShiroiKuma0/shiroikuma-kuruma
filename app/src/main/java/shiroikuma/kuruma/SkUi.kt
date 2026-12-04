@@ -27,6 +27,16 @@ val LocalSkCar = staticCompositionLocalOf { false }
 /** Inside the car screen's bar: its buttons have a frame width and colour of their own. */
 val LocalSkBar = staticCompositionLocalOf { false }
 
+/** The three kinds of item of the bar; each has its own position across it. */
+enum class SkBarKind(val size: SkSize) { CLOCK(SkSize.CAR_BAR_CLOCK_ALIGN), STATUS(SkSize.CAR_BAR_STATUS_ALIGN), APPS(SkSize.CAR_BAR_ALIGN) }
+
+/** Where the bar stands, inside the fork's bar; null anywhere else. */
+class SkBarPlace(val horizontal: Boolean, val onRight: Boolean) {
+    /** The bias of [kind] across the bar: 0 % stands at the screen's edge, 100 % at the edge towards the content. */
+    fun bias(kind: SkBarKind): Float = ((SkUi.size(kind.size) - 50) / 50f).let { if (horizontal || onRight) -it else it }
+}
+val LocalSkBarPlace = staticCompositionLocalOf<SkBarPlace?> { null }
+
 /** Where the bar's items stand across it, and an icon inside its button: the centre in upstream's themes. */
 val LocalSkBarAlign = staticCompositionLocalOf<androidx.compose.ui.Alignment> { androidx.compose.ui.Alignment.Center }
 
@@ -160,12 +170,17 @@ enum class SkSize(val key: String, val group: SkGroup, val default: Int, val min
     CAR_TEXT_WEIGHT("car_text_weight", SkGroup.CAR, 500, 100, 900, 100, SkUnit.WEIGHT, R.string.sk_size_car_text_weight),
     CAR_CLOCK_SIZE("car_clock_size", SkGroup.CAR, 16, 8, 48, 1, SkUnit.SP, R.string.sk_size_car_clock_size),
     CAR_CLOCK_WEIGHT("car_clock_weight", SkGroup.CAR, 500, 100, 900, 100, SkUnit.WEIGHT, R.string.sk_size_car_clock_weight),
-    CAR_BAR_WIDTH("car_bar_width", SkGroup.CAR, 96, 24, 240, 1, SkUnit.DP, R.string.sk_size_car_bar_width),
+    CAR_BAR_WIDTH("car_bar_width", SkGroup.CAR, 96, 0, 240, 1, SkUnit.DP, R.string.sk_size_car_bar_width),
     CAR_BAR_PADDING("car_bar_padding", SkGroup.CAR, 16, 0, 40, 1, SkUnit.DP, R.string.sk_size_car_bar_padding),
     CAR_BAR_BUTTON("car_bar_button", SkGroup.CAR, 76, 24, 200, 1, SkUnit.DP, R.string.sk_size_car_bar_button),
+    CAR_BAR_GAP("car_bar_gap", SkGroup.CAR, 8, 0, 40, 1, SkUnit.DP, R.string.sk_size_car_bar_gap),
     CAR_BAR_ICON("car_bar_icon", SkGroup.CAR, 100, 40, 400, 5, SkUnit.PERCENT, R.string.sk_size_car_bar_icon),
+    CAR_BAR_CLOCK_ALIGN("car_bar_clock_align", SkGroup.CAR, 50, 0, 100, 5, SkUnit.PERCENT, R.string.sk_size_car_bar_clock_align),
+    CAR_BAR_STATUS_ALIGN("car_bar_status_align", SkGroup.CAR, 50, 0, 100, 5, SkUnit.PERCENT, R.string.sk_size_car_bar_status_align),
     CAR_BAR_ALIGN("car_bar_align", SkGroup.CAR, 50, 0, 100, 5, SkUnit.PERCENT, R.string.sk_size_car_bar_align),
     CAR_BAR_FRAME("car_bar_frame_width", SkGroup.CAR, 0, 0, 800, 25, SkUnit.DP_HUNDREDTHS, R.string.sk_size_car_bar_frame),
+    CAR_GUTTER("car_gutter", SkGroup.CAR, 12, 0, 40, 1, SkUnit.DP, R.string.sk_size_car_gutter),
+    CAR_SIDE_WIDTH("car_side_width", SkGroup.CAR, 62, 10, 100, 1, SkUnit.PERCENT, R.string.sk_size_car_side_width),
     CAR_CARD_FRAME("car_card_frame_width", SkGroup.CAR, 200, 0, 800, 25, SkUnit.DP_HUNDREDTHS, R.string.sk_size_car_card_frame),
     CAR_CARD_RADIUS("car_card_radius", SkGroup.CAR, 28, 0, 48, 1, SkUnit.DP, R.string.sk_size_car_card_radius),
     CAR_BUTTON_FRAME("car_button_frame_width", SkGroup.CAR, 150, 0, 800, 25, SkUnit.DP_HUNDREDTHS, R.string.sk_size_car_button_frame),

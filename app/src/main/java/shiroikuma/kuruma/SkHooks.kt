@@ -85,6 +85,7 @@ fun SkCarClock(text: String) {
     val family = androidx.compose.runtime.remember(id, SkUi.fontRevision) { SkFonts.family(context, id) }
     androidx.compose.material3.Text(
         text, color = SkUi.color(SkRole.CAR_CLOCK), fontFamily = family, maxLines = 1, softWrap = false,
+        modifier = androidx.compose.ui.Modifier.skBarItem(SkBarKind.CLOCK),
         fontSize = androidx.compose.ui.unit.TextUnit(SkUi.size(SkSize.CAR_CLOCK_SIZE).toFloat(), androidx.compose.ui.unit.TextUnitType.Sp),
         fontWeight = androidx.compose.ui.text.font.FontWeight(SkUi.size(SkSize.CAR_CLOCK_WEIGHT)),
     )
