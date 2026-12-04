@@ -8,7 +8,7 @@ A fork of [AARE](https://github.com/prototux/AARE) with **major additions**: a b
 
 Installs **side-by-side** with AARE (app id `shiroikuma.kuruma`).
 
-**📥 Latest release: [`1.6.0+2026-11-25.21-11.g04030d19+013`](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases)
+**📥 Latest release: [`1.6.0+2026-11-25.21-11.g04030d19+019`](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases)
 
 </div>
 
@@ -25,7 +25,7 @@ The page “白い熊 車 UI” lists each item as a role of its own: texts, but
 ---
 
 ## 🚗 A bar that fits your screen
-Width, padding, button size, icon size up to 400 %, and where the items stand — down to the very edge of the screen. No frames around the bar’s buttons unless you want them. The microphone button is optional.
+A fixed width down to nothing, padding, button size, icon size up to 400 %, the gap between the items, and a position of its own for the clock, the status items and the apps — down to the very edge of the screen. Nothing is dropped on a low screen; the bar cuts what does not fit. No frames around the bar’s buttons unless you want them. The microphone button is optional. The gap around the cards and the width of the side cards are sliders too.
 
 ---
 
