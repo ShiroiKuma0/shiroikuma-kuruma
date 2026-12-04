@@ -908,6 +908,14 @@ class Settings(context: Context) {
         get() = prefs.getString("last_head_unit", null)
         set(v) = prefs.edit { putString("last_head_unit", v) }
 
+    /**
+     * shiroikuma fork: the question at first start, whether to download the Android Auto certificate
+     * (MainActivity). Set once it has been answered either way, so that it is asked only once.
+     */
+    var certificateQuestionAnswered: Boolean
+        get() = prefs.getBoolean("certificate_question_answered", false)
+        set(v) = prefs.edit { putBoolean("certificate_question_answered", v) }
+
     /** "Don't show again" on the Android 6/7 notice (MainActivity). OK alone shows it again next launch. */
     var oldAndroidNoticeDismissed: Boolean
         get() = prefs.getBoolean("old_android_notice_dismissed", false)
