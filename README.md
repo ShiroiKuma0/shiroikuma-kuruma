@@ -1,3 +1,58 @@
+<div align="center">
+
+# 白い熊 車
+
+**Android Auto without Google — in black and yellow, in Japanese, with every colour yours to set.**
+
+A fork of [AARE](https://github.com/prototux/AARE) with **major additions**: a black-and-yellow look for the phone and the car screen, a settings page where every colour, measure and font is settable, a configurable bar on the car screen, a full Japanese translation, and export and import of everything in one file.
+
+Installs **side-by-side** with AARE (app id `shiroikuma.kuruma`).
+
+**📥 Latest release: [`1.6.0+2026-11-25.21-11.g04030d19+013`](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases)
+
+</div>
+
+---
+
+## 🟡 Black and yellow, everywhere
+Black ground, pure yellow text and frames, on the phone and on the car screen. Buttons and switches are outlined pills; nothing is filled. The car gets a theme of its own, and AARE’s themes stay one tap away.
+
+---
+
+## 🎨 Every colour, measure and font is yours
+The page “白い熊 車 UI” lists each item as a role of its own: texts, buttons, switches, dialogs, lists, menus, the car’s cards, bar and clock. Sliders set sizes, weights, frames and radii. Imported fonts go to the phone’s text, the car’s text and the car’s clock. A live preview stays pinned above the rows while you drag.
+
+---
+
+## 🚗 A bar that fits your screen
+Width, padding, button size, icon size up to 400 %, and where the items stand — down to the very edge of the screen. No frames around the bar’s buttons unless you want them. The microphone button is optional.
+
+---
+
+## 🇯🇵 Japanese, in full
+The whole app is translated into Japanese, AARE’s own strings included, and the app language is chosen inside the app from 21 languages.
+
+---
+
+## 📦 Export and import
+One ZIP holds the look, the settings and the fonts, part by part. The sister apps can ask for an export on their own, behind a switch.
+
+---
+
+## Built on AARE
+A fork of [AARE](https://github.com/prototux/AARE) by prototux and its contributors, which replaces the phone side of Android Auto with open-source software and no Google services. All of that work is theirs; the fork follows it commit by commit. The code remains under AARE’s licence, see [LICENSE](LICENSE). What each release adds is in [CHANGELOG.md](CHANGELOG.md).
+
+## Building
+```bash
+git clone https://github.com/ShiroiKuma0/shiroikuma-kuruma.git && cd shiroikuma-kuruma
+./build.sh :app:assembleRelease --console=plain
+```
+A release build needs a `keystore.properties` of your own; `./build.sh :app:assembleDebug` needs none.
+
+---
+
+*AARE’s own README follows, unchanged.*
+
 # AARE
 
 [<img src="https://raw.githubusercontent.com/ImranR98/Obtainium/main/assets/graphics/badge_obtainium.png" alt="Get it on Obtainium" height="54">](https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/prototux/AARE)
