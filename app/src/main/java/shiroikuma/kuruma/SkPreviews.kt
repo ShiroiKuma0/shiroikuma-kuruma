@@ -1,5 +1,12 @@
 package shiroikuma.kuruma
 
+import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.foundation.layout.wrapContentWidth
+import androidx.compose.foundation.layout.wrapContentHeight
+import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.SignalCellularAlt
+import androidx.compose.material.icons.rounded.Wifi
+import androidx.compose.material.icons.rounded.Cloud
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -223,6 +230,19 @@ internal fun ListsPreview() = PreviewFrame {
 /** A small car screen: the bar with its clock and buttons, and a card beside it, in the car's roles. */
 @Composable
 internal fun CarPreview() = PreviewFrame(padding = 1.dp) {
+    // The car screen does not take the phone's font size setting: a text of the picture is
+    // measured without it, or the clock and the cards would stand larger here than on the car.
+    val phone = androidx.compose.ui.platform.LocalDensity.current
+    androidx.compose.runtime.CompositionLocalProvider(
+        androidx.compose.ui.platform.LocalDensity provides androidx.compose.ui.unit.Density(phone.density, 1f),
+    ) { CarPicture() }
+}
+
+/** An item of the pictured bar: its own size, at [bias] across the bar, cut where it does not fit. */
+private fun Modifier.barAt(bias: Float): Modifier = fillMaxWidth().wrapContentWidth(androidx.compose.ui.BiasAlignment.Horizontal(bias), unbounded = true)
+
+@Composable
+private fun CarPicture() {
     val context = LocalContext.current
     val family = SkUi.fontRevision.let { r -> remember(SkUi.font(SkFont.CAR_TEXT), r) { SkFonts.family(context, SkUi.font(SkFont.CAR_TEXT)) } }
     val scale = SkUi.size(SkSize.CAR_TEXT_SCALE) / 100f
@@ -231,39 +251,86 @@ internal fun CarPreview() = PreviewFrame(padding = 1.dp) {
     val cardFrame = SkUi.dp(SkSize.CAR_CARD_FRAME)
     // Half size: a car screen is drawn large, and the page is narrow.
     val radius = SkUi.dp(SkSize.CAR_CARD_RADIUS) / 2
-    Row(Modifier.fillMaxWidth().height(230.dp).clip(RoundedCornerShape(9.dp)).background(SkUi.color(SkRole.CAR_GROUND))) {
+    Row(Modifier.fillMaxWidth().height(300.dp).clip(RoundedCornerShape(9.dp)).background(SkUi.color(SkRole.CAR_GROUND))) {
         // The bar at half its size: its width, the padding at its ends, the buttons, their icons and frames.
-        val barWidth = skBarWidthLive()
+        val barWidth = SkUi.dp(SkSize.CAR_BAR_WIDTH)
         val barIcon = 18.dp * (SkUi.size(SkSize.CAR_BAR_ICON) / 100f)
-        val barButton = minOf(maxOf(SkUi.dp(SkSize.CAR_BAR_BUTTON) / 2, barIcon), barWidth / 2)
+        val barButton = maxOf(SkUi.dp(SkSize.CAR_BAR_BUTTON) / 2, barIcon)
+        val barGap = SkUi.dp(SkSize.CAR_BAR_GAP) / 2
         val barFrame = SkUi.dp(SkSize.CAR_BAR_FRAME)
         val barBias = (SkUi.size(SkSize.CAR_BAR_ALIGN) - 50) / 50f
+        val clockBias = (SkUi.size(SkSize.CAR_BAR_CLOCK_ALIGN) - 50) / 50f
+        val statusBias = (SkUi.size(SkSize.CAR_BAR_STATUS_ALIGN) - 50) / 50f
+        val across = androidx.compose.ui.BiasAlignment.Horizontal(barBias)
+        val ink = SkUi.color(SkRole.CAR_TEXT)
+        // A button of the bar: a symbol, moved outward by its rim as on the car, or a built-in app's picture.
+        val button: @Composable (ImageVector?, Int?, Boolean) -> Unit = { symbol, picture, selected ->
+            val shape = RoundedCornerShape(6.dp)
+            Box(
+                Modifier.barAt(barBias).size(barButton).clip(shape).background(SkUi.color(if (selected) SkRole.CAR_SELECTED_GROUND else SkRole.CAR_BAR_GROUND))
+                    .then(if (barFrame.value > 0f) Modifier.border(barFrame / 2, SkUi.color(SkRole.CAR_BAR_FRAME), shape) else Modifier),
+                contentAlignment = androidx.compose.ui.BiasAlignment(barBias, 0f),
+            ) {
+                if (symbol != null) Icon(symbol, null, tint = SkUi.color(SkRole.CAR_ACCENT), modifier = Modifier.size(barIcon).offset(x = barIcon / 8 * barBias))
+                else if (picture != null) androidx.compose.foundation.Image(androidx.compose.ui.res.painterResource(picture), null, Modifier.size(barIcon * 4 / 3))
+            }
+        }
         Column(
-            Modifier.width(barWidth / 2).fillMaxHeight().background(SkUi.color(SkRole.CAR_BAR_GROUND)).padding(vertical = SkUi.dp(SkSize.CAR_BAR_PADDING) / 2),
-            horizontalAlignment = androidx.compose.ui.BiasAlignment.Horizontal(barBias), verticalArrangement = Arrangement.spacedBy(4.dp),
+            Modifier.width(barWidth / 2).fillMaxHeight().clipToBounds().background(SkUi.color(SkRole.CAR_BAR_GROUND)).padding(vertical = SkUi.dp(SkSize.CAR_BAR_PADDING) / 2),
+            horizontalAlignment = across,
         ) {
             val clockFamily = SkUi.fontRevision.let { r -> remember(SkUi.font(SkFont.CAR_CLOCK), r) { SkFonts.family(context, SkUi.font(SkFont.CAR_CLOCK)) } }
             Text("12:34", color = SkUi.color(SkRole.CAR_CLOCK), fontFamily = clockFamily, fontSize = (SkUi.size(SkSize.CAR_CLOCK_SIZE) * 0.5f).sp,
-                fontWeight = FontWeight(SkUi.size(SkSize.CAR_CLOCK_WEIGHT)), maxLines = 1, softWrap = false)
-            (listOf(Icons.Rounded.Map, Icons.Rounded.MusicNote, Icons.Rounded.Apps) + if (SkUi.micButton) listOf(Icons.Rounded.Mic) else emptyList()).forEachIndexed { i, icon ->
-                val shape = RoundedCornerShape(6.dp)
-                Box(
-                    Modifier.size(barButton).clip(shape).background(SkUi.color(if (i == 0) SkRole.CAR_SELECTED_GROUND else SkRole.CAR_BAR_GROUND))
-                        .then(if (barFrame.value > 0f) Modifier.border(barFrame / 2, SkUi.color(SkRole.CAR_BAR_FRAME), shape) else Modifier),
-                    contentAlignment = androidx.compose.ui.BiasAlignment(barBias, 0f),
-                ) { Icon(icon, null, tint = SkUi.color(SkRole.CAR_ACCENT), modifier = Modifier.size(barIcon).offset(x = barIcon / 8 * barBias)) }
+                fontWeight = FontWeight(SkUi.size(SkSize.CAR_CLOCK_WEIGHT)), maxLines = 1, softWrap = false, modifier = Modifier.barAt(clockBias))
+            // The status under the clock, at the car's sizes halved: battery, weather, network, bell.
+            Spacer(Modifier.height(barGap))
+            Row(Modifier.barAt(statusBias), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+                Box(Modifier.size(11.dp, 6.dp).clip(RoundedCornerShape(1.5.dp)).background(ink))
+                Text("88", color = ink, fontFamily = family, fontSize = 5.5.sp, lineHeight = 7.sp, maxLines = 1)
             }
+            Spacer(Modifier.height(barGap))
+            Row(Modifier.barAt(statusBias), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Cloud, null, tint = ink, modifier = Modifier.size(9.dp))
+                Text("0°", color = ink, fontFamily = family, fontSize = 7.sp, lineHeight = 9.sp, maxLines = 1)
+            }
+            Spacer(Modifier.height(barGap))
+            Row(Modifier.barAt(statusBias), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+                Icon(Icons.Rounded.Wifi, null, tint = ink, modifier = Modifier.size(8.dp))
+                Icon(Icons.Rounded.SignalCellularAlt, null, tint = ink, modifier = Modifier.size(8.dp))
+            }
+            Box(Modifier.barAt(statusBias).size(20.dp), contentAlignment = androidx.compose.ui.BiasAlignment(statusBias, 0f)) {
+                Icon(Icons.Rounded.Notifications, null, tint = ink, modifier = Modifier.size(11.dp))
+            }
+            // The apps take what is left and are cut when they do not fit; on the car they scroll.
+            Box(Modifier.weight(1f).clip(RoundedCornerShape(0.dp)), contentAlignment = Alignment.Center) {
+                Column(Modifier.wrapContentHeight(unbounded = true), verticalArrangement = Arrangement.spacedBy(barGap), horizontalAlignment = across) {
+                    button(Icons.Rounded.Map, null, true)
+                    button(Icons.Rounded.MusicNote, null, false)
+                    button(null, R.drawable.ic_car_phone, false)
+                    button(null, R.drawable.ic_car_settings, false)
+                }
+            }
+            button(Icons.Rounded.Apps, null, false)
+            if (SkUi.micButton) { Spacer(Modifier.height(barGap)); button(Icons.Rounded.Mic, null, false) }
         }
         Box(Modifier.width(1.dp).fillMaxHeight().background(SkUi.color(SkRole.CAR_DIVIDER)))
-        Column(Modifier.weight(1f).fillMaxHeight().padding(8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.weight(1f).fillMaxHeight().padding(SkUi.dp(SkSize.CAR_GUTTER) / 2), verticalArrangement = Arrangement.spacedBy(SkUi.dp(SkSize.CAR_GUTTER) / 2)) {
             val shape = RoundedCornerShape(radius)
+            // The big card and one side card beside it, at the set width.
+            Row(Modifier.fillMaxWidth().weight(1f), horizontalArrangement = Arrangement.spacedBy(SkUi.dp(SkSize.CAR_GUTTER) / 2)) {
             Column(
-                Modifier.fillMaxWidth().weight(1f).clip(shape).background(SkUi.color(SkRole.CAR_CARD_GROUND))
+                Modifier.weight(100f).fillMaxHeight().clip(shape).background(SkUi.color(SkRole.CAR_CARD_GROUND))
                     .then(if (cardFrame.value > 0f) Modifier.border(cardFrame / 2, SkUi.color(SkRole.CAR_CARD_FRAME), shape) else Modifier).padding(10.dp),
             ) {
                 Text(stringResource(R.string.sk_pv_car_title), color = SkUi.color(SkRole.CAR_TEXT), fontFamily = family, fontSize = (15 * scale).sp, fontWeight = weight, maxLines = 1)
                 Text(stringResource(R.string.sk_pv_car_note), color = SkUi.color(SkRole.CAR_NOTE), fontFamily = family, fontSize = (11 * scale).sp, maxLines = 1)
                 Text(stringResource(R.string.sk_pv_warning), color = SkUi.color(SkRole.CAR_WARNING), fontFamily = family, fontSize = (11 * scale).sp, maxLines = 1)
+            }
+            Box(
+                Modifier.weight(SkUi.size(SkSize.CAR_SIDE_WIDTH).toFloat()).fillMaxHeight().clip(shape).background(SkUi.color(SkRole.CAR_CARD_GROUND))
+                    .then(if (cardFrame.value > 0f) Modifier.border(cardFrame / 2, SkUi.color(SkRole.CAR_CARD_FRAME), shape) else Modifier),
+                contentAlignment = Alignment.Center,
+            ) { Icon(Icons.Rounded.MusicNote, null, tint = SkUi.color(SkRole.CAR_ACCENT), modifier = Modifier.size(18.dp)) }
             }
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Box(Modifier.size(30.dp).clip(CircleShape).background(SkUi.color(SkRole.CAR_BUTTON_GROUND))
