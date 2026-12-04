@@ -81,6 +81,8 @@ import kotlin.concurrent.thread
  * one (USB accessory, developer TCP server, wireless) and the audio-capture consent.
  */
 class ProjectionService : Service() {
+    // 白い熊: the car screen is drawn from this context, so it takes the app's own language here.
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(shiroikuma.kuruma.SkLanguage.wrap(newBase))
 
     data class State(
         val running: Boolean = false,

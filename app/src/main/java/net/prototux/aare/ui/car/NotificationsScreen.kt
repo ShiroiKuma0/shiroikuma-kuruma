@@ -89,7 +89,7 @@ internal fun NotificationsScreen(ui: CarUiState, modifier: Modifier) {
 /** The bell next to the clock, with the number of unseen notifications. */
 @Composable
 internal fun NotificationBell(ui: CarUiState, onClick: () -> Unit) {
-    Box(Modifier.size(40.dp).clip(CircleShape).carClickable(CircleShape, onClick = onClick), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(40.dp).clip(CircleShape).carClickable(CircleShape, onClick = onClick), contentAlignment = shiroikuma.kuruma.LocalSkBarAlign.current) { // 白い熊
         // The badge inside the bell's circle, not on its edge, where the circle cut it off.
         BadgedBox(badge = {
             if (ui.unseen > 0) Badge { Text(if (ui.unseen > 9) stringResource(R.string.notif_unseen_overflow) else "${ui.unseen}") }

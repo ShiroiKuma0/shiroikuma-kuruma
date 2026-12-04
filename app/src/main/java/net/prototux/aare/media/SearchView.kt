@@ -1,5 +1,8 @@
 package net.prototux.aare.media
 
+import shiroikuma.kuruma.skAccentFill
+import shiroikuma.kuruma.skOnAccent
+import shiroikuma.kuruma.skCarFrame
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -92,10 +95,10 @@ private fun Key(
     enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
-    val bg = if (primary && enabled) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceContainerHigh
-    val fg = if (primary && enabled) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+    val bg = if (primary && enabled) skAccentFill() else MaterialTheme.colorScheme.surfaceContainerHigh
+    val fg = if (primary && enabled) skOnAccent() else MaterialTheme.colorScheme.onSurface
     Box(
-        modifier.fillMaxHeight().clip(MaterialTheme.shapes.small).background(bg)
+        modifier.fillMaxHeight().clip(MaterialTheme.shapes.small).background(bg).skCarFrame(MaterialTheme.shapes.small, main = primary && enabled)
             .carClickable(MaterialTheme.shapes.small, enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {

@@ -1,5 +1,8 @@
 package net.prototux.aare.host
 
+import shiroikuma.kuruma.skAccentFill
+import shiroikuma.kuruma.skOnAccent
+import shiroikuma.kuruma.skCarFrame
 import android.graphics.Bitmap
 import android.graphics.Rect
 import android.view.SurfaceHolder
@@ -121,8 +124,8 @@ private fun AppMessage(conn: CarAppConnection, message: String?, retry: (() -> U
             if (retry != null) {
                 Spacer(Modifier.height(20.dp))
                 Text(
-                    stringResource(R.string.common_try_again), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onPrimary,
-                    modifier = Modifier.clip(MaterialTheme.shapes.extraLarge).background(MaterialTheme.colorScheme.primary)
+                    stringResource(R.string.common_try_again), style = MaterialTheme.typography.labelLarge, color = skOnAccent(),
+                    modifier = Modifier.clip(MaterialTheme.shapes.extraLarge).background(skAccentFill()).skCarFrame(MaterialTheme.shapes.extraLarge, main = true)
                         .carClickable(MaterialTheme.shapes.extraLarge, onClick = retry).padding(horizontal = 32.dp, vertical = 18.dp),
                 )
             }
