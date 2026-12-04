@@ -197,8 +197,13 @@
     <string name="sk_size_car_bar_width">バー: 幅</string>
     <string name="sk_size_car_bar_padding">バー: 両端の余白</string>
     <string name="sk_size_car_bar_button">バー: ボタンの大きさ</string>
+    <string name="sk_size_car_bar_gap">バー: 項目の間のすき間</string>
     <string name="sk_size_car_bar_icon">バー: アイコンの大きさ</string>
-    <string name="sk_size_car_bar_align">バー: 項目の位置（0 % = 画面の端）</string>
+    <string name="sk_size_car_bar_clock_align">バー: 時計の位置（0 % = 画面の端）</string>
+    <string name="sk_size_car_bar_status_align">バー: 電池・天気・電波・通知の位置（0 % = 画面の端）</string>
+    <string name="sk_size_car_bar_align">バー: アプリアイコンの位置（0 % = 画面の端）</string>
+    <string name="sk_size_car_gutter">カード: 周りと間のすき間</string>
+    <string name="sk_size_car_side_width">カード: 横のカードの幅（大きいカードに対する %）</string>
     <string name="sk_size_car_bar_frame">バーのボタン: 枠の太さ</string>
     <string name="sk_ui_sec_backup">保存 / 復元</string>
     <string name="sk_backup_open">保存 / 復元</string>
