@@ -3,6 +3,26 @@
 This file carries both histories: what 白い熊 車 adds, and the notes of the AARE versions each
 release is built on. Newest first.
 
+## 1.6.0+2026-11-25.21-11.g04030d19+019 — 2026-12-04
+
+Built on AARE 1.6.0 and the 52 commits of its main branch up to `04030d19` (2026-11-25), as +013; nothing new from upstream.
+
+### 白い熊 車
+
+**The car’s bar**
+- The bar has a fixed width, set by a slider down to 0, and no longer widens to its icons or to the clock: what does not fit is cut.
+- Three positions across the bar instead of one, each from the screen’s edge (0 %) to the far side: the clock, the status items (battery, weather, temperature, network, bell), the apps.
+- New slider “Bar: gap between items”: one gap for all the bar’s items. In the fork’s theme it replaces upstream’s “space between the apps”.
+- In the fork’s theme the bar drops nothing on a low or narrow screen: the status items, Phone, Settings and a recent app always stand in it, where upstream leaves them out below 614, 560 and 476 dp of height.
+
+**The car’s cards**
+- New slider “Cards: gap around and between” (0–40 dp).
+- New slider “Cards: width of the side cards (% of the big card)”, 10–100 %, for the home screen’s wide layouts.
+
+**The preview on the UI page**
+- The car preview is drawn without the phone’s font scale, so clock and icons have the proportions of the car screen.
+- It shows what the bar really holds — clock, battery, weather, network, bell, the built-in app pictures — and a side card beside the big one.
+
 ## 1.6.0+2026-11-25.21-11.g04030d19+013 — 2026-12-04
 
 Built on AARE 1.6.0 and the 52 commits of its main branch up to `04030d19` (2026-11-25).
