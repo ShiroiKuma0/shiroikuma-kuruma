@@ -25,6 +25,9 @@ class CarPreviewActivity : ComponentActivity() {
     private lateinit var runtime: CarRuntime
     private val mic = MicRouter({ null }, {})
 
+    // 白い熊: the app in its own language.
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(shiroikuma.kuruma.SkLanguage.wrap(newBase))
+
     override fun onCreate(savedInstanceState: Bundle?) {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)

@@ -33,7 +33,7 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import shiroikuma.kuruma.m3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -101,7 +101,7 @@ internal fun AudioSettings(settings: Settings, state: ProjectionService.State, r
     val othersWork = shown.any { it.method != CaptureMethod.PLAYBACK_CAPTURE && (it.state == State.IN_USE || it.state == State.BACKUP) }
     val act = Actions(
         allowRoot = { Root.ask(ctx) { recheck() } },
-        openShizuku = { ctx.packageManager.getLaunchIntentForPackage(SHIZUKU_PACKAGE)?.let { ctx.startSafely(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } },
+        openShizuku = { ctx.packageManager.getLaunchIntentForPackage(shiroikuma.kuruma.SkShizuku.managerPackage(ctx) ?: SHIZUKU_PACKAGE)?.let { ctx.startSafely(it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) } },
         allowShizuku = { runCatching { Shizuku.requestPermission(SHIZUKU_REQUEST) } },
         allowCapture = {
             // Android's own app list doesn't say any app will do: tell them over it.
@@ -131,6 +131,7 @@ internal fun AudioSettings(settings: Settings, state: ProjectionService.State, r
             for (e in shown) TriedRow(
                 e, report.connected, offerCapture = !othersWork, allowCapture = act.allowCapture,
                 onInfo = if (e.method == CaptureMethod.PLAYBACK_CAPTURE) act.captureInfo else null,
+                act = act,
             )
         }
         Folded(stringResource(if (report.active != null) R.string.audio_why_not_title else R.string.audio_what_needs_title)) {
@@ -189,7 +190,7 @@ private fun StatusCard(report: CaptureStatus.Report, voiceReady: Boolean, mutePh
     val fg = if (ok) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onErrorContainer
     Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(bg).padding(20.dp)) {
         Text(stringResource(if (report.connected) R.string.audio_status_title else R.string.audio_status_title_expected),
-            style = MaterialTheme.typography.labelLarge, color = fg)
+            style = MaterialTheme.typography.labelLarge, color = if (shiroikuma.kuruma.LocalSkActive.current) MaterialTheme.colorScheme.onSurface else fg) // 白い熊: the heading is not a failure
         Spacer(Modifier.height(8.dp))
         val split = active in CaptureOrder.POLICY
         val mixed = active == CaptureMethod.SHIZUKU
@@ -257,6 +258,7 @@ private fun TriedRow(
     offerCapture: Boolean,
     allowCapture: () -> Unit,
     onInfo: (() -> Unit)? = null,
+    act: Actions? = null, // 白い熊: the setup button of a method on its row
 ) {
     Row(Modifier.fillMaxWidth().padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
         val (icon, tint) = stateIcon(e.state)
@@ -271,7 +273,15 @@ private fun TriedRow(
         if (e.method == CaptureMethod.PLAYBACK_CAPTURE && offerCapture && e.state == State.NEEDS_SETUP) {
             OutlinedButton(onClick = allowCapture) { Text(stringResource(R.string.audio_action_allow_capture)) }
         } else {
-            Text(stateWord(e, connected), style = MaterialTheme.typography.labelMedium, color = tint)
+            // 白い熊: what a method needs is offered on its own row, not only in the folded section below.
+            val setup: Pair<Int, () -> Unit>? = if (act == null || e.state != State.NEEDS_SETUP) null else when (e.reason) {
+                Reason.ROOT_NOT_ALLOWED -> R.string.audio_action_allow_root to act.allowRoot
+                Reason.SHIZUKU_NOT_RUNNING -> R.string.audio_action_open_shizuku to act.openShizuku
+                Reason.SHIZUKU_NOT_ALLOWED -> R.string.audio_action_allow_shizuku to act.allowShizuku
+                else -> null
+            }
+            if (setup != null) OutlinedButton(onClick = setup.second) { Text(stringResource(setup.first)) }
+            else Text(stateWord(e, connected), style = MaterialTheme.typography.labelMedium, color = tint)
         }
     }
 }
