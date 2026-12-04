@@ -281,7 +281,7 @@ object CarData {
 
     /** Called under [lock]. */
     private fun logUnused(what: String, key: String = what) {
-        if (loggedUnused.add(key)) Log.i(TAG, "the car sends $what, which AARE doesn't use")
+        if (loggedUnused.add(key)) Log.i(TAG, "the car sends $what, which 白い熊 車 doesn't use")
     }
 
     private const val TAG = "AareCarData"
