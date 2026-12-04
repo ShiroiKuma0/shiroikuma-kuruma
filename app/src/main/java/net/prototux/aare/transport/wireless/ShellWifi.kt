@@ -49,7 +49,7 @@ internal object ShellWifi {
                 log.w("wireless: Shizuku couldn't approve the network request ($error); Android will ask")
                 return null
             }
-            log.i("wireless: AARE's network requests approved through Shizuku while it joins the car's network")
+            log.i("wireless: 白い熊 車's network requests approved through Shizuku while it joins the car's network")
             handedOver = true
             val closed = AtomicBoolean(false)
             AutoCloseable { if (closed.compareAndSet(false, true)) synchronized(lock) { revoke(context, helper, log) } }
