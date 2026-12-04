@@ -37,7 +37,7 @@ class ShellSetupService : IShellSetup.Stub {
 
     override fun grantPermission(permission: String): Bundle {
         val user = callerUser()
-        if (!ShizukuSetup.mayGrant(permission, Build.VERSION.SDK_INT)) return result("pm grant $permission", -1, "not a permission AARE's setup asks for")
+        if (!ShizukuSetup.mayGrant(permission, Build.VERSION.SDK_INT)) return result("pm grant $permission", -1, "not a permission 白い熊 車's setup asks for")
         return run(ShizukuSetup.grant(BuildConfig.APPLICATION_ID, permission, user))
     }
 
