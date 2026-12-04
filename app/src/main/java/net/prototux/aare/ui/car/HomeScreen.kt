@@ -1,5 +1,8 @@
 package net.prototux.aare.ui.car
 
+import shiroikuma.kuruma.skAccentFill
+import shiroikuma.kuruma.skOnAccent
+import shiroikuma.kuruma.skCarFrame
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -180,14 +183,14 @@ private fun ConfirmOverlay(confirming: androidx.compose.runtime.MutableState<Hom
                     contentAlignment = Alignment.Center,
                 ) { Text(stringResource(R.string.common_cancel), style = MaterialTheme.typography.titleMedium) }
                 Box(
-                    Modifier.heightIn(min = target).width(target * 2).clip(shape).background(MaterialTheme.colorScheme.primary)
+                    Modifier.heightIn(min = target).width(target * 2).clip(shape).background(skAccentFill()).skCarFrame(shape, main = true)
                         .carClickable(shape) {
                             // One send per confirmation, however fast the second tap.
                             if (!done) { done = true; actions.runHomeAction(button.id) }
                             confirming.value = null
                         },
                     contentAlignment = Alignment.Center,
-                ) { Text(stringResource(R.string.home_confirm_run), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onPrimary) }
+                ) { Text(stringResource(R.string.home_confirm_run), style = MaterialTheme.typography.titleMedium, color = skOnAccent()) }
             }
         }
     }
