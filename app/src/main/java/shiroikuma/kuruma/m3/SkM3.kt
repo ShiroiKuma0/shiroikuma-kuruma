@@ -1,0 +1,236 @@
+package shiroikuma.kuruma.m3
+
+import androidx.compose.foundation.border
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.defaultMinSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.LocalContentColor
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.RadioButtonDefaults
+import androidx.compose.material3.SliderDefaults
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import shiroikuma.kuruma.LocalSkActive
+import shiroikuma.kuruma.SK_DISABLED
+import shiroikuma.kuruma.SkDialog
+import shiroikuma.kuruma.SkRole
+import shiroikuma.kuruma.SkSize
+import shiroikuma.kuruma.SkSwitch
+import shiroikuma.kuruma.SkUi
+import shiroikuma.kuruma.skPillFrame
+import shiroikuma.kuruma.skPillShape
+
+// Drop-ins for Material's widgets, under Material's names and with the parameters upstream's call
+// sites use: an upstream file changes only in its import lines (tools/shiroikuma/apply_imports.py
+// switches them, and is run again after every sync). Each draws the black-yellow widget where the
+// fork's look is on, and Material's own where it is off (the car screen in one of upstream's themes).
+
+/** Set inside a dialog's confirm slot: the button there is the main pill of its block. */
+private val LocalSkMain = compositionLocalOf { false }
+
+@Composable
+private fun PillButton(onClick: () -> Unit, modifier: Modifier, enabled: Boolean, main: Boolean, content: @Composable RowScope.() -> Unit) {
+    val shape = skPillShape()
+    val ink = SkUi.color(SkRole.PILL_TEXT)
+    Row(
+        modifier.alpha(if (enabled) 1f else SK_DISABLED).clip(shape).background(SkUi.color(SkRole.PILL_GROUND))
+            .skPillFrame(main, SkUi.color(SkRole.PILL_FRAME), shape)
+            .clickable(enabled = enabled, role = Role.Button, onClick = onClick)
+            .defaultMinSize(minHeight = 38.dp).padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        CompositionLocalProvider(
+            LocalContentColor provides ink,
+            LocalTextStyle provides MaterialTheme.typography.labelLarge.copy(
+                color = ink, fontSize = SkUi.size(SkSize.LABEL_SIZE).sp, fontWeight = if (main) FontWeight.Bold else FontWeight.Normal,
+            ),
+        ) { content() }
+    }
+}
+
+/** Material's filled button: here the main pill of its block (thick frame, bold), never filled. */
+@Composable
+fun Button(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, content: @Composable RowScope.() -> Unit) {
+    if (LocalSkActive.current) PillButton(onClick, modifier, enabled, main = true, content = content)
+    else androidx.compose.material3.Button(onClick = onClick, modifier = modifier, enabled = enabled, content = content)
+}
+
+/** Material's outlined button: a regular pill. */
+@Composable
+fun OutlinedButton(
+    onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
+    contentPadding: PaddingValues? = null, content: @Composable RowScope.() -> Unit,
+) {
+    if (LocalSkActive.current) PillButton(onClick, modifier, enabled, main = LocalSkMain.current, content = content)
+    else if (contentPadding != null) androidx.compose.material3.OutlinedButton(onClick = onClick, modifier = modifier, enabled = enabled, contentPadding = contentPadding, content = content)
+    else androidx.compose.material3.OutlinedButton(onClick = onClick, modifier = modifier, enabled = enabled, content = content)
+}
+
+/** Material's bare-text button: a regular pill, and the main one in a dialog's confirm slot. */
+@Composable
+fun TextButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, content: @Composable RowScope.() -> Unit) {
+    if (LocalSkActive.current) PillButton(onClick, modifier, enabled, main = LocalSkMain.current, content = content)
+    else androidx.compose.material3.TextButton(onClick = onClick, modifier = modifier, enabled = enabled, content = content)
+}
+
+@Composable
+fun Switch(
+    checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: Modifier = Modifier, enabled: Boolean = true,
+    interactionSource: MutableInteractionSource? = null,
+) {
+    if (LocalSkActive.current) SkSwitch(checked, onCheckedChange, modifier, enabled)
+    else androidx.compose.material3.Switch(checked = checked, onCheckedChange = onCheckedChange, modifier = modifier, enabled = enabled, interactionSource = interactionSource)
+}
+
+/** A selection mark, not a switch: Material's check box, in its own roles. */
+@Composable
+fun Checkbox(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    if (!LocalSkActive.current) { androidx.compose.material3.Checkbox(checked = checked, onCheckedChange = onCheckedChange, modifier = modifier, enabled = enabled); return }
+    val on = SkUi.color(SkRole.MARK_ON)
+    val off = SkUi.color(SkRole.MARK_OFF)
+    androidx.compose.material3.Checkbox(
+        checked = checked, onCheckedChange = onCheckedChange, modifier = modifier, enabled = enabled,
+        colors = CheckboxDefaults.colors(
+            checkedColor = Color.Transparent, uncheckedColor = off, checkmarkColor = on,
+            disabledCheckedColor = Color.Transparent, disabledUncheckedColor = off.copy(alpha = SK_DISABLED),
+        ).copy(checkedBorderColor = on, uncheckedBorderColor = off),
+    )
+}
+
+/** A selection mark: Material's radio button, in its own roles. */
+@Composable
+fun RadioButton(selected: Boolean, onClick: (() -> Unit)?, modifier: Modifier = Modifier, enabled: Boolean = true) {
+    if (!LocalSkActive.current) { androidx.compose.material3.RadioButton(selected = selected, onClick = onClick, modifier = modifier, enabled = enabled); return }
+    val on = SkUi.color(SkRole.MARK_ON)
+    val off = SkUi.color(SkRole.MARK_OFF)
+    androidx.compose.material3.RadioButton(
+        selected = selected, onClick = onClick, modifier = modifier, enabled = enabled,
+        colors = RadioButtonDefaults.colors(
+            selectedColor = on, unselectedColor = off,
+            disabledSelectedColor = on.copy(alpha = SK_DISABLED), disabledUnselectedColor = off.copy(alpha = SK_DISABLED),
+        ),
+    )
+}
+
+@Composable
+fun Slider(
+    value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
+    valueRange: ClosedFloatingPointRange<Float> = 0f..1f, steps: Int = 0, onValueChangeFinished: (() -> Unit)? = null,
+) {
+    if (!LocalSkActive.current) {
+        androidx.compose.material3.Slider(value = value, onValueChange = onValueChange, modifier = modifier, enabled = enabled,
+            valueRange = valueRange, steps = steps, onValueChangeFinished = onValueChangeFinished)
+        return
+    }
+    val active = SkUi.color(SkRole.SLIDER_ACTIVE)
+    val track = SkUi.color(SkRole.SLIDER_TRACK)
+    androidx.compose.material3.Slider(
+        value = value, onValueChange = onValueChange, modifier = modifier, enabled = enabled,
+        valueRange = valueRange, steps = steps, onValueChangeFinished = onValueChangeFinished,
+        colors = SliderDefaults.colors(
+            thumbColor = active, activeTrackColor = active, inactiveTrackColor = track,
+            activeTickColor = Color.Transparent, inactiveTickColor = Color.Transparent,
+        ),
+    )
+}
+
+/** Material's alert dialog: the theme's panel, with every button a pill and the confirm one the main. */
+@Composable
+fun AlertDialog(
+    onDismissRequest: () -> Unit,
+    confirmButton: @Composable () -> Unit,
+    modifier: Modifier = Modifier,
+    dismissButton: @Composable (() -> Unit)? = null,
+    icon: @Composable (() -> Unit)? = null,
+    title: @Composable (() -> Unit)? = null,
+    text: @Composable (() -> Unit)? = null,
+) {
+    if (!LocalSkActive.current) {
+        androidx.compose.material3.AlertDialog(onDismissRequest = onDismissRequest, confirmButton = confirmButton, modifier = modifier,
+            dismissButton = dismissButton, icon = icon, title = title, text = text)
+        return
+    }
+    SkDialog(
+        onDismiss = onDismissRequest,
+        buttons = {
+            dismissButton?.invoke()
+            CompositionLocalProvider(LocalSkMain provides true) { confirmButton() }
+        },
+    ) {
+        if (icon != null || title != null) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (icon != null) {
+                    CompositionLocalProvider(LocalContentColor provides SkUi.color(SkRole.DIALOG_TITLE)) { icon() }
+                    Spacer(Modifier.width(10.dp))
+                }
+                if (title != null) CompositionLocalProvider(
+                    LocalContentColor provides SkUi.color(SkRole.DIALOG_TITLE),
+                    LocalTextStyle provides MaterialTheme.typography.titleLarge.copy(
+                        color = SkUi.color(SkRole.DIALOG_TITLE), fontSize = SkUi.size(SkSize.HEADING_SIZE).sp,
+                        fontWeight = FontWeight(SkUi.size(SkSize.HEADING_WEIGHT)),
+                    ),
+                ) { title() }
+            }
+            Spacer(Modifier.height(12.dp))
+        }
+        text?.invoke()
+    }
+}
+
+/**
+ * A row of a menu: a full-width outlined pill with its leading icon inside, 8 dp from the menu's
+ * sides and 3 dp from its neighbours. Every pill of a menu is a regular one.
+ */
+@Composable
+fun DropdownMenuItem(
+    text: @Composable () -> Unit,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    leadingIcon: @Composable (() -> Unit)? = null,
+    trailingIcon: @Composable (() -> Unit)? = null,
+    enabled: Boolean = true,
+    contentPadding: PaddingValues = MenuDefaults.DropdownMenuItemContentPadding,
+) {
+    if (!LocalSkActive.current) {
+        androidx.compose.material3.DropdownMenuItem(text = text, onClick = onClick, modifier = modifier, leadingIcon = leadingIcon,
+            trailingIcon = trailingIcon, enabled = enabled, contentPadding = contentPadding)
+        return
+    }
+    val shape = skPillShape()
+    val label = SkUi.color(SkRole.MENU_LABEL)
+    val width = SkUi.dp(SkSize.MENU_FRAME)
+    Box(modifier.fillMaxWidth().background(SkUi.color(SkRole.MENU_GROUND)).padding(horizontal = 8.dp, vertical = 3.dp)) {
+        androidx.compose.material3.DropdownMenuItem(
+            text = { CompositionLocalProvider(LocalContentColor provides label, LocalTextStyle provides LocalTextStyle.current.copy(color = label)) { text() } },
+            onClick = onClick,
+            modifier = Modifier.alpha(if (enabled) 1f else SK_DISABLED).clip(shape)
+                .then(if (width.value > 0f) Modifier.border(width, SkUi.color(SkRole.MENU_FRAME), shape) else Modifier),
+            leadingIcon = leadingIcon, trailingIcon = trailingIcon, enabled = enabled,
+            contentPadding = PaddingValues(horizontal = 14.dp),
+            colors = MenuDefaults.itemColors(textColor = label, leadingIconColor = label, trailingIconColor = label),
+        )
+    }
+}

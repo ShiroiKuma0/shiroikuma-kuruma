@@ -25,7 +25,7 @@ Before any work, read **`.claude/skills/build-apk/SKILL.md`** (the build and its
 | applicationId | `shiroikuma.kuruma` | `app/build.gradle.kts` → `defaultConfig` |
 | namespace (the `R` / `BuildConfig` package) | `net.prototux.aare` — upstream’s, unchanged | `app/build.gradle.kts` |
 | App label | `白い熊 車` | `app_name` in `app/src/main/res/values*/strings.xml` |
-| UI settings page | **`白い熊 車 UI`** — the one page that holds every change and setting the fork adds | (to be built) |
+| UI settings page | **`白い熊 車 UI`** — the one page that holds every change and setting the fork adds; on the phone only (白い熊, 2026-12-04), opened by the cog of the home screen (tap or long press) and by the pill under it | `app/src/main/java/shiroikuma/kuruma/SkUiScreen.kt` |
 | Version tail | `versionName = "<upstream>+<base date>.<HH-MM>.g<sha8>+NNN"`, `versionCode = <upstream code> * 10000 + N` | `app/build.gradle.kts`, fork blocks |
 | Signing | gitignored `keystore.properties` → `~/.android-keystores/shiroikuma-kuruma.jks`, alias `kuruma` | `app/build.gradle.kts` |
 | APK name | `shiroikuma-kuruma_<versionName>.apk` (universal — the app has no native code, so no ABI suffix) | `buildFork` task |
@@ -117,3 +117,51 @@ The list of what the fork adds on top of upstream — each entry is checked afte
 
 1. Install identity: application id, label, signing, version tail, APK name (table above).
 2. Upstream’s update check is off.
+3. The black-yellow theme, the **mixed way** in its Compose form (白い熊, 2026-12-04): upstream’s
+   screens keep reading `MaterialTheme.colorScheme`, fed from the role table. Everything of the
+   fork is in `app/src/main/java/shiroikuma/kuruma/` — `SkUi.kt` (roles `SkRole`, measures
+   `SkSize`, fonts `SkFont`, the store in the preferences file `shiroikuma_ui`), `SkTheme.kt`
+   (the phone scheme and the car theme `shiroikuma`, the default), `SkWidgets.kt`, `m3/SkM3.kt`
+   (drop-ins under Material’s names), `SkUiScreen.kt`, `SkRows.kt`, `SkPickers.kt`,
+   `SkPreviews.kt`, `SkFonts.kt`, `SkLanguage.kt`, `SkHooks.kt`.
+4. Upstream’s files import the drop-ins: **run `tools/shiroikuma/apply_imports.py` after every
+   sync** (`--check` must print “0 files”). The other hooks in upstream’s files are single lines
+   marked “白い熊:” or calling `shiroikuma.kuruma.…` — `grep -rn 'shiroikuma.kuruma\|白い熊:' app/src/main/java/net`.
+5. Upstream’s car themes stay selectable; the wallpaper default stays “none” (白い熊, 2026-12-04).
+6. The fork’s strings live in `tools/shiroikuma/strings.py`, English and Japanese on one line;
+   it writes `values/shiroikuma.xml` and `values-ja/shiroikuma.xml`. Never edit those two by hand.
+7. App language: `res/xml/locales_config.xml` (21 languages, all at 89 % or more of upstream’s
+   strings), flags in `res/drawable-nodpi/sk_flag_*.png`.
+8. The settings export carries the UI page as the object `shiroikuma_ui`.
+9. Export / Import (`SkBackup.kt`, `SkBackupPanel.kt`, the section “Export / Import” of the UI
+   page): one ZIP `shiroikuma-kuruma_<yyyy-MM-dd_HH-mm-ss>.zip` in a backup directory chosen with
+   the system’s directory picker (no storage permission), written as `.part` and renamed. Parts:
+   `ui.json`, `settings.json` (upstream’s `SettingsBackup`, which decides key by key what may
+   travel), `fonts/`. Every preference the fork adds to `Settings.kt` needs its decision in
+   `SettingsBackup`; the fork’s own page travels as `ui.json`.
+10. The backup automation contract v2 of the sister apps
+   (`~/git/shiroikuma-jiyusagyoban/sister-app-contract-backup-automation-hand-off.md`), in
+   `shiroikuma/kuruma/automation/`: `StateExportReceiver` (`shiroikuma.kuruma.action.EXPORT_STATE`,
+   `LIST_CATEGORIES`, `CANCEL_EXPORT`) with `StateExportService`, the data door
+   `AutomationProvider` (`shiroikuma.kuruma.automation`) with `AutomationDataService`, the gate
+   `AutomationAuth` (switch on, token off, own preferences file `shiroikuma_automation`, never in a
+   backup), the pinned callers `AutomationCallers`. Manifest: `MANAGE_EXTERNAL_STORAGE` (白い熊,
+   2026-12-04: the batch’s directory is written with all files access), the two foreground
+   service types, `<queries>` for both callers, three `shiroikuma.automation.*` meta-data. The
+   rows are in the section “Export / Import” of the UI page.
+11. The car audio page knows the Shizuku fork (`SkShizuku.kt`: `shiroikuma.shizuku` beside
+   upstream’s package) and offers a method’s setup button on its row in “Tried in this order”.
+12. The microphone button of the car’s bar is a setting of the UI page (`SkUi.micButton`, off by
+   default, 白い熊 2026-12-04), asked at its three places: `CarShell.kt`, `ClassicShell.kt`,
+   `DockShell.kt`. The steering wheel’s voice button does not pass through it.
+13. The bar’s clock in the fork’s car theme is `SkCarClock` (`SkHooks.kt`): role `CAR_CLOCK`,
+   measures `CAR_CLOCK_SIZE` and `CAR_CLOCK_WEIGHT`, font `SkFont.CAR_CLOCK`.
+14. The car’s bar in the fork’s theme (`SkBar` in `SkTheme.kt`, wrapped around `RailContent` in
+   `CarShell.kt`): measures `CAR_BAR_WIDTH`, `CAR_BAR_PADDING`, `CAR_BAR_BUTTON`, `CAR_BAR_ICON`,
+   `CAR_BAR_ALIGN` (0 % = the items at the screen’s edge) and `CAR_BAR_FRAME` (0 by default: no frame around the bar’s buttons), role `CAR_BAR_FRAME`. The bar widens to its
+   icons and to the clock (`skBarWidthLive`); `skBarSymbol` moves a symbol outward by its rim.
+15. On the UI page the preview of the open section is pinned above the rows (at most half the
+   screen), so that it is seen during every drag of a slider (白い熊, 2026-12-04).
+16. Not shown (白い熊, 2026-12-04), each behind a constant in `SkHooks.kt`: upstream’s “Thanks” list
+   on the About page (`SK_UPSTREAM_THANKS`) and upstream’s single-file settings export under
+   Advanced (`SK_UPSTREAM_BACKUP_CARD`).
