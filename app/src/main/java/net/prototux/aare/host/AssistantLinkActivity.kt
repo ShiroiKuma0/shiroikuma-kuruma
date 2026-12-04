@@ -33,7 +33,7 @@ class AssistantLinkActivity : Activity() {
         val settings = Settings(this)
         val caller = caller()
         when {
-            !settings.assistantLinks -> DiagLog.add("assistant link ignored, links are off in AARE's settings")
+            !settings.assistantLinks -> DiagLog.add("assistant link ignored, links are off in 白い熊 車's settings")
             !AssistantLinks.callerAllowed(caller, Assistants.authorized(this, settings.assistantPackage), packageName) ->
                 DiagLog.add("assistant link ignored, opened by ${caller ?: "an unknown app"}, not the chosen assistant")
             rt == null -> DiagLog.add("assistant link ignored, no car session")
