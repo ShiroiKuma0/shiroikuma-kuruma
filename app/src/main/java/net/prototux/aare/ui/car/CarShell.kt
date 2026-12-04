@@ -1,5 +1,9 @@
 package net.prototux.aare.ui.car
 
+import shiroikuma.kuruma.skBarSymbol
+import shiroikuma.kuruma.skAccentFill
+import shiroikuma.kuruma.skOnAccent
+import shiroikuma.kuruma.skCarFrame
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
@@ -337,9 +341,9 @@ private fun Rail(state: CarUiState, actions: CarActions, horizontal: Boolean, ar
     // The "dark bar" setting: night colors for the rail even when the rest is in day colors.
     if (state.darkBar && !state.night) {
         // carBackdrop: a glass theme's rail is transparent, over its night backdrop here, not the day one.
-        CarTheme(night = true) { Box(Modifier.carBackdrop()) { RailContent(state, actions, horizontal, area) } }
+        CarTheme(night = true) { Box(Modifier.carBackdrop()) { shiroikuma.kuruma.SkBar(horizontal, state.railOnRight) { RailContent(state, actions, horizontal, area) } } }
     } else {
-        RailContent(state, actions, horizontal, area)
+        shiroikuma.kuruma.SkBar(horizontal, state.railOnRight) { RailContent(state, actions, horizontal, area) } // 白い熊: the bar's own measures
     }
 }
 
@@ -393,9 +397,9 @@ private fun RailContent(state: CarUiState, actions: CarActions, horizontal: Bool
     val scale = if (compact) 0.78f else 1f
     val touch = d.touchTarget
     val iconSize = d.iconSize * scale
-    val logoSize = 48.dp * scale
+    val logoSize = 48.dp * scale * shiroikuma.kuruma.skBarIconScale() // 白い熊
     val railSize = if (compact) minOf(d.railWidth, d.touchTarget + 4.dp) else d.railWidth
-    val outerPadding = if (compact) 10.dp else 16.dp
+    val outerPadding = shiroikuma.kuruma.skBarPadding(if (compact) 10.dp else 16.dp) // 白い熊
     val appSpacing = if (compact) 6.dp else 8.dp
     val appGap = (state.railSpacing ?: railGapDp(compact, horizontal)).dp
     // The apps chosen on the phone (Settings.railApps), resolved against what's installed now; empty
@@ -417,7 +421,7 @@ private fun RailContent(state: CarUiState, actions: CarActions, horizontal: Bool
         if (state.screen == CarScreen.Dashboard) RailButton(Icons.Rounded.Apps, stringResource(R.string.dash_menu_apps), false, touch, iconSize, onLongClick = pick) { actions.openLauncher() }
         else RailButton(Icons.Rounded.Home, stringResource(R.string.dash_menu_home), false, touch, iconSize, onLongClick = pick) { actions.goHome() }
     }
-    val mic: @Composable () -> Unit = { MicButton(state.listening, touch, iconSize, stop = state.voiceButtonIsStop) { actions.assistant() } }
+    val mic: @Composable () -> Unit = { if (shiroikuma.kuruma.SkUi.micButton) MicButton(state.listening, touch, iconSize, stop = state.voiceButtonIsStop) { actions.assistant() } }
     val bell = { state.apps.firstOrNull { it.kind == CarAppKind.NOTIFICATIONS }?.let(actions::openApp) }
     val container = MaterialTheme.colorScheme.surfaceContainerLowest
     // One poll of the phone's status for the whole rail: its battery widget and network icons share it.
@@ -429,7 +433,7 @@ private fun RailContent(state: CarUiState, actions: CarActions, horizontal: Bool
     if (horizontal) {
         Row(
             Modifier.fillMaxWidth().height(railSize).background(container).padding(horizontal = outerPadding).rotaryArea(),
-            verticalAlignment = Alignment.CenterVertically,
+            verticalAlignment = shiroikuma.kuruma.skBarUpright(),
         ) {
             val driverEnd: @Composable () -> Unit = { Row(horizontalArrangement = Arrangement.spacedBy(appSpacing), verticalAlignment = Alignment.CenterVertically) {
                 if (state.driverOnRight) { menu(); mic() } else { mic(); menu() }
@@ -453,7 +457,7 @@ private fun RailContent(state: CarUiState, actions: CarActions, horizontal: Bool
         val fit = sideRailFit(area.height - 32.dp)
         Column(
             Modifier.fillMaxHeight().width(railSize).background(container).padding(vertical = outerPadding).rotaryArea(),
-            horizontalAlignment = Alignment.CenterHorizontally,
+            horizontalAlignment = shiroikuma.kuruma.skBarAcross(),
         ) {
             // Short on room: only the clock stays, the rest (and the network icons) give up their place.
             val widgets = if (fit.status) railWidgets else railWidgets.filter { it == RailWidget.CLOCK }
@@ -492,6 +496,7 @@ internal fun Clock() {
     val text = android.text.format.DateFormat.format(
         if (android.text.format.DateFormat.is24HourFormat(androidx.compose.ui.platform.LocalContext.current)) "H:mm" else "h:mm", now,
     ).toString()
+    if (shiroikuma.kuruma.LocalSkActive.current) { shiroikuma.kuruma.SkCarClock(text); return } // 白い熊: the clock's own roles, in the fork's theme
     if (LocalCarTheme.current.segmentClock) SegmentClock(text)
     else Text(text, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
 }
@@ -522,9 +527,9 @@ private fun RailButton(
     val fg = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
     Box(
         Modifier.size(size).clip(MaterialTheme.shapes.medium).background(bg).carClickable(MaterialTheme.shapes.medium, onLongClick = onLongClick, onClick = onClick),
-        contentAlignment = Alignment.Center,
+        contentAlignment = shiroikuma.kuruma.LocalSkBarAlign.current, // 白い熊
     ) {
-        Icon(icon, contentDescription = label, tint = fg, modifier = Modifier.size(iconSize))
+        Icon(icon, contentDescription = label, tint = fg, modifier = Modifier.size(iconSize).skBarSymbol(iconSize))
     }
 }
 
@@ -544,7 +549,7 @@ private fun RailApp(
     Box(
         Modifier.size(size).clip(MaterialTheme.shapes.medium).background(ring).carClickable(MaterialTheme.shapes.medium,
             onLongClick = onLongClick, onLongClickLabel = stringResource(R.string.car_split_open_beside), onClick = onClick),
-        contentAlignment = Alignment.Center,
+        contentAlignment = shiroikuma.kuruma.LocalSkBarAlign.current, // 白い熊
     ) {
         Image(app.icon.asImageBitmap(), app.label, Modifier.size(logoSize).clip(LocalCarTheme.current.appIcon), colorFilter = appIconFilter())
     }
@@ -559,14 +564,14 @@ internal fun MicButton(
     onClick: () -> Unit,
 ) {
     val scheme = MaterialTheme.colorScheme
-    val bg = when { stop -> scheme.error; listening -> scheme.primary; else -> scheme.surfaceContainerHigh }
-    val fg = when { stop -> scheme.onError; listening -> scheme.onPrimary; else -> scheme.primary }
+    val bg = when { stop -> scheme.error; listening -> skAccentFill(); else -> scheme.surfaceContainerHigh }
+    val fg = when { stop -> scheme.onError; listening -> skOnAccent(); else -> scheme.primary }
     Box(
-        Modifier.size(size).clip(CircleShape).background(bg).carClickable(CircleShape, onClick = onClick),
-        contentAlignment = Alignment.Center,
+        Modifier.size(size).clip(CircleShape).background(bg).skCarFrame(CircleShape, main = listening).carClickable(CircleShape, onClick = onClick),
+        contentAlignment = shiroikuma.kuruma.LocalSkBarAlign.current, // 白い熊
     ) {
-        if (stop) Icon(Icons.Rounded.Stop, contentDescription = stringResource(R.string.assistant_stop), tint = fg, modifier = Modifier.size(iconSize))
-        else Icon(Icons.Rounded.Mic, contentDescription = stringResource(R.string.assistant_mic_label), tint = fg, modifier = Modifier.size(iconSize))
+        if (stop) Icon(Icons.Rounded.Stop, contentDescription = stringResource(R.string.assistant_stop), tint = fg, modifier = Modifier.size(iconSize).skBarSymbol(iconSize))
+        else Icon(Icons.Rounded.Mic, contentDescription = stringResource(R.string.assistant_mic_label), tint = fg, modifier = Modifier.size(iconSize).skBarSymbol(iconSize))
     }
 }
 
@@ -1044,10 +1049,10 @@ internal fun mediaSkipsFit(width: Dp, touch: Dp): Boolean = width >= touch * 3
 @Composable
 fun RoundIcon(icon: ImageVector, label: String, filled: Boolean, size: Dp = LocalCarDimens.current.touchTarget, onClick: () -> Unit) {
     val d = LocalCarDimens.current
-    val bg = if (filled) MaterialTheme.colorScheme.primary else Color.Transparent
-    val fg = if (filled) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+    val bg = if (filled) skAccentFill() else Color.Transparent
+    val fg = if (filled) skOnAccent() else MaterialTheme.colorScheme.onSurface
     val iconSize = if (size >= d.touchTarget) d.iconSize else d.iconSize * (size / d.touchTarget)
-    Box(Modifier.size(size).clip(CircleShape).background(bg).carClickable(CircleShape, onClick = onClick), contentAlignment = Alignment.Center) {
+    Box(Modifier.size(size).clip(CircleShape).background(bg).skCarFrame(CircleShape, main = filled).carClickable(CircleShape, onClick = onClick), contentAlignment = Alignment.Center) {
         Icon(icon, label, tint = fg, modifier = Modifier.size(iconSize))
     }
 }

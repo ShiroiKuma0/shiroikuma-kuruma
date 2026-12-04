@@ -176,6 +176,8 @@ val LocalCarTheme = staticCompositionLocalOf { AareTheme }
  */
 @Composable
 fun CarTheme(night: Boolean, theme: CarThemeSpec = LocalCarTheme.current, content: @Composable () -> Unit) {
+    // 白い熊: the fork's theme is rebuilt from the roles whenever one of them changes.
+    @Suppress("NAME_SHADOWING") val theme = shiroikuma.kuruma.liveCarTheme(theme)
     MaterialTheme(
         colorScheme = if (night) theme.night else theme.day,
         typography = theme.typography,
@@ -185,6 +187,8 @@ fun CarTheme(night: Boolean, theme: CarThemeSpec = LocalCarTheme.current, conten
             LocalCarTheme provides theme,
             LocalCarColors provides if (night) theme.nightColors else theme.dayColors,
             LocalCarDimens provides theme.dimens.scaled(LocalCarControlScale.current),
+            shiroikuma.kuruma.LocalSkActive provides (theme.id == shiroikuma.kuruma.Sk.CAR_THEME_ID),
+            shiroikuma.kuruma.LocalSkCar provides true,
             content = content,
         )
     }
@@ -223,7 +227,8 @@ fun ColorScheme.opaqueOver(base: Color): ColorScheme {
 /** Phone UI theme: AARE's palette, normal phone type scale. */
 @Composable
 fun PhoneTheme(dark: Boolean, content: @Composable () -> Unit) {
-    MaterialTheme(colorScheme = if (dark) AareTheme.night else AareTheme.day, content = content)
+    // 白い熊: the phone UI is always drawn from the roles (black and yellow by default), whatever [dark] says.
+    shiroikuma.kuruma.SkPhoneTheme(content)
 }
 
 /** The car type scale every theme starts from: big enough to read at a glance. */
