@@ -84,8 +84,8 @@ import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.FilterChip
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DropdownMenuItem
+import shiroikuma.kuruma.m3.AlertDialog
+import shiroikuma.kuruma.m3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
@@ -94,16 +94,16 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
+import shiroikuma.kuruma.m3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
+import shiroikuma.kuruma.m3.RadioButton
 import androidx.compose.material3.SegmentedButton
 import androidx.compose.material3.SegmentedButtonDefaults
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
+import shiroikuma.kuruma.m3.Switch
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import shiroikuma.kuruma.m3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -193,6 +193,7 @@ import net.prototux.aare.ui.car.styleSwatch
 import net.prototux.aare.ui.car.withKey
 import net.prototux.aare.ui.theme.CarTextSize
 import net.prototux.aare.ui.theme.PhoneTheme
+import shiroikuma.kuruma.skCardFrame
 import rikka.shizuku.Shizuku
 
 /** The phone side: what's connected, what's set up, and the settings. */
@@ -204,8 +205,12 @@ class MainActivity : ComponentActivity() {
         UpdateChecker.refresh(this)
     }
 
+    // 白い熊: the app in its own language.
+    override fun attachBaseContext(newBase: Context) = super.attachBaseContext(shiroikuma.kuruma.SkLanguage.wrap(newBase))
+
     override fun onCreate(savedInstanceState: Bundle?) {
-        enableEdgeToEdge()
+        // 白い熊: the ground is the role's (black by default) whatever the system's mode, so the bars' icons are always the light ones.
+        enableEdgeToEdge(androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT), androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         super.onCreate(savedInstanceState)
         applyDebugExtras(intent)
         setContent { PhoneTheme(dark = isSystemInDarkTheme()) { Surface(Modifier.fillMaxSize()) { Home() } } }
@@ -269,6 +274,9 @@ private fun Home() {
     BackHandler(enabled = page != null) { page = page?.parent }
     OldAndroidNotice(settings)
     CertificateQuestion(settings)
+    // 白い熊: the 白い熊 車 UI page, over the settings; "App settings" on it leads back to the home list.
+    var skUi by rememberSaveable { mutableStateOf(false) }
+    if (skUi) { shiroikuma.kuruma.SkUiScreen(onBack = { skUi = false }, onAppSettings = { skUi = false; page = null }, onImported = { settingsGeneration++ }); return }
 
     key(settingsGeneration) { AnimatedContent(page, label = "page", transitionSpec = { fadeIn(tween(150)) togetherWith fadeOut(tween(100)) }) { p ->
         if (p == null) {
@@ -277,13 +285,14 @@ private fun Home() {
                 contentPadding = PaddingValues(horizontal = 20.dp, vertical = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
-                item { Header() }
+                item { Header { skUi = true } }
+                item { shiroikuma.kuruma.SkUiEntry { skUi = true } }
                 item { UpdateBanner() }
                 item { CertificateExpiryBanner() }
                 item { StatusCard(state) }
                 item { Setup(state, refresh, { refresh++ }) { page = it } }
                 item {
-                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surfaceContainer)) {
+                    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surfaceContainer).skCardFrame(RoundedCornerShape(24.dp))) {
                         Page.entries.filter { it.parent == null }.forEach { CategoryRow(it) { page = it } }
                     }
                 }
@@ -321,7 +330,7 @@ private fun Home() {
                             item { CarQuirksCard(settings) }
                             item { LogCard() }
                             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) item { DeveloperLogCard() }
-                            item { SettingsBackupCard(settings) { settingsGeneration++ } }
+                            if (shiroikuma.kuruma.SK_UPSTREAM_BACKUP_CARD) item { SettingsBackupCard(settings) { settingsGeneration++ } }
                             item { CarButtonsCard(settings) }
                         }
                         Page.ABOUT -> item { AboutScreen() }
@@ -335,7 +344,7 @@ private fun Home() {
 @Composable
 private fun CategoryRow(page: Page, onClick: () -> Unit) {
     Row(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = 20.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
-        Icon(page.icon, null, tint = MaterialTheme.colorScheme.primary)
+        Icon(page.icon, null, tint = shiroikuma.kuruma.skPageTint(page.name))
         Spacer(Modifier.width(18.dp))
         Column(Modifier.weight(1f)) {
             Text(stringResource(page.titleRes), style = MaterialTheme.typography.bodyLarge)
@@ -346,22 +355,23 @@ private fun CategoryRow(page: Page, onClick: () -> Unit) {
 }
 
 @Composable
-private fun Header() {
+private fun Header(onUi: (() -> Unit)? = null) {
     Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.size(48.dp).clip(RoundedCornerShape(14.dp)).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
             Icon(Icons.Rounded.DirectionsCar, null, tint = MaterialTheme.colorScheme.onPrimaryContainer)
         }
         Spacer(Modifier.width(14.dp))
-        Column {
+        Column(Modifier.weight(1f)) {
             Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineSmall)
             Text(stringResource(R.string.setup_tagline), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
+        if (onUi != null) shiroikuma.kuruma.SkUiCog(onUi) // 白い熊: long press opens the UI page
     }
 }
 
 @Composable
 internal fun Section(title: String, content: @Composable () -> Unit) {
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surfaceContainer).padding(20.dp)) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.surfaceContainer).skCardFrame(RoundedCornerShape(24.dp)).padding(20.dp)) {
         Text(title, style = MaterialTheme.typography.titleMedium)
         Spacer(Modifier.height(8.dp))
         content()
@@ -489,7 +499,7 @@ private fun CertificateQuestion(settings: Settings) {
 private fun StatusCard(state: ProjectionService.State) {
     val ctx = LocalContext.current
     val bg = if (state.connected) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh
-    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(bg).padding(24.dp)) {
+    Column(Modifier.fillMaxWidth().clip(RoundedCornerShape(28.dp)).background(bg).skCardFrame(RoundedCornerShape(28.dp)).padding(24.dp)) {
         Text(if (state.connected) state.status else stringResource(R.string.notif_status_not_connected), style = MaterialTheme.typography.titleLarge)
         Spacer(Modifier.height(6.dp))
         val certLabel = stringResource(R.string.setup_status_certificate, state.certificate)
@@ -523,14 +533,8 @@ private fun StatusCard(state: ProjectionService.State) {
 
 @Composable
 internal fun Pill(label: String, icon: ImageVector?, onClick: () -> Unit) {
-    Row(
-        Modifier.clip(RoundedCornerShape(24.dp)).background(MaterialTheme.colorScheme.primary).clickable(onClick = onClick)
-            .padding(horizontal = 18.dp, vertical = 10.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        icon?.let { Icon(it, null, tint = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.size(18.dp)); Spacer(Modifier.width(8.dp)) }
-        Text(label, color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.labelLarge)
-    }
+    // 白い熊: never filled; the outlined main pill of its card.
+    shiroikuma.kuruma.SkPill(label, main = true, icon = icon, onClick = onClick)
 }
 
 // ---------------------------------------------------------------- setup checklist
@@ -1360,7 +1364,7 @@ internal fun Select(title: String?, options: List<Pair<String, String>>, selecte
             trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded) },
             modifier = Modifier.menuAnchor(ExposedDropdownMenuAnchorType.PrimaryNotEditable).fillMaxWidth(),
         )
-        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+        ExposedDropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }, border = shiroikuma.kuruma.skMenuBorder()) {
             options.forEach { (value, label) ->
                 DropdownMenuItem(
                     text = { Text(label) },
@@ -2341,7 +2345,8 @@ private fun SettingsBackupCard(settings: Settings, onImported: () -> Unit) {
     var pendingImport by remember { mutableStateOf<Uri?>(null) }
     val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
         if (uri == null) return@rememberLauncherForActivityResult
-        val json = SettingsBackup.export(settings.all).toString(2)
+        // 白い熊: the UI page (roles, measures, fonts, arrangement) travels in the same file.
+        val json = SettingsBackup.export(settings.all).put(shiroikuma.kuruma.SkUi.PREFS, shiroikuma.kuruma.SkUi.toJson()).toString(2)
         scope.launch {
             val ok = withContext(Dispatchers.IO) {
                 runCatching { ctx.contentResolver.openOutputStream(uri)!!.use { it.write(json.toByteArray()) } }
@@ -2374,7 +2379,8 @@ private fun SettingsBackupCard(settings: Settings, onImported: () -> Unit) {
                             // On failure, log only the kind: a JSON error's message quotes the whole file.
                             runCatching {
                                 val bytes = ctx.contentResolver.openInputStream(uri)!!.use { SettingsBackup.readLimited(it) }
-                                SettingsBackup.import(org.json.JSONObject(bytes.toString(Charsets.UTF_8)))
+                                val root = org.json.JSONObject(bytes.toString(Charsets.UTF_8))
+                                SettingsBackup.import(root).also { root.optJSONObject(shiroikuma.kuruma.SkUi.PREFS)?.let(shiroikuma.kuruma.SkUi::fromJson) } // 白い熊: the UI page too
                             }.onFailure { DiagLog.add("settings import failed: ${it.javaClass.simpleName}") }.getOrNull()
                         }
                         if (imported == null) {
@@ -2497,7 +2503,7 @@ private fun AboutScreen() {
         }
     }
     Spacer(Modifier.height(16.dp))
-    Section(stringResource(R.string.about_section_thanks_title)) {
+    if (shiroikuma.kuruma.SK_UPSTREAM_THANKS) Section(stringResource(R.string.about_section_thanks_title)) {
         AboutThanks.GROUPS.forEachIndexed { i, group ->
             if (i > 0) Spacer(Modifier.height(12.dp))
             Text(stringResource(group.titleRes), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)

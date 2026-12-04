@@ -1,5 +1,8 @@
 package net.prototux.aare.media
 
+import shiroikuma.kuruma.skAccentFill
+import shiroikuma.kuruma.skOnAccent
+import shiroikuma.kuruma.skCarFrame
 import android.app.ActivityOptions
 import android.app.PendingIntent
 import android.graphics.Bitmap
@@ -88,10 +91,10 @@ internal fun CircleButton(
     size: Dp = LocalCarDimens.current.touchTarget,
     modifier: Modifier = Modifier,
 ) {
-    val bg = if (filled) MaterialTheme.colorScheme.primary else Color.Transparent
-    val fg = if (filled) MaterialTheme.colorScheme.onPrimary else MaterialTheme.colorScheme.onSurface
+    val bg = if (filled) skAccentFill() else Color.Transparent
+    val fg = if (filled) skOnAccent() else MaterialTheme.colorScheme.onSurface
     Box(
-        modifier.size(size).clip(CircleShape).background(bg).alpha(if (enabled) 1f else 0.38f)
+        modifier.size(size).clip(CircleShape).background(bg).skCarFrame(CircleShape, main = filled).alpha(if (enabled) 1f else 0.38f)
             .carClickable(CircleShape, enabled = enabled, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {

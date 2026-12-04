@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  白い熊 車 (shiroikuma-kuruma) fork: the languages this app offers, written once.
+
+  Japanese and English first, then the languages in which the app is translated to four fifths
+  or more of upstream's strings (measured against values/strings.xml; measure again after a sync).
+  One entry per language. Portuguese is Portugal's.
+  The system's per-app language screen reads this file, and so does the picker on the UI page
+  (SkLanguage), so the two always offer the same list.
+-->
+<locale-config xmlns:android="http://schemas.android.com/apk/res/android">
+    <locale android:name="ja" />
+    <locale android:name="en" />
+    <locale android:name="ar" />
+    <locale android:name="cs" />
+    <locale android:name="da" />
+    <locale android:name="de" />
+    <locale android:name="es" />
+    <locale android:name="fi" />
+    <locale android:name="fr" />
+    <locale android:name="hu" />
+    <locale android:name="it" />
+    <locale android:name="nb" />
+    <locale android:name="nl" />
+    <locale android:name="pl" />
+    <locale android:name="pt" />
+    <locale android:name="ro" />
+    <locale android:name="ru" />
+    <locale android:name="sv" />
+    <locale android:name="uk" />
+    <locale android:name="vi" />
+    <locale android:name="zh" />
+</locale-config>
