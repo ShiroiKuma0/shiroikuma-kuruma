@@ -3,6 +3,12 @@
 This file carries both histories: what 白い熊 車 adds, and the notes of the AARE versions each
 release is built on. Newest first.
 
+## Unreleased
+
+### 白い熊 車
+
+- The fork follows the common rules of 白い熊’s forks: a plain, tracked version code (`FORK_VERSION_CODE`), the build counter starting again at `+000` on every new upstream base, this changelog under its own name.
+
 ## 1.6.0+2026-11-25.21-11.g04030d19+019 — 2026-12-04
 
 Built on AARE 1.6.0 and the 52 commits of its main branch up to `04030d19` (2026-11-25), as +013; nothing new from upstream.
