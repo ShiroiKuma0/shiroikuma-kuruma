@@ -3,11 +3,21 @@
 This file carries both histories: what 白い熊 車 adds, and the notes of the AARE versions each
 release is built on. Newest first.
 
-## Unreleased
+## 1.6.0+2026-11-25.21-11.g04030d19+020 — 2026-12-08
 
 ### 白い熊 車
 
-- The fork follows the common rules of 白い熊’s forks: a plain, tracked version code (`FORK_VERSION_CODE`), the build counter starting again at `+000` on every new upstream base, this changelog under its own name.
+The app is unchanged since +019; this release brings the repository in line with the common rules of 白い熊’s forks.
+
+- Version code: a plain number, `FORK_VERSION_CODE` in `gradle.properties`, one higher with every build and never reset (106000020 for this build). It is no longer computed as upstream’s code × 10000 + the build counter; the guard `LAST_BUILT_VERSION_CODE` is gone. The update installs over +019 as usual.
+- Build counter: the `+NNN` of the name starts again at `+000` on every new upstream base (a new pinned commit).
+- This changelog is now `CHANGELOG-shiroikuma.md`.
+- The repository’s own assistant skills are removed; `.gitignore` keeps upstream’s `.claude/` line.
+- On GitHub: the 175 copies of upstream’s branches and the 11 copies of upstream’s `v*` release tags made when the fork was created are deleted; upstream’s repository can no longer be pushed to from here.
+
+### Upstream AARE
+
+Nothing new: still AARE 1.6.0 and its main branch up to `04030d19` (2026-11-25).
 
 ## 1.6.0+2026-11-25.21-11.g04030d19+019 — 2026-12-04
 
