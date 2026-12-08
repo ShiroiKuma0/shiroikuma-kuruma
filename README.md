@@ -40,7 +40,7 @@ One ZIP holds the look, the settings and the fonts, part by part. The sister app
 ---
 
 ## Built on AARE
-A fork of [AARE](https://github.com/prototux/AARE) by prototux and its contributors, which replaces the phone side of Android Auto with open-source software and no Google services. All of that work is theirs; the fork follows it commit by commit. The code remains under AARE’s licence, see [LICENSE](LICENSE). What each release adds is in [CHANGELOG.md](CHANGELOG.md).
+A fork of [AARE](https://github.com/prototux/AARE) by prototux and its contributors, which replaces the phone side of Android Auto with open-source software and no Google services. All of that work is theirs; the fork follows it commit by commit. The code remains under AARE’s licence, see [LICENSE](LICENSE). What each release adds is in [CHANGELOG-shiroikuma.md](CHANGELOG-shiroikuma.md).
 
 ## Building
 ```bash
