@@ -14,15 +14,13 @@ val mockups = providers.gradleProperty("mockups").isPresent
 if (mockups) apply(plugin = libs.plugins.paparazzi.get().pluginId)
 
 // --- shiroikuma fork: per-build version tail --------------------------------------------------
-// versionName = "<upstream>+<base date>.<HH-MM>.g<base sha>+NNN", versionCode = <upstream code> * 10000 + N,
-// where N = BUILD_NUMBER from gradle.properties, bumped by every buildFork. Upstream's own versionCode /
-// versionName literals in defaultConfig stay byte-identical and are read back there — never edit them.
-//
-// N runs MONOTONICALLY. It is reset to 1 only when upstream's versionCode itself moves — never merely
-// because a sync moved the .g<sha> pin: an installer compares versionCode and nothing else. buildFork
-// enforces this against LAST_BUILT_VERSION_CODE. See the global git-versioning skill.
-val forkBuildNumber = (project.findProperty("BUILD_NUMBER") as String?)?.trim()?.toIntOrNull() ?: 1
-val lastBuiltVersionCode = (project.findProperty("LAST_BUILT_VERSION_CODE") as String?)?.trim()?.toIntOrNull() ?: 0
+// versionName = "<upstream>+<base date>.<HH-MM>.g<base sha>+NNN", N = BUILD_NUMBER from gradle.properties,
+// which starts again at 0 on every new upstream base. versionCode = FORK_VERSION_CODE from
+// gradle.properties, a plain number one higher with every build, never reset. buildFork raises both.
+// Upstream's own versionCode / versionName literals in defaultConfig stay byte-identical — never edit them.
+val forkBuildNumber = (project.findProperty("BUILD_NUMBER") as String?)?.trim()?.toIntOrNull() ?: 0
+val forkVersionCodeProperty = (project.findProperty("FORK_VERSION_CODE") as String?)?.trim()?.toIntOrNull()
+    ?: throw GradleException("FORK_VERSION_CODE is missing from gradle.properties")
 
 // `providers.exec`, NOT a raw ProcessBuilder: the configuration cache is on, and it refuses a process
 // started at configuration time. isIgnoreExitValue: a tree with no local `master` (shallow clone,
@@ -98,7 +96,7 @@ android {
         providers.gradleProperty("versionCode").orNull?.let { versionCode = it.toInt() }
         providers.gradleProperty("versionName").orNull?.let { versionName = it }
         // shiroikuma fork: the tail goes on top of whatever upstream set above (see the fork block).
-        versionCode = (versionCode ?: 0) * 10000 + forkBuildNumber
+        versionCode = forkVersionCodeProperty
         versionName = "$versionName$upstreamPin+$paddedBuild"
         // The check for a newer release on GitHub (UpdateChecker): off with -Paare.updateCheck=false,
         // for stores that update the app themselves (F-Droid).
@@ -190,7 +188,6 @@ dependencies {
 // --- shiroikuma fork: archive naming + one-shot build task ---------------------------------------
 val forkVersionName = android.defaultConfig.versionName ?: "0"
 val forkVersionCode = android.defaultConfig.versionCode ?: 0
-val forkUpstreamVersionCode = forkVersionCode / 10000
 
 base {
     archivesName = "shiroikuma-kuruma_$forkVersionName"
@@ -198,7 +195,7 @@ base {
 
 tasks.register("buildFork") {
     group = "build"
-    description = "Build the signed release APK, copy it to ~/tmp, and bump BUILD_NUMBER for next time."
+    description = "Build the signed release APK, copy it to ~/tmp, and raise BUILD_NUMBER and FORK_VERSION_CODE for next time."
     dependsOn("assembleRelease")
     // Configuration-cache-safe: every project-derived value is captured HERE; the doLast lambda must
     // not touch `layout` / `rootProject` / other project services.
@@ -206,21 +203,14 @@ tasks.register("buildFork") {
     val outputDirProvider = layout.buildDirectory.dir("outputs/apk/release")
     val propsFile = rootProject.file("gradle.properties")
     val versionCode = forkVersionCode
-    val upstreamCode = forkUpstreamVersionCode
     val nextBuildNumber = forkBuildNumber + 1
+    val nextVersionCode = forkVersionCode + 1
     val signed = useKeystoreProperties
     // An unsigned build is never a release: without keystore.properties assembleRelease would
     // quietly produce an unsigned APK, and that must not land in ~/tmp under a release name.
     check(signed) {
         "keystore.properties is missing at the repository root — buildFork only produces the signed release. " +
-            "See .claude/skills/build-apk/SKILL.md."
-    }
-    // A build whose versionCode does not exceed the highest one already produced cannot install over
-    // it, so refuse to produce it rather than discover that on the phone.
-    check(versionCode > lastBuiltVersionCode) {
-        "versionCode $versionCode would not exceed the last built $lastBuiltVersionCode — an installer " +
-            "reads this as a downgrade. Raise BUILD_NUMBER in gradle.properties (it keeps running upward " +
-            "while upstream's versionCode stays at $upstreamCode); reset it to 1 only when that moves."
+            "See CLAUDE.md, “Signing”."
     }
     doLast {
         val outputDir = outputDirProvider.get().asFile
@@ -234,17 +224,10 @@ tasks.register("buildFork") {
         println("\u001b[1;36m>>> ${target.absolutePath}\u001b[0m")
         println("\u001b[1;36m>>> versionCode $versionCode\u001b[0m")
 
-        // Auto-increment BUILD_NUMBER, and record the code just built as the new floor.
-        val text = propsFile.readText()
-        val bumped =
-            if (Regex("(?m)^BUILD_NUMBER=").containsMatchIn(text))
-                text.replace(Regex("(?m)^BUILD_NUMBER=.*$"), "BUILD_NUMBER=$nextBuildNumber")
-            else text.trimEnd() + "\n\n# shiroikuma fork: per-build version tail\nBUILD_NUMBER=$nextBuildNumber\n"
-        propsFile.writeText(
-            if (Regex("(?m)^LAST_BUILT_VERSION_CODE=").containsMatchIn(bumped))
-                bumped.replace(Regex("(?m)^LAST_BUILT_VERSION_CODE=.*$"), "LAST_BUILT_VERSION_CODE=$versionCode")
-            else bumped.trimEnd() + "\nLAST_BUILT_VERSION_CODE=$versionCode\n"
-        )
-        println("\u001b[1;36m>>> BUILD_NUMBER bumped to $nextBuildNumber\u001b[0m")
+        // Raise the counter and the version code for the next build; both are committed with the next commit.
+        propsFile.writeText(propsFile.readText()
+            .replace(Regex("(?m)^BUILD_NUMBER=.*$"), "BUILD_NUMBER=$nextBuildNumber")
+            .replace(Regex("(?m)^FORK_VERSION_CODE=.*$"), "FORK_VERSION_CODE=$nextVersionCode"))
+        println("\u001b[1;36m>>> BUILD_NUMBER raised to $nextBuildNumber, FORK_VERSION_CODE to $nextVersionCode\u001b[0m")
     }
 }
