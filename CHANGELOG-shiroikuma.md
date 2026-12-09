@@ -3,6 +3,36 @@
 This file carries both histories: what 白い熊 車 adds, and the notes of the AARE versions each
 release is built on. Newest first.
 
+## 1.6.0+2026-12-09.19-15.g06b0e5fa+000 — 2026-12-09
+
+### 白い熊 車
+
+- Rebased onto AARE’s main branch at `06b0e5fa` (2026-12-09); the build counter starts again at `+000`.
+- Japanese for the 22 new names of the car’s keys on the “Car buttons” page.
+
+### Upstream AARE `04030d19`..`06b0e5fa` (unreleased upstream, after 1.6.0)
+
+**New**
+- Calls: the wheel’s pick-up button answers. On cars that send Search instead of a Call key (Mazda) it answers a ringing call, does nothing during a call and opens the assistant otherwise; with a knob, focus lands on Answer and then on Hang up (#287)
+- Car buttons: a drop-down for each key instead of eleven cut-off segments, and readable key names (“Back”, “Button 1”) instead of `KEYCODE_…` (#458)
+
+**Changed**
+- Status card: Disconnect goes below “Preview car screen” when both do not fit (#458)
+- Settings backup: the developer log’s privacy filter (“Hide personal data”) stays out of files (#436)
+
+**Fixed**
+- Shizuku car audio: recording as the shell app, which Android 16 otherwise refuses — music and guidance stay on their own channels (#462)
+- Car audio: music comes back after voice typing over Bluetooth, and waits 5 s for the microphone (#442)
+- Car apps: nothing binds a car app after the car has left, so a navigation app no longer keeps its GPS on after a drive (#485)
+- USB trust: a serial that changes at each connection is not part of the key, so such a head unit no longer asks for “Trust” every time (#497)
+- Car apps: services only Android Auto may bind are skipped; the voice key opens the Assistant on the phone (#486)
+- Developer log: web pages’ console messages are masked (#436)
+
+**Internal**
+- Session: the discovery response’s fields the protocol files do not know are logged (#440)
+- Build: AGP 9.5.3, Kotlin 2.5.0 and Gradle 9.9.3; the Compose BOM is held at 2026.09.00 (#498)
+- README: 17 new car reports from 1.6.0, and thanks to their reporters (#493)
+
 ## 1.6.0+2026-11-25.21-11.g04030d19+020 — 2026-12-08
 
 ### 白い熊 車
