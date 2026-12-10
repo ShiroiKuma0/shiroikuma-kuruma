@@ -3,6 +3,23 @@
 This file carries both histories: what 白い熊 車 adds, and the notes of the AARE versions each
 release is built on. Newest first.
 
+## Unreleased
+
+### 白い熊 車
+
+- Rebased onto AARE’s main branch at `2433830a` (2026-12-10); the build counter starts again at `+000`.
+
+### Upstream AARE `c2baaae5`..`2433830a` (unreleased upstream, after 1.6.0)
+
+**Fixed**
+- Car mic for phone apps: when its Shizuku or root helper dies, it is bound again after 0.5, 1 or 2 s, up to 3 times a minute, instead of staying off for the rest of the drive; a helper that is already dead when it is bound counts as a death (#550)
+- Launched apps: every app gets its own helper, so switching between two launched apps on the bar no longer stops the other one or says “can’t start: no root or Shizuku” (#547)
+- Launched apps: the helper’s calls run off the main thread, on one queue per app — a slow or frozen helper no longer holds up the car screen, and closing and reopening the same app quickly happens in order; under load, the moves of a touch may be thinned (#549)
+
+**Internal**
+- The car app quirks are one table bounded by app version; OsmAnd and TomTom are restarted on a resize as before, now with one line in the connection log (#548)
+- New tests and entries in `docs/decisions.md` (#547–#550)
+
 ## 1.6.0+2026-12-10.12-06.gc2baaae5+000 — 2026-12-10
 
 ### 白い熊 車
