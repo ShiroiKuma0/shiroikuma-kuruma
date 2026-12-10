@@ -183,6 +183,9 @@
     <string name="quirks_mic_setup_subtitle">オン: マイクのチャンネルが開いたときに SETUP を送ります。オフ: 送りません。</string>
     <string name="quirks_video_headers_once_title">映像ヘッダーを一度だけ送る</string>
     <string name="quirks_video_headers_once_subtitle">車から音は出るのに映像が映らないときは、オンを試してください。オン: 映像の SPS/PPS を開始時にだけ送ります。オフ: 通常どおり、キーフレームごとにその前に送ります。これを復号できない車載機があります。</string>
+    <string name="quirks_ask_projection_title">接続時に画面の表示を求める</string>
+    <string name="quirks_ask_projection_subtitle">車が手一杯（バックカメラを表示中など）のときに接続すると、車の画面に切り替えて戻すまで画面が黒いままになる場合に試してください。白い熊 車 は選んだ時間のあいだ、5 秒ごとに投影の表示を車に求め直します。オフ: 通常どおり、一度だけ求めます。</string>
+    <string name="quirks_seconds">%1$d 秒</string>
     <string name="quirks_start_video_on_focus_title">フォーカスを得てから映像を開始</string>
     <string name="quirks_start_video_on_focus_subtitle">車がすべてのフレームを受け取りながら自分の画面を出したままのときは、オンを試してください。オン: 車が画面を渡してから映像を始めます。オフ: 通常どおり、車の準備ができしだい始めます。一部の Mazda Connect ではオンが必要です。</string>
     <string name="vehicles_malformed_at">vehicles.json の %1$d 行目、%2$d 列目に誤りがあります (%3$s)。そのルールは無視されます。</string>
