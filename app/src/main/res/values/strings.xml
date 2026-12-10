@@ -168,7 +168,7 @@
     <string name="quirks_pause_on_guidance_only_title">Pause music on guidance-only</string>
     <string name="quirks_pause_on_guidance_only_subtitle">On: an unsolicited guidance-only grant from the car pauses the phone\'s music, which plays again on the car\'s next gain. Off: music keeps playing.</string>
     <string name="quirks_ask_again_when_refused_title">Ask again when the car refuses the music</string>
-    <string name="quirks_ask_again_when_refused_subtitle">On: when the car answers the music\'s request with a plain loss (some cars do right after voice typing), AARE asks again 2 s later, at most 3 times. Off: the loss ends the asking, and the music waits for the car.</string>
+    <string name="quirks_ask_again_when_refused_subtitle">On: when the car answers the music\'s request with a plain loss (some cars do right after voice typing), 白い熊 車 asks again 2 s later, at most 3 times. Off: the loss ends the asking, and the music waits for the car.</string>
     <string name="quirks_wireless_title">Wireless with this car</string>
     <string name="quirks_wireless_subtitle">Automatic: connect wirelessly unless the built-in car fixes or your vehicles.json say this head unit can\'t. Allow: connect wirelessly even then. Block: never connect wirelessly to this car; other cars and the Wireless switch are not affected.</string>
     <string name="quirks_wireless_allow">Allow</string>
@@ -271,7 +271,7 @@
     <string name="update_available_subtitle">You have %1$s. Tap to view the release.</string>
     <string name="setup_section_location">Location</string>
     <string name="setup_toggle_location_for_car_apps_title">Location for car apps</string>
-    <string name="setup_toggle_location_for_car_apps_subtitle">When AARE starts by itself, lets car apps like Vela see the position. Uses Shizuku or root.</string>
+    <string name="setup_toggle_location_for_car_apps_subtitle">When 白い熊 車 starts by itself, lets car apps like Vela see the position. Uses Shizuku or root.</string>
     <string name="setup_toggle_car_gps_title">Use the car\'s GPS</string>
     <string name="setup_toggle_car_gps_subtitle">While connected, apps on the phone and car apps see the car\'s position instead of the phone\'s own, so navigation apps don\'t mix the two. Off: car apps use the phone\'s position</string>
     <string name="setup_toggle_location_on_title">Location on when connected</string>
@@ -449,7 +449,7 @@
     <string name="dash_layout_map_elsewhere">The map is in another card</string>
     <string name="dash_layout_automatic_hint">Automatic layout. Any change makes it your own.</string>
     <string name="dash_layout_too_small">That doesn\'t fit: a card would get too small</string>
-    <string name="dash_layout_phone_empty">Connect to a car once so AARE remembers its screen size.</string>
+    <string name="dash_layout_phone_empty">Connect to a car once so 白い熊 車 remembers its screen size.</string>
     <string name="dash_layout_hu_size">%1$d × %2$d dp</string>
     <string name="dash_layout_edit">Edit</string>
     <string name="dash_layout_rename">Rename</string>
@@ -715,21 +715,21 @@
     <string name="audio_about_capture_title">Screen capture</string>
     <string name="audio_about_capture">Works on any phone once you allow it. Music and other media; navigation voice goes through Navigation voice below. Some apps opt out, and the phone keeps playing unless Silence the phone is on.</string>
     <string name="audio_playback_details_title">Screen-capture audio</string>
-    <string name="audio_playback_details">Android lets AARE copy what the phone\'s media apps play and send it to the car. No root or Shizuku needed.\n\n• Navigation voice: apps that speak with the phone\'s voice engine (CoMaps, Organic Maps, OsmAnd…) reach the car through Navigation voice below, on the car\'s navigation channel, which lowers the music around them. Turn it on there and choose AARE as the phone\'s voice engine. Apps that play their own recorded voice aren\'t covered.\n\n• Some apps don\'t allow their sound to be copied, and stay on the phone.\n\n• The copy doesn\'t stop the phone playing: Silence the phone turns its media volume down while the car plays.\n\n• Android calls this screen sharing. AARE only takes the sound. With Keep notifications on, choose \"A single app\" and any app, so notifications aren\'t muted.</string>
+    <string name="audio_playback_details">Android lets 白い熊 車 copy what the phone\'s media apps play and send it to the car. No root or Shizuku needed.\n\n• Navigation voice: apps that speak with the phone\'s voice engine (CoMaps, Organic Maps, OsmAnd…) reach the car through Navigation voice below, on the car\'s navigation channel, which lowers the music around them. Turn it on there and choose 白い熊 車 as the phone\'s voice engine. Apps that play their own recorded voice aren\'t covered.\n\n• Some apps don\'t allow their sound to be copied, and stay on the phone.\n\n• The copy doesn\'t stop the phone playing: Silence the phone turns its media volume down while the car plays.\n\n• Android calls this screen sharing. 白い熊 車 only takes the sound. With Keep notifications on, choose \"A single app\" and any app, so notifications aren\'t muted.</string>
     <string name="audio_toggle_mute_phone_title">Silence the phone while the car plays</string>
     <string name="audio_toggle_mute_phone_subtitle">Screen capture copies the sound, so the phone would keep playing too: its media volume goes to 0 while connected and comes back after</string>
     <string name="audio_toggle_keep_notifications_title">Keep notifications while capturing audio</string>
     <string name="audio_toggle_keep_notifications_on">When Android asks, choose \"A single app\" and pick any app: the sound is the same, and notifications stay on. Choose \"Entire screen\" only for the phone screen in the car.</string>
     <string name="audio_toggle_keep_notifications_off">Asks for the entire screen, which the phone screen in the car needs. Android mutes notifications for as long as the screen is shared.</string>
-    <string name="audio_capture_pick_any_app">Choose \"A single app\", then any app at all: AARE only takes the sound, so it doesn\'t matter which.</string>
+    <string name="audio_capture_pick_any_app">Choose \"A single app\", then any app at all: 白い熊 車 only takes the sound, so it doesn\'t matter which.</string>
     <string name="audio_keep_notifications_next_time">Applies the next time you give screen capture: allow screen capture again below.</string>
-    <string name="tts_engine_label">AARE car voice</string>
+    <string name="tts_engine_label">白い熊 車 car voice</string>
     <string name="voice_section_title">Navigation voice</string>
     <string name="voice_toggle_title">Navigation voice in the car</string>
     <string name="voice_toggle_subtitle">Prompts from apps that speak with the phone\'s voice engine (CoMaps, Organic Maps, OsmAnd…) go to the car\'s navigation channel, which lowers the music around them. No screen capture needed.</string>
-    <string name="voice_default_title">AARE is the phone\'s voice engine</string>
-    <string name="voice_default_ready">Ready. AARE speaks with the engine below; with no car connected, prompts play on the phone as usual.</string>
-    <string name="voice_default_not_ready">Tap, then choose \"AARE car voice\" as the preferred engine. AARE still speaks with your usual engine.</string>
+    <string name="voice_default_title">白い熊 車 is the phone\'s voice engine</string>
+    <string name="voice_default_ready">Ready. 白い熊 車 speaks with the engine below; with no car connected, prompts play on the phone as usual.</string>
+    <string name="voice_default_not_ready">Tap, then choose \"白い熊 車 car voice\" as the preferred engine. 白い熊 車 still speaks with your usual engine.</string>
     <string name="voice_speaks_with">Speaks with: %1$s</string>
     <string name="voice_no_engine">No other voice engine installed: install one (Speech Recognition and Synthesis from Google, Samsung text-to-speech…).</string>
     <string name="audio_sound_title">Sound</string>
@@ -1315,6 +1315,10 @@
     <string name="calibration_car_target">Touch the centre of target %1$d</string>
     <string name="calibration_car_target_retry">Touch target %1$d again</string>
     <string name="calibration_car_verify">Touch the green target to keep this calibration (%1$d s)</string>
+    <!-- shiroikuma fork: the question at first start -->
+    <string name="cert_question_title">Download the Android Auto certificate?</string>
+    <string name="cert_question_message">Cars that run Google\'s head unit software only accept the certificate of the Android Auto app, and refuse the connection without it. 白い熊 車 can download it now from a public repository. You can also do this later under Settings › Advanced › Phone certificates.</string>
+    <string name="cert_question_not_now">Not now</string>
 
     <!-- Now-playing visualizer -->
     <string name="visualizer_section">Visualizer</string>
