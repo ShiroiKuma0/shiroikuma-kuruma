@@ -3,7 +3,7 @@
 This file carries both histories: what 白い熊 車 adds, and the notes of the AARE versions each
 release is built on. Newest first.
 
-## Unreleased
+## 1.6.0+2026-12-10.10-44.g7fdf604b+000 — 2026-12-10
 
 ### 白い熊 車
 
@@ -13,6 +13,12 @@ release is built on. Newest first.
 - The width of the side cards (“白い熊 車 UI”) now acts on upstream’s automatic dashboard layout; a saved layout of the new editor has its own sizes. The card gap still applies wherever a layout sets none of its own.
 - The buttons of the new dashboard editor on the phone, the visualizer settings and the screen-capture details are our outlined pills.
 - Car audio: a method’s setup button stays on its row in “Tried in this order”, beside upstream’s new details button.
+- Before that, built on `19a4cb8b` (a build that was not released):
+  - Japanese: upstream now ships a Japanese translation of its own; ours stays, in our wording. The 63 new strings (Videos, Jellyfin, units, the questions before forgetting a car) are translated, and the reworded “Car quirks” subtitle follows.
+  - Languages: Greek, Indonesian, Korean, Turkish and Traditional Chinese join the picker of the UI page and the system’s per-app language screen, each with its flag — 26 languages.
+  - The new strings and the five new translations say “白い熊 車” where upstream says “AARE”.
+  - The two buttons of the new Jellyfin sign-in (“Sign in”, “Sign out”) are our outlined pills.
+  - Car audio: the Shizuku fork is still found under its own package, now through upstream’s new state for Shizuku and root.
 
 ### Upstream AARE `19a4cb8b`..`7fdf604b` (unreleased upstream, after 1.6.0)
 
@@ -46,15 +52,6 @@ release is built on. Newest first.
 
 **Internal**
 - The car screen’s launch decisions as a tested model, a capture’s end with its reason, steadier timing tests, follow-ups to merged pull requests (#534, #540, #533, #538)
-
-Earlier in this unreleased stretch:
-
-- Rebased onto AARE’s main branch at `19a4cb8b` (2026-12-09); the build counter starts again at `+000`.
-- Japanese: upstream now ships a Japanese translation of its own; ours stays, in our wording. The 63 new strings (Videos, Jellyfin, units, the questions before forgetting a car) are translated, and the reworded “Car quirks” subtitle follows.
-- Languages: Greek, Indonesian, Korean, Turkish and Traditional Chinese join the picker of the UI page and the system’s per-app language screen, each with its flag — 26 languages.
-- The new strings and the five new translations say “白い熊 車” where upstream says “AARE”.
-- The two buttons of the new Jellyfin sign-in (“Sign in”, “Sign out”) are our outlined pills.
-- Car audio: the Shizuku fork is still found under its own package, now through upstream’s new state for Shizuku and root.
 
 ### Upstream AARE `06b0e5fa`..`19a4cb8b` (unreleased upstream, after 1.6.0)
 
