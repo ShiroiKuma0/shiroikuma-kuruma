@@ -158,8 +158,9 @@ The list of what the fork adds on top of upstream — each entry is checked afte
    `CAR_BAR_ALIGN` (apps), 0 % = the screen’s edge. Hooks: `CarShell.kt`, `RailWidgets.kt`,
    `NotificationsScreen.kt`; `skBarSymbol` moves a symbol outward by its rim.
    The gap around and between the car’s cards is `CAR_GUTTER` (upstream’s `gutter`); the width of
-   the home screen’s side cards is `CAR_SIDE_WIDTH`, per cent of the big card (`skSideWeight`, two
-   hooks in the dashboard of `CarShell.kt`).
+   the home screen’s side cards is `CAR_SIDE_WIDTH`, per cent of the big card — in upstream’s
+   automatic layout only (`skSideScale`, passed from `CarShell.kt` as `sideScale` into
+   `defaultDashLayout` of `DashLayout.kt`); a saved layout has its own sizes.
    In the fork’s theme the bar drops nothing by the screen’s size (`skBarKeepsAll`, replacing
    upstream’s `sideRailFit` and `tightBar`), and one measure, `CAR_BAR_GAP` (`skBarGap`), is the gap
    between all of its items — it replaces upstream’s “space between the apps” setting there
