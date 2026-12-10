@@ -79,6 +79,8 @@
     <string name="sk_about_no_browser">No browser is installed to open this address.</string>
     <string name="sk_pv_accent_on_ground">The accent on the background</string>
     <string name="sk_pv_selected">A selected entry</string>
+    <string name="sk_pv_chip_a">Chosen</string>
+    <string name="sk_pv_chip_b">Not chosen</string>
     <string name="sk_pv_warning">A warning</string>
     <string name="sk_pv_main">Main action</string>
     <string name="sk_pv_regular">Other action</string>
@@ -118,6 +120,9 @@
     <string name="sk_role_switch_off">Switch: off</string>
     <string name="sk_role_mark_on">Selection mark: chosen</string>
     <string name="sk_role_mark_off">Selection mark: not chosen</string>
+    <string name="sk_role_chip_on">Choice chip: chosen</string>
+    <string name="sk_role_chip_off">Choice chip: not chosen</string>
+    <string name="sk_role_chip_ground">Choice chip: ground</string>
     <string name="sk_role_slider_active">Slider: knob and filled part</string>
     <string name="sk_role_slider_track">Slider: track</string>
     <string name="sk_role_dialog_ground">Dialog: ground</string>
