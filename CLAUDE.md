@@ -124,7 +124,7 @@ The list of what the fork adds on top of upstream — each entry is checked afte
 5. Upstream’s car themes stay selectable; the wallpaper default stays “none” (白い熊, 2026-12-04).
 6. The fork’s strings live in `tools/shiroikuma/strings.py`, English and Japanese on one line;
    it writes `values/shiroikuma.xml` and `values-ja/shiroikuma.xml`. Never edit those two by hand.
-7. App language: `res/xml/locales_config.xml` (21 languages, all at 89 % or more of upstream’s
+7. App language: `res/xml/locales_config.xml` (26 languages, all at 89 % or more of upstream’s
    strings), flags in `res/drawable-nodpi/sk_flag_*.png`.
 8. The settings export carries the UI page as the object `shiroikuma_ui`.
 9. Export / Import (`SkBackup.kt`, `SkBackupPanel.kt`, the section “Export / Import” of the UI
