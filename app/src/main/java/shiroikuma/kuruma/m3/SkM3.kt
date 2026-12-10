@@ -91,8 +91,12 @@ fun OutlinedButton(
 
 /** Material's bare-text button: a regular pill, and the main one in a dialog's confirm slot. */
 @Composable
-fun TextButton(onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, content: @Composable RowScope.() -> Unit) {
+fun TextButton(
+    onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
+    contentPadding: PaddingValues? = null, content: @Composable RowScope.() -> Unit,
+) {
     if (LocalSkActive.current) PillButton(onClick, modifier, enabled, main = LocalSkMain.current, content = content)
+    else if (contentPadding != null) androidx.compose.material3.TextButton(onClick = onClick, modifier = modifier, enabled = enabled, contentPadding = contentPadding, content = content)
     else androidx.compose.material3.TextButton(onClick = onClick, modifier = modifier, enabled = enabled, content = content)
 }
 
