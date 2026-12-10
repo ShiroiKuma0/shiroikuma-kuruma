@@ -3,6 +3,24 @@
 This file carries both histories: what 白い熊 車 adds, and the notes of the AARE versions each
 release is built on. Newest first.
 
+## Unreleased
+
+### 白い熊 車
+
+- Rebased onto AARE’s main branch at `ee3e36ff` (2026-12-10); the build counter starts again at `+000`.
+- Japanese: the three new strings of the car quirk “Ask to be shown at connection” are translated, and its description names 白い熊 車.
+
+### Upstream AARE `2433830a`..`ee3e36ff` (unreleased upstream, after 1.6.0)
+
+**New**
+- Car quirks: “Ask to be shown at connection” — a car that stays black after connecting with its reverse camera up gets asked again every 5 s to show the projection, for 60, 90 or 120 s; chosen per head unit on the Car quirks page (Automatic / Off / 60 s / 90 s / 120 s) or as `askProjectionSeconds` in `vehicles.json`; it stops when the driver or the car asks for the car’s own screen (#507)
+
+**Changed**
+- Rotary knob: on a saved dashboard layout, a card glows for about a second when the knob moves into it; the next turn ends the glow. The automatic dashboard, touch screens and D-pad-only head units are unchanged (#490)
+
+**Internal**
+- `docs/vehicles.md` documents `askProjectionSeconds`; new tests `StartFocusAskTest` and `CardGlowTest`, and storage round trips for the new quirk (#490, #507)
+
 ## 1.6.0+2026-12-10.13-03.g2433830a+000 — 2026-12-10
 
 ### 白い熊 車
