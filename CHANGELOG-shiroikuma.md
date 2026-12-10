@@ -7,6 +7,48 @@ release is built on. Newest first.
 
 ### 白い熊 車
 
+- Rebased onto AARE’s main branch at `7fdf604b` (2026-12-10); the build counter starts again at `+000`.
+- Japanese: the 228 new strings (dashboard layouts and cards, the visualizer, navigation voice, Live TV, hiding the bar, the new car quirks) are translated; the “Built-in car fixes” subtitle follows upstream’s new wording.
+- The new strings say “白い熊 車” where upstream says “AARE”, in every language.
+- The width of the side cards (“白い熊 車 UI”) now acts on upstream’s automatic dashboard layout; a saved layout of the new editor has its own sizes. The card gap still applies wherever a layout sets none of its own.
+- The buttons of the new dashboard editor on the phone, the visualizer settings and the screen-capture details are our outlined pills.
+- Car audio: a method’s setup button stays on its row in “Tried in this order”, beside upstream’s new details button.
+
+### Upstream AARE `19a4cb8b`..`7fdf604b` (unreleased upstream, after 1.6.0)
+
+**New**
+- Dashboard: saved layouts per head unit with an editor on the car and on the phone, “Add column” and “Add row”, switching layouts without the editor; new cards for trip, clock, phone, speed, car health and the music queue; card colours, pictures, padding and borders (#487, #488, #489, #491, #492, #532)
+- An option to hide the car’s bar behind a movable button, when parked or in Passenger mode (#154)
+- Navigation voice without root: the app as the phone’s voice engine, prompts on the car’s navigation channel (#289)
+- Now playing: a spectrum visualizer of the sound the car plays, also full screen and on the dashboard (#443)
+- Knob: focus areas, a cursor on touch-only screens, the music progress bar takes a press before scrubbing, a music app opens with the focus on play/pause (#483, #441, #526, #527)
+- Screen-capture car audio: silence the phone, keep notifications, and a consent that lasts (#438)
+- Videos: Jellyfin Live TV, with favourites, recent channels and search (#519)
+- A software H.264 encoder option for cars that show the video as a slideshow (#439)
+- Location for car apps when the app starts by itself, with Shizuku or root (#522, #424)
+
+**Changed**
+- Phone assistants run as a session like a car app’s: music paused, the car’s microphone, a bar with Stop (#524)
+- Calls move to the car’s hands-free as soon as it is there (#525)
+- Messages: Google Messages gets the app’s conversations screen; “Mark as read” clears the conversation from the car’s notification centre (#494, #509)
+- Privileged helpers 3–6 of 6: commands that cannot hang, root that was taken away, only the app may call a helper, fixed commands, one registry of what Android must allow (#520, #521, #522, #523)
+
+**Fixed**
+- Phone apps on the car screen on Android 17 (#464)
+- Wireless: aftermarket screens that rename their Wi-Fi each time, and no more reconnecting once such a screen is off (#456, #501)
+- Mazda Connect: the video starts only once the car hands over its screen (#457)
+- Car audio: a stalled Wi-Fi link delays the music instead of cutting it; ask again when the car refuses the music; a dead Shizuku audio helper is replaced (#444, #500, #536)
+- Car GPS: “Use the car’s GPS” is honoured for car apps (#508)
+- Car apps: a hosted map gets a fresh surface when it comes back on screen (#503)
+- Standalone apps override hidden native entries (#158)
+- Dashboard: leaving the phone editor keeps the pictures of newer layouts (#539)
+- A session that ends late leaves the newer session’s state alone; answers from an ended session no longer reach the next one (#541, #535)
+
+**Internal**
+- The car screen’s launch decisions as a tested model, a capture’s end with its reason, steadier timing tests, follow-ups to merged pull requests (#534, #540, #533, #538)
+
+Earlier in this unreleased stretch:
+
 - Rebased onto AARE’s main branch at `19a4cb8b` (2026-12-09); the build counter starts again at `+000`.
 - Japanese: upstream now ships a Japanese translation of its own; ours stays, in our wording. The 63 new strings (Videos, Jellyfin, units, the questions before forgetting a car) are translated, and the reworded “Car quirks” subtitle follows.
 - Languages: Greek, Indonesian, Korean, Turkish and Traditional Chinese join the picker of the UI page and the system’s per-app language screen, each with its flag — 26 languages.
