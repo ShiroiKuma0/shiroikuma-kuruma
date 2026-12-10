@@ -145,7 +145,7 @@
 
     <!-- quirks: per-car Automatic/On/Off overrides for vehicles.json quirks, for the head unit last connected -->
     <string name="quirks_section_title">車ごとの調整</string>
-    <string name="quirks_subtitle">車ごとの調整の一覧です。</string>
+    <string name="quirks_subtitle">最後に接続した車のための調整</string>
     <string name="quirks_hint">最後に接続した車載機、つまり1台の車について、vehicles.json の調整を上書きします。「自動」は、組み込みの車別修正と vehicles.json の指定どおりにします。ほかの車には影響しません。</string>
     <string name="quirks_for_car">対象: %1$s</string>
     <string name="quirks_no_car">一度車に接続すると、その車の調整をここで変更できます。</string>
@@ -1047,6 +1047,73 @@
     <string name="calibration_car_target">的 %1$d の中心をタッチ</string>
     <string name="calibration_car_target_retry">的 %1$d をもう一度タッチ</string>
     <string name="calibration_car_verify">この補正を残すには緑の的をタッチ（%1$d 秒）</string>
+    <!-- upstream 19a4cb8b: videos, Jellyfin, units, confirmations -->
+    <string name="setup_forget_car_title">%1$sを削除しますか?</string>
+    <string name="setup_forget_car_body">白い熊 車がこの車の車載機について覚えている内容も削除されます。次に接続したとき、この車は再びここに表示されます。</string>
+    <string name="setup_forget_trusted_body">次に接続したとき、この車は改めて信頼の確認を求めます。</string>
+    <string name="browser_http_blocked">暗号化されていない http:// のページはここでは開けません。https:// を使ってください。</string>
+    <string name="video_paused_driving">走行中は映像を隠します。音声はそのまま続きます。</string>
+    <string name="video_error">この動画を再生できません (%1$s)</string>
+    <string name="video_play">再生</string>
+    <string name="video_pause">一時停止</string>
+    <string name="video_back_10">10 秒戻る</string>
+    <string name="video_forward_10">10 秒進む</string>
+    <string name="video_sync_label">音声の同期</string>
+    <string name="video_sync_earlier">音声を早める</string>
+    <string name="video_sync_later">音声を遅らせる</string>
+    <string name="video_fit_label">映像</string>
+    <string name="video_fit_change">映像の大きさを変える</string>
+    <string name="video_fit_fit">全体表示</string>
+    <string name="video_fit_zoom">拡大</string>
+    <string name="video_fit_stretch">引き伸ばし</string>
+    <string name="video_zoom_out">縮小</string>
+    <string name="video_zoom_in">拡大</string>
+    <string name="videos_app_label">動画</string>
+    <string name="videos_app_row_subtitle">駐車中に使える、車画面での端末の動画。音声は車に送られます</string>
+    <string name="videos_check_permission_title">白い熊 車に動画へのアクセスを許可する</string>
+    <string name="videos_check_permission_subtitle">端末の動画を車で一覧表示するために必要です</string>
+    <string name="videos_recent">最近</string>
+    <string name="videos_unnamed_folder">動画</string>
+    <string name="videos_parked_only">動画は駐車中に選んでください。再生中の動画は、走行中も音声が続きます。</string>
+    <string name="videos_load_failed">この一覧を読み込めません: %1$s</string>
+    <string name="videos_none">ここに動画はありません</string>
+    <string name="videos_no_permission">端末で白い熊 車に動画へのアクセスを許可してください (アプリの設定)</string>
+    <string name="videos_jellyfin">Jellyfin</string>
+    <string name="videos_jellyfin_empty">ここに再生できるものはありません</string>
+    <string name="videos_jellyfin_not_set_up">先に端末で Jellyfin にログインしてください</string>
+    <string name="jellyfin_title">Jellyfin</string>
+    <string name="jellyfin_server_label">サーバーのアドレス</string>
+    <string name="jellyfin_user_label">ユーザー名</string>
+    <string name="jellyfin_password_label">パスワード</string>
+    <string name="jellyfin_sign_in">ログイン</string>
+    <string name="jellyfin_signing_in">ログイン中…</string>
+    <string name="jellyfin_sign_out">ログアウト</string>
+    <string name="jellyfin_quality_title">車での最高画質</string>
+    <string name="jellyfin_quality_original">元のまま</string>
+    <string name="jellyfin_quality_hint">これを超える動画は、Jellyfin サーバーが収まるように変換し直すので、モバイルデータ通信でもすぐに再生が始まります。「元のまま」では、どのファイルもそのまま再生します。</string>
+    <string name="jellyfin_signed_in">%2$s に %1$s としてログイン中</string>
+    <string name="jellyfin_http_lan_title">自宅のネットワークで暗号化なしの http を許可する</string>
+    <string name="jellyfin_http_lan_subtitle">初期設定ではオフです。自宅のネットワーク上の http:// のアドレス (192.168.…、10.…、name.local) を使えるようにします。暗号化されないため、そのネットワークにいる人なら誰でもパスワードや動画を読み取れます。それ以外のアドレスには常に https:// が必要です。</string>
+    <string name="jellyfin_error_http_outside_home">暗号化なしの http:// は自宅のネットワークでしか使えません。https:// を使ってください</string>
+    <string name="jellyfin_error_http_lan_off">暗号化なしの http:// はオフです。「自宅のネットワークで暗号化なしの http を許可する」をオンにしてください</string>
+    <string name="jellyfin_hint">Jellyfin サーバーのライブラリが、車の「動画」アプリに表示されます。パスワードは保存しません。白い熊 車は Jellyfin から受け取ったログイン情報だけを保存します。</string>
+    <string name="unit_kmh">km/h</string>
+    <string name="unit_kmh_value">%1$s km/h</string>
+    <string name="unit_km_value">%1$s km</string>
+    <string name="unit_kpa_value">%1$s kPa</string>
+    <string name="unit_ms2_value">%1$s m/s²</string>
+    <string name="unit_rads_value">%1$s rad/s</string>
+    <string name="unit_rpm">rpm</string>
+    <string name="unit_cm3">cm³</string>
+    <string name="unit_litre">L</string>
+    <string name="car_data_trip_km">区間 %1$s km</string>
+    <string name="notif_undo">元に戻す</string>
+    <string name="dash_menu_dashboard">ダッシュボード</string>
+    <string name="dash_menu_voice">音声</string>
+    <plurals name="videos_count">
+        <item quantity="other">%d 本の動画</item>
+    </plurals>
+
     <!-- shiroikuma fork: the question at first start -->
     <string name="cert_question_title">Android Auto の証明書をダウンロードしますか?</string>
     <string name="cert_question_message">Google の車載機ソフトウェアを使う車は、Android Auto アプリの証明書しか受け付けず、証明書がないと接続を拒否します。白い熊 車 は公開リポジトリから今すぐダウンロードできます。後から「設定 › 詳細 › 端末の証明書」でも行えます。</string>
