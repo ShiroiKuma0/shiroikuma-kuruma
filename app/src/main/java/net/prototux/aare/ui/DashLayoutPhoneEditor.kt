@@ -66,7 +66,7 @@ import shiroikuma.kuruma.m3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import shiroikuma.kuruma.m3.DropdownMenuItem
 import androidx.compose.material3.FilledTonalButton
-import androidx.compose.material3.FilterChip
+import shiroikuma.kuruma.m3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton

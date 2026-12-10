@@ -15,7 +15,7 @@ import pathlib
 import re
 import sys
 
-NAMES = ["AlertDialog", "Button", "Checkbox", "DropdownMenuItem", "OutlinedButton", "RadioButton", "Slider", "Switch", "TextButton"]
+NAMES = ["AlertDialog", "Button", "Checkbox", "DropdownMenuItem", "FilterChip", "OutlinedButton", "RadioButton", "Slider", "Switch", "TextButton"]
 ROOT = pathlib.Path(__file__).resolve().parents[2] / "app" / "src" / "main" / "java" / "net"
 PATTERN = re.compile(r"^import androidx\.compose\.material3\.(" + "|".join(NAMES) + r")$", re.M)
 

@@ -64,6 +64,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import net.prototux.aare.R
 import shiroikuma.kuruma.m3.Checkbox
+import shiroikuma.kuruma.m3.FilterChip
 import shiroikuma.kuruma.m3.RadioButton
 import shiroikuma.kuruma.m3.Slider
 
@@ -136,6 +137,10 @@ internal fun SwitchesPreview() = PreviewFrame {
             Checkbox(checked = !on, onCheckedChange = { on = !it })
             RadioButton(selected = on, onClick = { on = true })
             RadioButton(selected = !on, onClick = { on = false })
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            FilterChip(selected = on, onClick = { on = true }, label = { Text(stringResource(R.string.sk_pv_chip_a)) })
+            FilterChip(selected = !on, onClick = { on = false }, label = { Text(stringResource(R.string.sk_pv_chip_b)) })
         }
         Slider(value = at, onValueChange = { at = it }, modifier = Modifier.height(32.dp))
     }

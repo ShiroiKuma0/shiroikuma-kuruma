@@ -139,6 +139,42 @@ fun RadioButton(selected: Boolean, onClick: (() -> Unit)?, modifier: Modifier = 
     )
 }
 
+/**
+ * Material's filter chip: a selection control, not an action — an outlined pill, never filled.
+ * Chosen: the thick frame and a bold label in its own role; not chosen: the thin frame and a
+ * normal label in the dimmer one, so that the choice reads at a glance.
+ */
+@Composable
+fun FilterChip(
+    selected: Boolean, onClick: () -> Unit, label: @Composable () -> Unit, modifier: Modifier = Modifier,
+    enabled: Boolean = true, leadingIcon: @Composable (() -> Unit)? = null,
+) {
+    if (!LocalSkActive.current) {
+        androidx.compose.material3.FilterChip(selected = selected, onClick = onClick, label = label, modifier = modifier,
+            enabled = enabled, leadingIcon = leadingIcon)
+        return
+    }
+    val shape = skPillShape()
+    val ink = SkUi.color(if (selected) SkRole.CHIP_ON else SkRole.CHIP_OFF)
+    Row(
+        modifier.alpha(if (enabled) 1f else SK_DISABLED).clip(shape).background(SkUi.color(SkRole.CHIP_GROUND))
+            .skPillFrame(selected, ink, shape)
+            .clickable(enabled = enabled, role = Role.Tab, onClick = onClick)
+            .defaultMinSize(minHeight = 32.dp).padding(horizontal = 12.dp, vertical = 6.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        CompositionLocalProvider(
+            LocalContentColor provides ink,
+            LocalTextStyle provides MaterialTheme.typography.labelLarge.copy(
+                color = ink, fontSize = SkUi.size(SkSize.LABEL_SIZE).sp, fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal,
+            ),
+        ) {
+            if (leadingIcon != null) { leadingIcon(); Spacer(Modifier.width(6.dp)) }
+            label()
+        }
+    }
+}
+
 @Composable
 fun Slider(
     value: Float, onValueChange: (Float) -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true,
