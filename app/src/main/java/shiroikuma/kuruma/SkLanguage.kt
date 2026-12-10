@@ -75,6 +75,8 @@ object SkLanguage {
         "ja" to "JP", "en" to "US", "ar" to "EG", "cs" to "CZ", "da" to "DK", "de" to "DE", "es" to "ES",
         "fi" to "FI", "fr" to "FR", "hu" to "HU", "it" to "IT", "nb" to "NO", "nl" to "NL", "pl" to "PL",
         "pt" to "PT", "ro" to "RO", "ru" to "RU", "sv" to "SE", "uk" to "UA", "vi" to "VN", "zh" to "CN",
+        // Indonesian is "in" to older Androids and "id" to newer ones; zh-TW carries its own country.
+        "el" to "GR", "id" to "ID", "in" to "ID", "ko" to "KR", "tr" to "TR",
     )
 
     /** One bundled image per country of the list; the globe otherwise. Referred to by id, so the shrinker keeps them. */
@@ -86,6 +88,8 @@ object SkLanguage {
         "NL" to R.drawable.sk_flag_nl, "PL" to R.drawable.sk_flag_pl, "PT" to R.drawable.sk_flag_pt,
         "RO" to R.drawable.sk_flag_ro, "RU" to R.drawable.sk_flag_ru, "SE" to R.drawable.sk_flag_se,
         "UA" to R.drawable.sk_flag_ua, "VN" to R.drawable.sk_flag_vn, "CN" to R.drawable.sk_flag_cn,
+        "GR" to R.drawable.sk_flag_gr, "ID" to R.drawable.sk_flag_id, "KR" to R.drawable.sk_flag_kr,
+        "TR" to R.drawable.sk_flag_tr, "TW" to R.drawable.sk_flag_tw,
     )
 
     /** [base] in the chosen language, or [base] itself when the system's language is wanted. */
