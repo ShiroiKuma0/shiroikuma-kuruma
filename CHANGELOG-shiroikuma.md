@@ -7,12 +7,17 @@ release is built on. Newest first.
 
 ### 白い熊 車
 
-- Rebased onto AARE’s main branch at `8e0e3f99` (2026-12-10); the build counter starts again at `+000`.
-- Japanese: the four new strings (a launched app that did not start, a destination the navigation app refused) are translated.
+- Rebased onto AARE’s main branch at `c2baaae5` (2026-12-10); the build counter starts again at `+000`.
+- Before that, built on `8e0e3f99` (a build that was not released):
+  - Rebased onto AARE’s main branch at `8e0e3f99` (2026-12-10).
+  - Japanese: the four new strings (a launched app that did not start, a destination the navigation app refused) are translated.
 
-### Upstream AARE `7fdf604b`..`8e0e3f99` (unreleased upstream, after 1.6.0)
+### Upstream AARE `7fdf604b`..`c2baaae5` (unreleased upstream, after 1.6.0)
 
 **Fixed**
+- Car audio: a capture method that dies after it worked — the Shizuku or root audio helper — is started again, up to 3 times a minute after 0.5, 1 and 2 s, before stepping down to the next method; the car no longer goes silent for the rest of the drive (#546)
+- A certificate download started from the notification keeps the service running until it ends, so its “ready” or “failed” notice arrives (#545)
+- After the second failed re-open of a USB car, the service and its “Not connected” notification go away after 3 s instead of staying (#545)
 - Launched apps: a start that fails says so on the car (“<app> didn’t start”, no root or Shizuku, no display for it) instead of “Starting…” forever; parking again or reopening tries again (#544)
 - A destination the navigation app did not open raises a notice instead of being dropped (#544)
 - The car’s position on the phone: an old session that ends after a new one has started no longer removes the newer session’s mock location providers (#543)
@@ -20,7 +25,8 @@ release is built on. Newest first.
 
 **Internal**
 - One value says what a session is (USB, wireless, head unit server); the wireless setting’s key has a name (#542)
-- New tests and entries in `docs/decisions.md` (#542, #543, #544)
+- One tested rule for what keeps the service running (#545)
+- New tests and entries in `docs/decisions.md` (#542–#546)
 
 ## 1.6.0+2026-12-10.10-44.g7fdf604b+000 — 2026-12-10
 
