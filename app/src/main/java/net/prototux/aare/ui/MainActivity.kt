@@ -1532,7 +1532,7 @@ private fun JellyfinSettings(settings: Settings) {
         val a = account
         if (a != null) {
             Text(stringResource(R.string.jellyfin_signed_in, a.userName, a.serverLabel), style = MaterialTheme.typography.bodyMedium)
-            androidx.compose.material3.OutlinedButton(onClick = {
+            shiroikuma.kuruma.m3.OutlinedButton(onClick = {
                 net.prototux.aare.player.JellyfinAccount.clear(settings)
                 DiagLog.add("jellyfin: signed out")
                 account = null
@@ -1576,7 +1576,7 @@ private fun JellyfinSettings(settings: Settings) {
             keyboardOptions = androidx.compose.foundation.text.KeyboardOptions(keyboardType = androidx.compose.ui.text.input.KeyboardType.Password))
         error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
         val serverOk = net.prototux.aare.player.JellyfinClient.hasValidServer(server) && refusal == null
-        androidx.compose.material3.Button(enabled = !busy && serverOk && user.isNotBlank(), onClick = {
+        shiroikuma.kuruma.m3.Button(enabled = !busy && serverOk && user.isNotBlank(), onClick = {
             busy = true; error = null
             val s = server; val u = user; val p = password; val lan = allowLanHttp
             scope.launch {
