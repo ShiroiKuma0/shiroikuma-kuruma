@@ -811,6 +811,9 @@
     <string name="standalone_need_root">root または Shizuku が必要です。車の音声の設定でどちらかを準備してから、戻ってください。</string>
     <string name="standalone_not_native">Android Auto 用ではないアプリ · 駐車中に使用</string>
     <string name="standalone_starting">起動中…</string>
+    <string name="standalone_failed_no_helper">%1$s を起動できません: root も Shizuku もありません</string>
+    <string name="standalone_failed_no_display">%1$s を起動できません: 表示する画面がありません</string>
+    <string name="standalone_failed_not_started">%1$s が起動しませんでした</string>
     <string name="standalone_paused_driving">走行中は一時停止します。</string>
     <string name="standalone_audio_only_driving">走行中は画面を隠します。音は続きます。</string>
     <string name="standalone_rule_title">走行中</string>
@@ -905,6 +908,7 @@
     <string name="notif_cant_open">車からは開けません</string>
     <string name="notif_navigation_title">ナビ</string>
     <string name="notif_navigation_no_app_text">車で使えるナビアプリがありません</string>
+    <string name="notif_navigation_not_opened_text">ナビアプリが目的地を開きませんでした</string>
     <string name="notif_assistant_title">アシスタント</string>
     <string name="notif_assistant_choose_text">端末の白い熊 車の設定で音声アシスタントを選んでください</string>
     <string name="notif_assistant_open_aare_once">白い熊 車 がバックグラウンドにある間は、%1$s を端末で開けません。端末で一度 白い熊 車 を開いてください</string>
