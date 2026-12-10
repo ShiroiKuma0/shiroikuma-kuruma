@@ -3,11 +3,15 @@
 This file carries both histories: what 白い熊 車 adds, and the notes of the AARE versions each
 release is built on. Newest first.
 
-## Unreleased
+## 1.6.0+2026-12-10.14-49.gee3e36ff+001 — 2026-12-10
 
 ### 白い熊 車
 
 - Choice chips in black and yellow: upstream’s filter chips (the Car quirks page’s “Ask to be shown at connection”, and the layout editor’s side, colour and visualiser choices) are outlined pills, never filled — the chosen one with the thick frame and a bold label, the others with the thin frame in the dimmer yellow. Three new colour roles in “Switches and marks”: chosen, not chosen, ground; the section’s preview shows the chips.
+
+### Upstream AARE `ee3e36ff`
+
+- Nothing new: the same base as `1.6.0+2026-12-10.14-49.gee3e36ff+000`.
 
 ## 1.6.0+2026-12-10.14-49.gee3e36ff+000 — 2026-12-10
 
