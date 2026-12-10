@@ -97,6 +97,8 @@ S = {
     # previews
     "sk_pv_accent_on_ground": ("The accent on the background", "背景の上のアクセント色"),
     "sk_pv_selected": ("A selected entry", "選択された項目"),
+    "sk_pv_chip_a": ("Chosen", "選択中"),
+    "sk_pv_chip_b": ("Not chosen", "未選択"),
     "sk_pv_warning": ("A warning", "警告"),
     "sk_pv_main": ("Main action", "主な操作"),
     "sk_pv_regular": ("Other action", "その他の操作"),
@@ -137,6 +139,9 @@ S = {
     "sk_role_switch_off": ("Switch: off", "スイッチ: オフ"),
     "sk_role_mark_on": ("Selection mark: chosen", "選択印: 選択中"),
     "sk_role_mark_off": ("Selection mark: not chosen", "選択印: 未選択"),
+    "sk_role_chip_on": ("Choice chip: chosen", "選択チップ: 選択中"),
+    "sk_role_chip_off": ("Choice chip: not chosen", "選択チップ: 未選択"),
+    "sk_role_chip_ground": ("Choice chip: ground", "選択チップ: 地"),
     "sk_role_slider_active": ("Slider: knob and filled part", "スライダー: つまみと有効部分"),
     "sk_role_slider_track": ("Slider: track", "スライダー: 軌道"),
     "sk_role_dialog_ground": ("Dialog: ground", "ダイアログ: 地"),
