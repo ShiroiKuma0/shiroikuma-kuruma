@@ -3,6 +3,25 @@
 This file carries both histories: what 白い熊 車 adds, and the notes of the AARE versions each
 release is built on. Newest first.
 
+## Unreleased
+
+### 白い熊 車
+
+- Rebased onto AARE’s main branch at `8e0e3f99` (2026-12-10); the build counter starts again at `+000`.
+- Japanese: the four new strings (a launched app that did not start, a destination the navigation app refused) are translated.
+
+### Upstream AARE `7fdf604b`..`8e0e3f99` (unreleased upstream, after 1.6.0)
+
+**Fixed**
+- Launched apps: a start that fails says so on the car (“<app> didn’t start”, no root or Shizuku, no display for it) instead of “Starting…” forever; parking again or reopening tries again (#544)
+- A destination the navigation app did not open raises a notice instead of being dropped (#544)
+- The car’s position on the phone: an old session that ends after a new one has started no longer removes the newer session’s mock location providers (#543)
+- After a certificate download, only the last wireless session is redialled, and only with “Wireless” on — a head unit server session no longer leads to an old wireless address (#542)
+
+**Internal**
+- One value says what a session is (USB, wireless, head unit server); the wireless setting’s key has a name (#542)
+- New tests and entries in `docs/decisions.md` (#542, #543, #544)
+
 ## 1.6.0+2026-12-10.10-44.g7fdf604b+000 — 2026-12-10
 
 ### 白い熊 車
