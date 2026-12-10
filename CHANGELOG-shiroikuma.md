@@ -3,6 +3,40 @@
 This file carries both histories: what 白い熊 車 adds, and the notes of the AARE versions each
 release is built on. Newest first.
 
+## Unreleased
+
+### 白い熊 車
+
+- Rebased onto AARE’s main branch at `19a4cb8b` (2026-12-09); the build counter starts again at `+000`.
+- Japanese: upstream now ships a Japanese translation of its own; ours stays, in our wording. The 63 new strings (Videos, Jellyfin, units, the questions before forgetting a car) are translated, and the reworded “Car quirks” subtitle follows.
+- Languages: Greek, Indonesian, Korean, Turkish and Traditional Chinese join the picker of the UI page and the system’s per-app language screen, each with its flag — 26 languages.
+- The new strings and the five new translations say “白い熊 車” where upstream says “AARE”.
+- The two buttons of the new Jellyfin sign-in (“Sign in”, “Sign out”) are our outlined pills.
+- Car audio: the Shizuku fork is still found under its own package, now through upstream’s new state for Shizuku and root.
+
+### Upstream AARE `06b0e5fa`..`19a4cb8b` (unreleased upstream, after 1.6.0)
+
+**New**
+- Videos: a car app that plays the phone’s videos and the libraries of a Jellyfin server, its sound straight to the car. Off by default; the picture is hidden while driving and the sound carries on. Sound sync, picture size and zoom, and a highest quality above which the Jellyfin server re-encodes. Jellyfin is https by default; plain http only for a home-network address, by its own switch (#297)
+- Translations: Japanese (#515); Korean, Turkish, Greek, Traditional Chinese and Indonesian (#516)
+- Connection log: the car’s services and sensors, and every screen focus message (#504)
+
+**Changed**
+- “Your cars”: Forget asks first; forgetting a trusted head unit asks first; “Clear all” in the notifications can be undone for five seconds (#505, #511)
+- Browser: plain http:// pages are not opened any more
+- Car screens: labels and units come from the translations (#512)
+- README: the long sections moved to the wiki (#514)
+
+**Fixed**
+- Wireless: the phone’s Wi-Fi stays out of power save on the head unit’s network (#502)
+- Car audio: no music from the phone’s speaker after a recording ends (#499)
+- Wireless: Shizuku is no longer asked for the Wi-Fi approval where Android refuses it (#510)
+- The “Car quirks” subtitle and the gap under the titles of the car’s settings (#513)
+
+**Internal**
+- One state for Shizuku and root with each feature’s gate, followed live by the screens (#517); one way to bind a privileged helper, which reconnects and notices a helper’s death (#518)
+- Media3 ExoPlayer and its HLS module, for the video player
+
 ## 1.6.0+2026-12-09.19-15.g06b0e5fa+000 — 2026-12-09
 
 ### 白い熊 車
