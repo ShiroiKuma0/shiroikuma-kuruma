@@ -77,6 +77,8 @@
     <string name="sk_about_no_browser">このアドレスを開くブラウザがありません。</string>
     <string name="sk_pv_accent_on_ground">背景の上のアクセント色</string>
     <string name="sk_pv_selected">選択された項目</string>
+    <string name="sk_pv_chip_a">選択中</string>
+    <string name="sk_pv_chip_b">未選択</string>
     <string name="sk_pv_warning">警告</string>
     <string name="sk_pv_main">主な操作</string>
     <string name="sk_pv_regular">その他の操作</string>
@@ -116,6 +118,9 @@
     <string name="sk_role_switch_off">スイッチ: オフ</string>
     <string name="sk_role_mark_on">選択印: 選択中</string>
     <string name="sk_role_mark_off">選択印: 未選択</string>
+    <string name="sk_role_chip_on">選択チップ: 選択中</string>
+    <string name="sk_role_chip_off">選択チップ: 未選択</string>
+    <string name="sk_role_chip_ground">選択チップ: 地</string>
     <string name="sk_role_slider_active">スライダー: つまみと有効部分</string>
     <string name="sk_role_slider_track">スライダー: 軌道</string>
     <string name="sk_role_dialog_ground">ダイアログ: 地</string>

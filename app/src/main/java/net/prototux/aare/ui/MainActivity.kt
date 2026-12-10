@@ -83,7 +83,7 @@ import androidx.compose.material.icons.rounded.SystemUpdate
 import androidx.compose.material.icons.rounded.Tune
 import androidx.compose.material.icons.rounded.Tv
 import androidx.compose.material.icons.rounded.Warning
-import androidx.compose.material3.FilterChip
+import shiroikuma.kuruma.m3.FilterChip
 import shiroikuma.kuruma.m3.AlertDialog
 import shiroikuma.kuruma.m3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
