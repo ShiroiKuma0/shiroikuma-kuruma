@@ -898,6 +898,7 @@
     <string name="notif_status_connecting_to">%1$s に接続中</string>
     <string name="notif_status_connected_to">%1$s に接続済み</string>
     <string name="notif_status_projecting_to">%1$s に表示中</string>
+    <string name="notif_status_car_not_showing">%1$s に白い熊 車が表示されていません: 車の本来の画面に切り替えてから戻してください</string>
     <string name="notif_status_cant_start_video">映像を開始できません: %1$s</string>
     <string name="notif_not_calling_title">発信しません</string>
     <string name="notif_not_calling_text">%1$s が求めたのは電話番号ではなく、* や # を含むコードへの発信です</string>
