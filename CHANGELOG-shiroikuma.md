@@ -3,6 +3,24 @@
 This file carries both histories: what 白い熊 車 adds, and the notes of the AARE versions each
 release is built on. Newest first.
 
+## Unreleased
+
+### 白い熊 車
+
+- Rebased onto AARE’s main branch at `56ffb522` (2026-12-10); the build counter starts again at `+000`.
+- The new status line “… hasn’t shown 白い熊 車” names the app, and is translated into Japanese.
+
+### Upstream AARE `ee3e36ff`..`56ffb522` (unreleased upstream, after 1.6.0)
+
+**New**
+- When the car never answers the requests to show the projection, the notification and the home screen say so — “<car> hasn’t shown 白い熊 車: switch to the car’s own screen and back”, which is what brings the picture on such cars; the car’s own “projected” answer puts “Projecting to” back (#581)
+
+**Fixed**
+- Car audio: a drive that started silent because the phone had no way to capture its sound gets sound as soon as Shizuku or root becomes available, “Car audio” is switched on, or the forced method is changed — without reconnecting. A stream that already plays is never swapped mid-drive (#579)
+
+**Internal**
+- No change in behaviour: the hosted car apps’ session rules (#574), what follows a failed wireless attempt (#578) and the video focus re-ask and stall check (#580) become pure, tested functions; new tests and entries in `docs/decisions.md`
+
 ## 1.6.0+2026-12-10.14-49.gee3e36ff+001 — 2026-12-10
 
 ### 白い熊 車
