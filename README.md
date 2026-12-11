@@ -8,7 +8,7 @@ A fork of [AARE](https://github.com/prototux/AARE) with **major additions**: a b
 
 Installs **side-by-side** with AARE (app id `shiroikuma.kuruma`).
 
-**📥 Latest release: [`1.6.0+2026-12-10.14-49.gee3e36ff+001`](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases)
+**📥 Latest release: [`1.6.0+2026-12-10.23-19.g56ffb522+000`](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases)
 
 </div>
 
