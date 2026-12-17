@@ -8,7 +8,7 @@ A fork of [AARE](https://github.com/prototux/AARE) with **major additions**: a b
 
 Installs **side-by-side** with AARE (app id `shiroikuma.kuruma`).
 
-**📥 Latest release: [`1.6.0+2026-12-10.23-19.g56ffb522+000`](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases)
+**📥 Latest release: [`1.6.0+2026-12-16.07-33.g64143255+001`](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases)
 
 </div>
 
@@ -31,6 +31,11 @@ A fixed width down to nothing, padding, button size, icon size up to 400 %, the 
 
 ## 🇯🇵 Japanese, in full
 The whole app is translated into Japanese, AARE’s own strings included, and the app language is chosen inside the app from 21 languages.
+
+---
+
+## 🔎 Find any app, by name or app ID
+The Apps page has the family’s filter look: a search field that finds an app by its name or its app ID, a share bar of the apps in the car and the hidden ones — tap a segment to see only those — 族 for the sister apps, and a fold-under with the state, the kind and the order. Chips are dragged into the order you like and pinned up into the row.
 
 ---
 
