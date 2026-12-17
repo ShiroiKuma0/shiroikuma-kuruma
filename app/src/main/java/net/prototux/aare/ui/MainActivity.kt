@@ -310,6 +310,7 @@ private fun Home() {
                     Spacer(Modifier.width(8.dp))
                     Text(stringResource(p.titleRes), style = MaterialTheme.typography.titleLarge)
                 }
+                if (p == Page.APPS) shiroikuma.kuruma.SkAppsHead { skUi = true } // 白い熊: the filter head stays above the list
                 LazyColumn(
                     Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(start = 20.dp, end = 20.dp, bottom = 24.dp),
@@ -322,7 +323,7 @@ private fun Home() {
                             item { BleKnobCard(settings) }
                         }
                         Page.FACES -> item { FacesSettings(settings) }
-                        Page.APPS -> item { AppsCard(settings) }
+                        Page.APPS -> { if (shiroikuma.kuruma.SkAppsFilter.head.open) item { shiroikuma.kuruma.SkAppsFoldUnder() }; item { AppsCard(settings) } } // 白い熊: the fold-under scrolls with the list
                         Page.ASSISTANT -> item { AssistantCard(settings) }
                         Page.MESSAGES -> item { MessageSettings(settings, refresh) }
                         Page.AUDIO -> item { AudioSettings(settings, state, refresh, { refresh++ }) { page = Page.VISUALS } }
@@ -1474,6 +1475,10 @@ private fun AppsCard(settings: Settings) {
         settings.hiddenApps = hidden
     }
     val l = lists
+    // 白い熊: the rows as the filter head counts and narrows them (SkAppsFilter); search by name or app ID.
+    val skF = shiroikuma.kuruma.SkAppsFilter
+    if (l != null) shiroikuma.kuruma.SkAppsEntries(l.carApps.map { it.packageName to it.label }, l.media.map { it.packageName to it.label },
+        l.messaging.map { it.packageName to it.label }, hidden, CarRuntime.PHONE_ID, CarRuntime.NOTIFICATIONS_ID, phoneScreen, browser, videos)
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Section(stringResource(R.string.setup_section_app_list)) {
             Text(stringResource(R.string.setup_app_list_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -1481,35 +1486,35 @@ private fun AppsCard(settings: Settings) {
                 Text(stringResource(R.string.setup_app_list_loading), style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(vertical = 12.dp))
                 return@Section
             }
-            AppGroup(stringResource(R.string.setup_app_group_nav))
-            if (l.carApps.isEmpty()) Text(stringResource(R.string.setup_app_list_no_nav), style = MaterialTheme.typography.bodyMedium)
+            if (skF.showsGroup(skF.NAV)) AppGroup(stringResource(R.string.setup_app_group_nav)) // 白い熊
+            if (l.carApps.isEmpty() && skF.idle) Text(stringResource(R.string.setup_app_list_no_nav), style = MaterialTheme.typography.bodyMedium)
             val navigationKind = stringResource(R.string.setup_app_kind_navigation)
             val genericKind = stringResource(R.string.setup_app_kind_generic)
-            l.carApps.forEach { app ->
+            skF.sorted(l.carApps) { it.label }.forEach { app -> if (!skF.shows(app.packageName)) return@forEach // 白い熊
                 val kind = if (app.isNavigation) navigationKind
                     else app.categories.firstOrNull()?.substringAfterLast('.')?.lowercase()?.replaceFirstChar { it.uppercase() } ?: genericKind
                 AppRow(app.icon, app.label, kind, app.packageName !in hidden) { toggle(app.packageName, it) }
             }
-            if (l.media.isNotEmpty()) {
+            if (l.media.isNotEmpty() && skF.showsGroup(skF.MEDIA)) { // 白い熊
                 AppGroup(stringResource(R.string.setup_app_group_media))
                 val mediaKind = stringResource(R.string.setup_app_kind_media)
-                l.media.forEach { app -> AppRow(app.icon, app.label, mediaKind, app.packageName !in hidden) { toggle(app.packageName, it) } }
+                skF.sorted(l.media) { it.label }.filter { skF.shows(it.packageName) }.forEach { app -> AppRow(app.icon, app.label, mediaKind, app.packageName !in hidden) { toggle(app.packageName, it) } }
             }
-            if (l.messaging.isNotEmpty()) {
+            if (l.messaging.isNotEmpty() && skF.showsGroup(skF.MESSAGING)) { // 白い熊
                 AppGroup(stringResource(R.string.setup_app_group_messaging))
                 val messagingKind = stringResource(R.string.setup_app_kind_messaging)
-                l.messaging.forEach { app -> AppRow(app.icon, app.label, messagingKind, app.packageName !in hidden) { toggle(app.packageName, it) } }
+                skF.sorted(l.messaging) { it.label }.filter { skF.shows(it.packageName) }.forEach { app -> AppRow(app.icon, app.label, messagingKind, app.packageName !in hidden) { toggle(app.packageName, it) } }
             }
-            AppGroup(stringResource(R.string.setup_app_group_aare))
+            if (skF.showsGroup(skF.OWN)) AppGroup(stringResource(R.string.setup_app_group_aare)) // 白い熊
             // Phone and Notifications are built in (CarRuntime.applyApps), so they have no package
             // to key on; hiddenApps takes their fixed ids instead, like it already does for every
             // other app here. Settings isn't offered: hiding it would lock the user out of the
             // car-side settings from the car itself.
-            AppRow(null, stringResource(R.string.setup_app_entry_phone), stringResource(R.string.setup_app_builtin_subtitle), CarRuntime.PHONE_ID !in hidden) { toggle(CarRuntime.PHONE_ID, it) }
-            AppRow(null, stringResource(R.string.setup_app_entry_notifications), stringResource(R.string.setup_app_builtin_subtitle), CarRuntime.NOTIFICATIONS_ID !in hidden) { toggle(CarRuntime.NOTIFICATIONS_ID, it) }
-            AppRow(null, stringResource(R.string.phone_section_title), stringResource(R.string.phone_app_row_subtitle), phoneScreen) { phoneScreen = it; settings.phoneScreen = it }
-            AppRow(null, stringResource(R.string.browser_app_label), stringResource(R.string.browser_app_row_subtitle), browser) { browser = it; settings.browser = it }
-            if (browser) {
+            if (skF.shows(CarRuntime.PHONE_ID)) AppRow(null, stringResource(R.string.setup_app_entry_phone), stringResource(R.string.setup_app_builtin_subtitle), CarRuntime.PHONE_ID !in hidden) { toggle(CarRuntime.PHONE_ID, it) }
+            if (skF.shows(CarRuntime.NOTIFICATIONS_ID)) AppRow(null, stringResource(R.string.setup_app_entry_notifications), stringResource(R.string.setup_app_builtin_subtitle), CarRuntime.NOTIFICATIONS_ID !in hidden) { toggle(CarRuntime.NOTIFICATIONS_ID, it) }
+            if (skF.shows("phone_screen")) AppRow(null, stringResource(R.string.phone_section_title), stringResource(R.string.phone_app_row_subtitle), phoneScreen) { phoneScreen = it; settings.phoneScreen = it }
+            if (skF.shows("browser")) AppRow(null, stringResource(R.string.browser_app_label), stringResource(R.string.browser_app_row_subtitle), browser) { browser = it; settings.browser = it }
+            if (browser && skF.shows("browser")) { // 白い熊
                 OutlinedTextField(
                     value = browserUrl, onValueChange = { browserUrl = it; settings.browserUrl = it },
                     label = { Text(stringResource(R.string.browser_url_label)) }, singleLine = true,
@@ -1518,8 +1523,8 @@ private fun AppsCard(settings: Settings) {
                 Text(stringResource(R.string.browser_hint_parked), style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
             }
-            AppRow(null, stringResource(R.string.videos_app_label), stringResource(R.string.videos_app_row_subtitle), videos) { videos = it; settings.videos = it }
-            if (videos) {
+            if (skF.shows("videos")) AppRow(null, stringResource(R.string.videos_app_label), stringResource(R.string.videos_app_row_subtitle), videos) { videos = it; settings.videos = it }
+            if (videos && skF.shows("videos")) { // 白い熊
                 Check(stringResource(R.string.videos_check_permission_title), stringResource(R.string.videos_check_permission_subtitle), videosAllowed) {
                     videoPermission.launch(net.prototux.aare.player.LocalVideos.permission)
                 }

@@ -41,7 +41,7 @@ val LocalSkBarPlace = staticCompositionLocalOf<SkBarPlace?> { null }
 val LocalSkBarAlign = staticCompositionLocalOf<androidx.compose.ui.Alignment> { androidx.compose.ui.Alignment.Center }
 
 /** The sections of the UI page a role, a measure or a font is set in. */
-enum class SkGroup { FOUNDATION, TEXT, BUTTONS, SWITCHES, DIALOGS, MENUS, LISTS, CAR, SECTION_ICONS }
+enum class SkGroup { FOUNDATION, TEXT, BUTTONS, SWITCHES, DIALOGS, MENUS, LISTS, FILTERS, CAR, SECTION_ICONS }
 
 /**
  * The role table. The two primaries and the colours that carry a meaning are written here, once,
@@ -130,6 +130,16 @@ enum class SkRole(val key: String, val group: SkGroup, val default: Int, @String
     CAR_DECLINE("car_decline", SkGroup.CAR, Sk.RED, R.string.sk_role_car_decline),
 
     // Section icons: what kind of thing a section of the page is
+    // Filters (black-yellow skill, "Filters"): the head over a narrowed list.
+    FILTER_ON("filter_on", SkGroup.FILTERS, Sk.YELLOW, R.string.sk_role_filter_on),
+    FILTER_OFF("filter_off", SkGroup.FILTERS, Sk.DIM_GOLD, R.string.sk_role_filter_off),
+    FILTER_COUNT("filter_count", SkGroup.FILTERS, Sk.YELLOW, R.string.sk_role_filter_count),
+    FILTER_BADGE("filter_badge", SkGroup.FILTERS, Sk.YELLOW, R.string.sk_role_filter_badge),
+    FILTER_HELP("filter_help", SkGroup.FILTERS, Sk.DIM_GOLD, R.string.sk_role_filter_help),
+    FILTER_IN_CAR("filter_in_car", SkGroup.FILTERS, Sk.GREEN, R.string.sk_role_filter_in_car),
+    FILTER_HIDDEN("filter_hidden", SkGroup.FILTERS, Sk.RED, R.string.sk_role_filter_hidden),
+    FILTER_KIND("filter_kind", SkGroup.FILTERS, Sk.LIGHT_BLUE, R.string.sk_role_filter_kind),
+
     SEC_BASE("sec_base", SkGroup.SECTION_ICONS, Sk.YELLOW, R.string.sk_role_sec_base),
     SEC_CONTROLS("sec_controls", SkGroup.SECTION_ICONS, Sk.GREEN, R.string.sk_role_sec_controls),
     SEC_WORDS("sec_words", SkGroup.SECTION_ICONS, Sk.LIGHT_BLUE, R.string.sk_role_sec_words),
@@ -168,6 +178,16 @@ enum class SkSize(val key: String, val group: SkGroup, val default: Int, val min
     INDENT("indent", SkGroup.LISTS, 28, 8, 56, 2, SkUnit.DP, R.string.sk_size_indent),
     ROW_PADDING("row_padding", SkGroup.LISTS, 2, 0, 16, 1, SkUnit.DP, R.string.sk_size_row_padding),
     GROUP_SPACING("group_spacing", SkGroup.LISTS, 14, 0, 40, 1, SkUnit.DP, R.string.sk_size_group_spacing),
+
+    FILTER_FRAME_OFF("filter_frame_off", SkGroup.FILTERS, 125, 0, 800, 25, SkUnit.DP_HUNDREDTHS, R.string.sk_size_filter_frame_off),
+    FILTER_FRAME_ON("filter_frame_on", SkGroup.FILTERS, 300, 0, 800, 25, SkUnit.DP_HUNDREDTHS, R.string.sk_size_filter_frame_on),
+    FILTER_GLOW("filter_glow", SkGroup.FILTERS, 100, 0, 200, 5, SkUnit.PERCENT, R.string.sk_size_filter_glow),
+    FILTER_BAR("filter_bar", SkGroup.FILTERS, 7, 2, 24, 1, SkUnit.DP, R.string.sk_size_filter_bar),
+    FILTER_BAR_CHOSEN("filter_bar_chosen", SkGroup.FILTERS, 12, 2, 32, 1, SkUnit.DP, R.string.sk_size_filter_bar_chosen),
+    FILTER_DIM("filter_dim", SkGroup.FILTERS, 38, 0, 100, 1, SkUnit.PERCENT, R.string.sk_size_filter_dim),
+    FILTER_BADGE("filter_badge", SkGroup.FILTERS, 18, 10, 32, 1, SkUnit.DP, R.string.sk_size_filter_badge),
+    FILTER_CHIP("filter_chip", SkGroup.FILTERS, 32, 24, 56, 1, SkUnit.DP, R.string.sk_size_filter_chip),
+    FILTER_PANEL_RADIUS("filter_panel_radius", SkGroup.FILTERS, 14, 0, 32, 1, SkUnit.DP, R.string.sk_size_filter_panel_radius),
 
     CAR_TEXT_SCALE("car_text_scale", SkGroup.CAR, 100, 70, 160, 5, SkUnit.PERCENT, R.string.sk_size_car_text_scale),
     CAR_TEXT_WEIGHT("car_text_weight", SkGroup.CAR, 500, 100, 900, 100, SkUnit.WEIGHT, R.string.sk_size_car_text_weight),
@@ -229,6 +249,10 @@ object SkUi {
     const val LANGUAGE = "app_language"
     private const val EXPORT_DIR = "export_dir"
     private const val MIC_BUTTON = "mic_button"
+    /** The filter heads' order and pins, JSON per screen ([SkFilterLayout]). */
+    private const val FILTER_LAYOUT = "filter_layout"
+    /** Per screen: whether the fold-under is open, and whether it shows every chip ("flt_open_<screen>", "flt_wide_<screen>"). */
+    private const val FILTER_FLAG = "flt_"
     private const val RECENT_MAX = 12
 
     private var prefs: SharedPreferences? = null
@@ -259,6 +283,27 @@ object SkUi {
     var micButton by mutableStateOf(false)
         private set
 
+    /** The filter heads' order and pins ([SkFilterLayout]); empty = every screen in its built-in order. */
+    var filterLayout by mutableStateOf("")
+        private set
+
+    fun storeFilterLayout(encoded: String) {
+        filterLayout = encoded
+        prefs?.edit()?.putString(FILTER_LAYOUT, encoded)?.apply()
+    }
+
+    /** Maintenance → "Reset filter order": every head's groups, chips and pins back to the built-in order. */
+    fun resetFilterLayout() {
+        filterLayout = ""
+        prefs?.edit()?.remove(FILTER_LAYOUT)?.apply()
+    }
+
+    fun filterFlag(name: String, screen: String): Boolean = (prefs?.getInt("$FILTER_FLAG${name}_$screen", 0) ?: 0) != 0
+
+    fun storeFilterFlag(name: String, screen: String, on: Boolean) {
+        prefs?.edit()?.putInt("$FILTER_FLAG${name}_$screen", if (on) 1 else 0)?.apply()
+    }
+
     fun storeMicButton(on: Boolean) {
         micButton = on
         prefs?.edit()?.putInt(MIC_BUTTON, if (on) 1 else 0)?.apply()
@@ -287,6 +332,7 @@ object SkUi {
         openSections = csv(p.getString(OPEN, "")).toSet()
         exportDir = p.getString(EXPORT_DIR, "").orEmpty()
         micButton = p.getInt(MIC_BUTTON, 0) != 0
+        filterLayout = p.getString(FILTER_LAYOUT, "").orEmpty()
         revision++
     }
 
@@ -399,6 +445,11 @@ object SkUi {
         SkFont.entries.forEach { f -> "f_${f.key}".let { k -> (json.opt(k) as? String)?.let { e.putString(k, it) } ?: e.remove(k) } }
         MIC_BUTTON.let { k -> (json.opt(k) as? Number)?.let { e.putInt(k, if (it.toInt() != 0) 1 else 0) } ?: e.remove(k) }
         listOf(RECENT, ORDER, OPEN, LANGUAGE).forEach { k -> (json.opt(k) as? String)?.let { e.putString(k, it) } }
+        (json.opt(FILTER_LAYOUT) as? String)?.let { e.putString(FILTER_LAYOUT, it) } ?: e.remove(FILTER_LAYOUT)
+        p.all.keys.filter { it.startsWith(FILTER_FLAG) }.forEach { e.remove(it) }
+        json.keys().asSequence().filter { it.startsWith(FILTER_FLAG) && it.length < 64 }.forEach { k ->
+            (json.opt(k) as? Number)?.let { e.putInt(k, if (it.toInt() != 0) 1 else 0) }
+        }
         e.commit()
         load()
     }

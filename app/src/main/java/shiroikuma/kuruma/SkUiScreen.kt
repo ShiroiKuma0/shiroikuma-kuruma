@@ -41,6 +41,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.automirrored.rounded.ViewList
 import androidx.compose.material.icons.rounded.Build
+import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.CreateNewFolder
@@ -145,6 +146,7 @@ fun SkUiScreen(onBack: () -> Unit, onAppSettings: () -> Unit, onImported: () -> 
         PageSection("dialogs", R.string.sk_ui_sec_dialogs, Icons.Rounded.WebAsset, SkRole.SEC_REACH, preview = { DialogPreview() }) { GroupSection(SkGroup.DIALOGS) },
         PageSection("lists", R.string.sk_ui_sec_lists, Icons.AutoMirrored.Rounded.ViewList, SkRole.SEC_FRAME, preview = { ListsPreview() }) { GroupSection(SkGroup.LISTS) },
         PageSection("menus", R.string.sk_ui_sec_menus, Icons.Rounded.Menu, SkRole.SEC_REACH, preview = { MenuPreview() }) { GroupSection(SkGroup.MENUS) },
+        PageSection("filters", R.string.sk_ui_sec_filters, Icons.Rounded.FilterList, SkRole.SEC_CONTROLS, preview = { SkFiltersPreview() }) { GroupSection(SkGroup.FILTERS) },
         PageSection("car", R.string.sk_ui_sec_car, Icons.Rounded.DirectionsCar, SkRole.SEC_FRAME, preview = { CarPreview() }) {
             CarThemeRows()
             GroupSection(SkGroup.CAR, listOf(SkFont.CAR_TEXT, SkFont.CAR_CLOCK))
@@ -545,6 +547,7 @@ private fun BackupSection(onFinished: (imported: Boolean) -> Unit) {
 private fun MaintenanceSection() {
     var confirm by remember { mutableStateOf(0) }
     ActionRow(stringResource(R.string.sk_ui_reset_order), Icons.Rounded.RestartAlt, SkRole.ICON_CALL, description = stringResource(R.string.sk_ui_reset_order_note)) { SkUi.resetSectionOrder() }
+    ActionRow(stringResource(R.string.sk_ui_reset_filter_order), Icons.Rounded.RestartAlt, SkRole.ICON_CALL, description = stringResource(R.string.sk_ui_reset_filter_order_note)) { SkUi.resetFilterLayout() }
     ActionRow(stringResource(R.string.sk_ui_reset_colours), Icons.Rounded.RestartAlt, description = stringResource(R.string.sk_ui_reset_colours_note), destructive = true) { confirm = 1 }
     ActionRow(stringResource(R.string.sk_ui_reset_all), Icons.Rounded.DeleteForever, description = stringResource(R.string.sk_ui_reset_all_note), destructive = true) { confirm = 2 }
     if (confirm != 0) {
