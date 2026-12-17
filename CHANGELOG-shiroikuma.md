@@ -3,6 +3,35 @@
 This file carries both histories: what 白い熊 車 adds, and the notes of the AARE versions each
 release is built on. Newest first.
 
+## Unreleased
+
+### 白い熊 車
+
+- Rebased onto AARE’s main branch at `64143255` (2026-12-16); the build counter starts again at `+000`.
+- The adb command that lets Android give the screen-capture consent by itself names the fork’s own package, `shiroikuma.kuruma` — upstream’s text named `net.prototux.aare`, which would have granted nothing to this app.
+- The filter look on the Apps page (black-yellow skill, “Filters”): above “In the car’s app list” a search field — by name or by app ID — with “found / all” and a ✕ that clears every filter; a share bar of the apps in the car (green) and hidden (red), a tap on a segment choosing that state; a row with 族 (the sister apps, with 白い熊 車’s own entries), the filters that are on as tokens or the pinned kinds as thin chips, and the fold button with its badge. The fold-under, the list’s first item, holds State (with counts), Kind (navigation, media, messaging, 白い熊 車) and Sort by (the list’s order, or by name within each kind); “All” / “Less”, help and “Clear” at its foot. Chips and group lines are dragged — within their line, up into the row to pin, back down to unpin, with a short vibration when the drag starts; held and let go, a chip says what it does, with a way to the UI page. The UI page has a new section “Filters” with eight colours and nine measures, and Maintenance → “Reset filter order”; order, pins and the fold-under’s state travel in the export.
+- Upstream’s new strings name 白い熊 車, in every language, and are translated into Japanese; the Bluetooth knob is a 「ダイヤル」 as everywhere else in the app, and the custom cards are 「自作カード」.
+
+### Upstream AARE `56ffb522`..`64143255` (unreleased upstream, after 1.6.0)
+
+**New**
+- Dashboard: the clock card gets styles — Digital, Stacked, With weather, Classic, Minimal, Rings, Elegant, Segments and Agenda — picked on the phone under Car screen → Clock and custom cards; the plain clock stays the default. Custom cards, made as JSON files, can be imported and placed. Cards that do not fit take turns in the last slot, by swiping or on a timer (#588, #615)
+- A Bluetooth LE knob for car screens that have none: a card on the Car screen page finds, pairs and forgets the knob; events are taken only from a paired knob over an encrypted link. The protocol and a template ESP32 firmware come with it (#460, #618)
+- Car audio: after an update or a restart the screen-capture consent is taken back without asking, when Android allows it — after one adb `appops` command, shown with a copy button on the Car audio page (#566, #616)
+- The knob in car apps: in a navigation app’s pan mode a tilt moves the map and a turn zooms; the focus moves onto a new screen; the browser bar becomes a pane (#582)
+- A calendar card kept on screen shows the coming week’s next event, or “No events” (#506)
+
+**Fixed**
+- A black car screen on head units whose encoder sends no separate codec config (a Toyota GR86 with the DENSO unit): the parameter sets are taken from the key frame, for H.264 and now H.265, or from the encoder’s format (#553, #619)
+- An app starting cold (Spotify) no longer crashes the app and drops the car’s connection with a loading tab template (#592, #616)
+- Navigation prompts no longer go silent after the voice engine was updated or killed: the engine is bound again (#583)
+
+**Look**
+- The focus ring follows a card’s rounded corners; a whole card gets a thin 1 dp ring that fades to half after 10 s (#575)
+
+**Internal**
+- The credits are rewritten (#617); protobuf 4.36.2 → 4.37.0 (#596)
+
 ## 1.6.0+2026-12-10.23-19.g56ffb522+000 — 2026-12-11
 
 ### 白い熊 車

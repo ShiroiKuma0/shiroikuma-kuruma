@@ -170,3 +170,11 @@ The list of what the fork adds on top of upstream — each entry is checked afte
 16. Not shown (白い熊, 2026-12-04), each behind a constant in `SkHooks.kt`: upstream’s “Thanks” list
    on the About page (`SK_UPSTREAM_THANKS`) and upstream’s single-file settings export under
    Advanced (`SK_UPSTREAM_BACKUP_CARD`).
+17. The filter look on the Apps page (black-yellow skill, “Filters”; 白い熊, 2026-12-17: “Go. The apps
+   to also be searchable by app ID.”). `SkFilterHead.kt` (the shared parts, ported from 自由作業盤’s
+   `FilterHead.kt`; layout `SkFilterLayout` in `SkUi.filterLayout`, flags `flt_open_*` / `flt_wide_*`,
+   both in the export), `SkAppsFilter.kt` (the model: search by name or app ID, states in the car /
+   hidden, kinds, 族 = `shiroikuma.*` and 白い熊 車’s own entries, sort by name within a kind).
+   Hooks in `MainActivity.kt`: the head under the page title for `Page.APPS`, the fold-under as the
+   list’s first item, and in `AppsCard` the rows ask `skF.shows` / `skF.showsGroup` / `skF.sorted`.
+   UI page section “Filters” (`SkGroup.FILTERS`), Maintenance → “Reset filter order”.
