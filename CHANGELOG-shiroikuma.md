@@ -3,6 +3,12 @@
 This file carries both histories: what 白い熊 車 adds, and the notes of the AARE versions each
 release is built on. Newest first.
 
+## 1.6.0+2026-12-16.07-33.g64143255+002 — 2026-12-19
+
+### 白い熊 車
+
+- The car link through 白い熊 考直 (白い熊, 2026-12-19). Inside a VPN that lets no app use another network, Android refuses 白い熊 車 the car’s Wi-Fi, so until now it had to be excluded from 考直 — and everything it sent went around the tunnel. Now it can stay inside: 考直 joins the car’s Wi-Fi itself and carries the Android Auto connection, which stays encrypted between 白い熊 車 and the car, and everything else 白い熊 車 sends stays in the tunnel. It is used only while 白い熊 車 is inside 考直’s VPN and the app answering is the genuine 考直 (pinned signing certificate — the car’s Wi-Fi password goes to no one else); in every other case 白い熊 車 connects by itself as before. Android asks once to approve the car’s Wi-Fi for 考直. A switch on the UI page, section “Car”: “Car link through 白い熊 考直”, on by default. It needs 考直 0.5.8+121 or later.
+
 ## 1.6.0+2026-12-16.07-33.g64143255+001 — 2026-12-17
 
 ### 白い熊 車
