@@ -84,6 +84,8 @@
     <queries>
         <package android:name="shiroikuma.oyokanri" />
         <package android:name="shiroikuma.jiyusagyoban" />
+        <!-- 白い熊: 考直 carries the car link while we are inside its VPN (SkCarLink). -->
+        <package android:name="shiroikuma.kojiki" />
     </queries>
     <!-- Car apps declare these; we only use them, Android Auto defines them when installed. -->
     <uses-permission android:name="androidx.car.app.ACCESS_SURFACE" />

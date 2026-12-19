@@ -60,6 +60,9 @@ internal class HeadUnitNetwork(
         private set
     /** Called (on a ConnectivityManager thread) when the joined network goes away. */
     @Volatile var onLost: (() -> Unit)? = null
+    /** 白い熊: set when 考直 joined the car's Wi-Fi for us; the connection then goes through it ([shiroikuma.kuruma.SkCarLink]). */
+    @Volatile var skLink: shiroikuma.kuruma.SkCarLink.Session? = null
+        private set
 
     private var callback: ConnectivityManager.NetworkCallback? = null
     @Volatile private var pending: CompletableFuture<JoinResult>? = null
@@ -106,6 +109,12 @@ internal class HeadUnitNetwork(
         }
         ssid = credentials.ssid
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) DevLog.learn(credentials.ssid)
+        // 白い熊: inside 考直's VPN Android refuses us the car's network, so 考直 joins it and carries the link.
+        shiroikuma.kuruma.SkCarLink.join(context, credentials, matchBssid, timeoutMs, log)?.let { via ->
+            skLink = via.session
+            if (released) shiroikuma.kuruma.SkCarLink.release(context, via.session) else if (via.session != null) holdRadio()
+            return via.result
+        }
         findExisting(credentials)?.let { return it }
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return joinLegacy(credentials)
         if (awaitScan) awaitVisible(credentials.ssid)
@@ -179,6 +188,7 @@ internal class HeadUnitNetwork(
         callback?.let { runCatching { connectivity.unregisterNetworkCallback(it) } }
         callback = null
         network = null
+        shiroikuma.kuruma.SkCarLink.release(context, skLink) // 白い熊
         // Android 8/9: forget the network AARE added for this session.
         legacyNetworkId?.let { id -> @Suppress("DEPRECATION") runCatching { wifi?.removeNetwork(id) } }
         legacyNetworkId = null

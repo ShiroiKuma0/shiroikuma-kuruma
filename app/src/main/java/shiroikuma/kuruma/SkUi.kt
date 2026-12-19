@@ -249,6 +249,7 @@ object SkUi {
     const val LANGUAGE = "app_language"
     private const val EXPORT_DIR = "export_dir"
     private const val MIC_BUTTON = "mic_button"
+    private const val CAR_LINK = "car_link"
     /** The filter heads' order and pins, JSON per screen ([SkFilterLayout]). */
     private const val FILTER_LAYOUT = "filter_layout"
     /** Per screen: whether the fold-under is open, and whether it shows every chip ("flt_open_<screen>", "flt_wide_<screen>"). */
@@ -304,6 +305,18 @@ object SkUi {
         prefs?.edit()?.putInt("$FILTER_FLAG${name}_$screen", if (on) 1 else 0)?.apply()
     }
 
+    /**
+     * Whether the car link goes through 考直 while 白い熊 車 is inside its VPN ([SkCarLink]). On by
+     * default (白い熊, 2026-12-19); off = always connect to the car's Wi-Fi directly, as upstream does.
+     */
+    var carLink by mutableStateOf(true)
+        private set
+
+    fun storeCarLink(on: Boolean) {
+        carLink = on
+        prefs?.edit()?.putInt(CAR_LINK, if (on) 1 else 0)?.apply()
+    }
+
     fun storeMicButton(on: Boolean) {
         micButton = on
         prefs?.edit()?.putInt(MIC_BUTTON, if (on) 1 else 0)?.apply()
@@ -332,6 +345,7 @@ object SkUi {
         openSections = csv(p.getString(OPEN, "")).toSet()
         exportDir = p.getString(EXPORT_DIR, "").orEmpty()
         micButton = p.getInt(MIC_BUTTON, 0) != 0
+        carLink = p.getInt(CAR_LINK, 1) != 0
         filterLayout = p.getString(FILTER_LAYOUT, "").orEmpty()
         revision++
     }
@@ -444,6 +458,7 @@ object SkUi {
         SkSize.entries.forEach { s -> "s_${s.key}".let { k -> if (json.has(k)) (json.opt(k) as? Number)?.let { e.putInt(k, it.toInt().coerceIn(s.min, s.max)) } else e.remove(k) } }
         SkFont.entries.forEach { f -> "f_${f.key}".let { k -> (json.opt(k) as? String)?.let { e.putString(k, it) } ?: e.remove(k) } }
         MIC_BUTTON.let { k -> (json.opt(k) as? Number)?.let { e.putInt(k, if (it.toInt() != 0) 1 else 0) } ?: e.remove(k) }
+        CAR_LINK.let { k -> (json.opt(k) as? Number)?.let { e.putInt(k, if (it.toInt() != 0) 1 else 0) } ?: e.remove(k) }
         listOf(RECENT, ORDER, OPEN, LANGUAGE).forEach { k -> (json.opt(k) as? String)?.let { e.putString(k, it) } }
         (json.opt(FILTER_LAYOUT) as? String)?.let { e.putString(FILTER_LAYOUT, it) } ?: e.remove(FILTER_LAYOUT)
         p.all.keys.filter { it.startsWith(FILTER_FLAG) }.forEach { e.remove(it) }
