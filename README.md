@@ -8,7 +8,7 @@ A fork of [AARE](https://github.com/prototux/AARE) with **major additions**: a b
 
 Installs **side-by-side** with AARE (app id `shiroikuma.kuruma`).
 
-**📥 Latest release: [`1.6.0+2026-12-16.07-33.g64143255+001`](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases)
+**📥 Latest release: [`1.6.0+2026-12-16.07-33.g64143255+002`](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases)
 
 </div>
 
@@ -36,6 +36,11 @@ The whole app is translated into Japanese, AARE’s own strings included, and th
 
 ## 🔎 Find any app, by name or app ID
 The Apps page has the family’s filter look: a search field that finds an app by its name or its app ID, a share bar of the apps in the car and the hidden ones — tap a segment to see only those — 族 for the sister apps, and a fold-under with the state, the kind and the order. Chips are dragged into the order you like and pinned up into the row.
+
+---
+
+## 🔒 Inside the VPN, and still in the car
+Android lets no app inside a strict VPN use the car’s Wi-Fi, so a wireless Android Auto app normally has to be excluded from the VPN — and then everything it sends goes around the tunnel. With [白い熊 考直](https://github.com/ShiroiKuma0/shiroikuma-kojiki) as the VPN, 白い熊 車 stays inside: 考直 joins the car’s Wi-Fi and carries the connection, which stays encrypted between 白い熊 車 and the car.
 
 ---
 
