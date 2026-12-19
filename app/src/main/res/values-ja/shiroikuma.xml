@@ -194,6 +194,8 @@
     <string name="sk_size_car_main_frame">主なボタン: 枠の太さ</string>
     <string name="sk_ui_car_mic">バーのマイクボタン</string>
     <string name="sk_ui_car_mic_note">車の画面のバーに音声アシスタントのボタンを表示します（どのテーマでも）。ハンドルの音声ボタンは、この設定に関係なく使えます。</string>
+    <string name="sk_ui_car_link">車との接続を白い熊 考直経由にする</string>
+    <string name="sk_ui_car_link_note">白い熊 車が考直の VPN の中にある間、Android は車の Wi-Fi の使用を許可しません。オンにすると、考直が車の Wi-Fi に接続して通信を中継し、白い熊 車のその他の通信はすべてトンネル内に残ります。初回のみ、考直による車の Wi-Fi への接続を承認するよう Android から求められます。VPN の外では、白い熊 車が自分で接続します。</string>
     <string name="sk_role_car_clock">時計</string>
     <string name="sk_size_car_clock_size">時計: 大きさ</string>
     <string name="sk_size_car_clock_weight">時計: 太さ</string>
