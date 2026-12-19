@@ -196,6 +196,8 @@
     <string name="sk_size_car_main_frame">Main button: frame width</string>
     <string name="sk_ui_car_mic">Microphone button on the bar</string>
     <string name="sk_ui_car_mic_note">Shows the voice assistant’s button on the car screen’s bar, in every theme. The steering wheel’s voice button works either way.</string>
+    <string name="sk_ui_car_link">Car link through 白い熊 考直</string>
+    <string name="sk_ui_car_link_note">While 白い熊 車 is inside 考直’s VPN, Android does not let it use the car’s Wi-Fi. With this on, 考直 joins the car’s Wi-Fi and carries the connection, and everything else 白い熊 車 sends stays in the tunnel. Android asks once to approve the car’s Wi-Fi for 考直. Outside the VPN, 白い熊 車 connects by itself.</string>
     <string name="sk_role_car_clock">Clock</string>
     <string name="sk_size_car_clock_size">Clock: size</string>
     <string name="sk_size_car_clock_weight">Clock: weight</string>

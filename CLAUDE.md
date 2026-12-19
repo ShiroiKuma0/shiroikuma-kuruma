@@ -178,3 +178,12 @@ The list of what the fork adds on top of upstream — each entry is checked afte
    Hooks in `MainActivity.kt`: the head under the page title for `Page.APPS`, the fold-under as the
    list’s first item, and in `AppsCard` the rows ask `skF.shows` / `skF.showsGroup` / `skF.sorted`.
    UI page section “Filters” (`SkGroup.FILTERS`), Maintenance → “Reset filter order”.
+18. The car link through 考直 (白い熊, 2026-12-19: “Let’s build 2.2. on both sides.”): 白い熊 車 stays
+   inside 考直’s VPN, and 考直 (`shiroikuma.kojiki`, its side: `KojikiCarLink`) joins the car’s Wi-Fi
+   and carries the Android Auto TCP connection. `SkCarLink.kt` holds the whole contract (provider
+   `shiroikuma.kojiki.carlink` with `status` / `join` / `release`, the relay on `127.0.0.1` with one
+   line `<session> <ip> <port>`, the pinned certificate of 考直). Hooks: `HeadUnitNetwork.kt` (`skLink`,
+   the call at the start of `join`, the release), `WirelessConnector.kt` (the connection goes through
+   `skLink` when set), `<queries>` in the manifest. The switch is `SkUi.carLink` (on by default),
+   section “Car” of the UI page. Never log the car’s Wi-Fi password. A change of the contract is
+   agreed with the Kōjiki chat first.

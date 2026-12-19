@@ -217,6 +217,8 @@ S = {
     # the car's bar
     "sk_ui_car_mic": ("Microphone button on the bar", "バーのマイクボタン"),
     "sk_ui_car_mic_note": ("Shows the voice assistant’s button on the car screen’s bar, in every theme. The steering wheel’s voice button works either way.", "車の画面のバーに音声アシスタントのボタンを表示します（どのテーマでも）。ハンドルの音声ボタンは、この設定に関係なく使えます。"),
+    "sk_ui_car_link": ("Car link through 白い熊 考直", "車との接続を白い熊 考直経由にする"),
+    "sk_ui_car_link_note": ("While 白い熊 車 is inside 考直’s VPN, Android does not let it use the car’s Wi-Fi. With this on, 考直 joins the car’s Wi-Fi and carries the connection, and everything else 白い熊 車 sends stays in the tunnel. Android asks once to approve the car’s Wi-Fi for 考直. Outside the VPN, 白い熊 車 connects by itself.", "白い熊 車が考直の VPN の中にある間、Android は車の Wi-Fi の使用を許可しません。オンにすると、考直が車の Wi-Fi に接続して通信を中継し、白い熊 車のその他の通信はすべてトンネル内に残ります。初回のみ、考直による車の Wi-Fi への接続を承認するよう Android から求められます。VPN の外では、白い熊 車が自分で接続します。"),
     "sk_role_car_clock": ("Clock", "時計"),
     "sk_size_car_clock_size": ("Clock: size", "時計: 大きさ"),
     "sk_size_car_clock_weight": ("Clock: weight", "時計: 太さ"),

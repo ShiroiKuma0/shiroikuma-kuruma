@@ -41,6 +41,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.automirrored.rounded.ViewList
 import androidx.compose.material.icons.rounded.Build
+import androidx.compose.material.icons.rounded.VpnLock
 import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.ContentCopy
@@ -469,6 +470,10 @@ private fun CarThemeRows() {
         stringResource(R.string.sk_ui_car_mic), SkUi.micButton,
         description = stringResource(R.string.sk_ui_car_mic_note), icon = Icons.Rounded.Mic, tint = SkRole.ICON_CALL,
     ) { SkUi.storeMicButton(it) }
+    ToggleRow(
+        stringResource(R.string.sk_ui_car_link), SkUi.carLink,
+        description = stringResource(R.string.sk_ui_car_link_note), icon = Icons.Rounded.VpnLock, tint = SkRole.ICON_CALL,
+    ) { SkUi.storeCarLink(it) }
     ActionRow(stringResource(R.string.setup_preview_car_screen), Icons.Rounded.DirectionsCar, description = stringResource(R.string.sk_ui_car_preview_note), opens = true) {
         context.startActivity(Intent(context, net.prototux.aare.ui.CarPreviewActivity::class.java))
     }

@@ -212,8 +212,9 @@ class WirelessConnector(context: Context, private val log: AapLog, private val o
                 val net = HeadUnitNetwork(context, log, options.joinTimeoutMs, options.matchBssid, options.preApproveWifi,
                     awaitScan = options.awaitWifiScan).also { network = it }
                 val (ip, port) = bootstrap(socket, net)
-                val headUnitNetwork = net.network ?: throw WirelessException("lost the head unit's network")
-                val tcpSocket = connectTcp(headUnitNetwork, ip, port)
+                // 白い熊: through 考直 when it joined the car's Wi-Fi for us (SkCarLink); else bound to the network, as upstream.
+                val tcpSocket = net.skLink?.connect(ip, port, options.tcpAttempts, options.tcpConnectTimeoutMs, { checkNotAborted(); checkSetupNotRestarted() }) { tcp = it }
+                    ?: connectTcp(net.network ?: throw WirelessException("lost the head unit's network"), ip, port)
                 // From here a new request from the head unit is ignored again, unless it came first.
                 if (bootstrap?.sessionConnected() == false) {
                     runCatching { tcpSocket.close() }
