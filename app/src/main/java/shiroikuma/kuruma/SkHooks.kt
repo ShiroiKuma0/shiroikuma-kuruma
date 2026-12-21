@@ -77,6 +77,12 @@ const val SK_UPSTREAM_THANKS = false
 /** Upstream's export and import of one JSON file under Advanced: not shown, the UI page has "Export / Import" (白い熊, 2026-12-04). */
 const val SK_UPSTREAM_BACKUP_CARD = false
 
+/**
+ * A navigation app is for driving (白い熊, 2026-12-21): a phone app that is one is shown while driving
+ * unless another rule was chosen for it, and a hosted one's parked-only buttons work while driving.
+ */
+const val SK_NAVIGATION_SHOWN_BY_DEFAULT = true
+
 /** The clock of the car's bar in the fork's theme: its own colour, size, weight and font. */
 @androidx.compose.runtime.Composable
 fun SkCarClock(text: String) {

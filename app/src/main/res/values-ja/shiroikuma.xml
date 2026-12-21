@@ -205,6 +205,11 @@
     <string name="sk_size_car_bar_padding">バー: 両端の余白</string>
     <string name="sk_size_car_bar_button">バー: ボタンの大きさ</string>
     <string name="sk_size_car_bar_gap">バー: 項目の間のすき間</string>
+    <string name="sk_size_car_bar_status">バー: 電池・電波・通知の大きさ</string>
+    <string name="sk_bar_battery">%1$d%%</string>
+    <string name="sk_bar_mobile_off">モバイル通信オフ</string>
+    <string name="sk_bar_offline">インターネットに接続されていません</string>
+    <string name="sk_audio_why_shell_no_routing">この端末の Android はシェルに音声ルーティングの権限を与えていないため、Shizuku でも adb でもこの方法は使えません。音楽とナビ音声は混ざったままになります。</string>
     <string name="sk_size_car_bar_icon">バー: アイコンの大きさ</string>
     <string name="sk_size_car_bar_clock_align">バー: 時計の位置（0 % = 画面の端）</string>
     <string name="sk_size_car_bar_status_align">バー: 電池・天気・電波・通知の位置（0 % = 画面の端）</string>

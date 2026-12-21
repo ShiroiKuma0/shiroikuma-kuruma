@@ -19,12 +19,15 @@ object CaptureStatus {
         val shizukuAllowed: Boolean,
         /** A screen-capture consent is held. */
         val consent: Boolean,
+        /** 白い熊: the shell holds MODIFY_AUDIO_ROUTING (SkShellRouting). */
+        val shellRouting: Boolean = true,
     ) {
         val env: CaptureOrder.Env get() = CaptureOrder.Env(
             privileged = privileged,
             shizuku = sdk >= S && shizukuRunning && shizukuAllowed,
             root = sdk >= S && rootAllowed,
             playbackCapture = sdk >= Q && consent,
+            shellRouting = shellRouting,
         )
     }
 
@@ -54,6 +57,8 @@ object CaptureStatus {
     enum class Reason {
         NOT_SYSTEM_APP, ANDROID_TOO_OLD, NOT_ROOTED, ROOT_NOT_ALLOWED,
         SHIZUKU_NOT_INSTALLED, SHIZUKU_NOT_RUNNING, SHIZUKU_NOT_ALLOWED, NO_CONSENT,
+        /** 白い熊: this phone's Android gives the shell no MODIFY_AUDIO_ROUTING. */
+        SHELL_NO_ROUTING,
     }
 
     data class Entry(
@@ -82,6 +87,8 @@ object CaptureStatus {
             when {
                 forced != null && m != forced -> Entry(m, State.NOT_TRIED)
                 m == active -> Entry(m, State.IN_USE)
+                // 白い熊: never possible on this phone, so not "refused last drive" either.
+                !setup.shellRouting && (m == CaptureMethod.SHIZUKU_POLICY || m == CaptureMethod.ROOT_POLICY) -> Entry(m, State.NOT_AVAILABLE, Reason.SHELL_NO_ROUTING)
                 live != null && m in live.failed -> Entry(m, State.FAILED, detail = live.failed[m])
                 live == null && m in refused -> refused.getValue(m).let { Entry(m, State.REFUSED_LAST_DRIVE, detail = it.reason, atMs = it.atMs) }
                 !CaptureOrder.offers(env, m) -> whyNot(setup, m)

@@ -207,6 +207,11 @@
     <string name="sk_size_car_bar_padding">Bar: padding at its ends</string>
     <string name="sk_size_car_bar_button">Bar: button size</string>
     <string name="sk_size_car_bar_gap">Bar: gap between items</string>
+    <string name="sk_size_car_bar_status">Bar: size of battery, network and bell</string>
+    <string name="sk_bar_battery">%1$d %%</string>
+    <string name="sk_bar_mobile_off">Mobile network off</string>
+    <string name="sk_bar_offline">No internet connection</string>
+    <string name="sk_audio_why_shell_no_routing">This phone\'s Android does not give the shell the audio routing permission, so neither Shizuku nor adb can use this method. Music and navigation voice stay mixed.</string>
     <string name="sk_size_car_bar_icon">Bar: icon size</string>
     <string name="sk_size_car_bar_clock_align">Bar: position of the clock (0 % = screen edge)</string>
     <string name="sk_size_car_bar_status_align">Bar: position of battery, weather, network and bell (0 % = screen edge)</string>

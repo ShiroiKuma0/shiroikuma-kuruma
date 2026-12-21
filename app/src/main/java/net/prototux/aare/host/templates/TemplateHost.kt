@@ -49,6 +49,9 @@ interface TemplateHost {
     /** Loads a CarIcon (app resources, bitmaps, URIs, standard icons) at roughly [sizePx]. */
     fun loadIcon(icon: CarIcon, sizePx: Int): ImageBitmap?
 
+    /** 白い熊: a navigation app's parked-only buttons work while driving too (2026-12-21). */
+    val parkedOnlyLifted: Boolean get() = false
+
     /** A parked-only action was tapped while driving: tell the driver why nothing happens. */
     fun showParkedOnlyMessage()
 

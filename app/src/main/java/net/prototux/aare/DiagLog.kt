@@ -30,7 +30,9 @@ object DiagLog {
     @Synchronized
     fun init(context: Context) {
         if (file != null) return
-        val f = File(context.filesDir, "connection.log")
+        // 白い熊: no file on the phone ends in ".log"; the old one is taken along.
+        val f = File(context.filesDir, "connection.txt")
+        File(context.filesDir, "connection.log").let { old -> if (old.exists() && !f.exists()) runCatching { old.renameTo(f) } }
         file = f
         _lines.value = runCatching { f.readLines() }.getOrDefault(emptyList()).takeLast(MAX_LINES)
     }

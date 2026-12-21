@@ -122,12 +122,12 @@ private fun UndoButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
 /** The bell next to the clock, with the number of unseen notifications. */
 @Composable
 internal fun NotificationBell(ui: CarUiState, onClick: () -> Unit) {
-    Box(Modifier.skBarItem(shiroikuma.kuruma.SkBarKind.STATUS).size(40.dp).clip(CircleShape).carClickable(CircleShape, onClick = onClick), contentAlignment = shiroikuma.kuruma.skBarAlign(shiroikuma.kuruma.SkBarKind.STATUS)) { // 白い熊
+    Box(Modifier.skBarItem(shiroikuma.kuruma.SkBarKind.STATUS).size(shiroikuma.kuruma.skStatusBox(40.dp)).clip(CircleShape).carClickable(CircleShape, onClick = onClick), contentAlignment = shiroikuma.kuruma.skBarAlign(shiroikuma.kuruma.SkBarKind.STATUS)) { // 白い熊
         // The badge inside the bell's circle, not on its edge, where the circle cut it off.
         BadgedBox(badge = {
             if (ui.unseen > 0) Badge { Text(if (ui.unseen > 9) stringResource(R.string.notif_unseen_overflow) else "${ui.unseen}") }
         }) {
-            Icon(Icons.Rounded.Notifications, stringResource(R.string.notif_title), tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(22.dp))
+            Icon(Icons.Rounded.Notifications, stringResource(R.string.notif_title), tint = MaterialTheme.colorScheme.onSurface, modifier = Modifier.size(shiroikuma.kuruma.skStatusSize(22.dp))) // 白い熊
         }
     }
 }
