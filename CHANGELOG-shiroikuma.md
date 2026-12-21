@@ -3,6 +3,17 @@
 This file carries both histories: what 白い熊 車 adds, and the notes of the AARE versions each
 release is built on. Newest first.
 
+## 1.6.0+2026-12-16.07-33.g64143255+004 — 2026-12-21
+
+### 白い熊 車
+
+- The car’s bar, after a drive (白い熊, 2026-12-21). The battery is the number — “78 %” — with a bolt as high as the text while the phone charges, red at 15 % or less; the tiny gauge is gone. The network symbol says how the phone reaches the internet: the Wi-Fi symbol, the bars of the mobile network, or bars with a stroke across when there is no working internet connection — a VPN and the car’s own Wi-Fi do not count as one. Beside the Wi-Fi symbol the mobile network is always shown, and when it is off — airplane mode, no SIM that is ready, or no service — as dim bars with a small × in the corner; until now four dimmed bars looked like a weak mobile network. One new measure on the UI page, section “Car screen”: “Bar: size of battery, network and bell”, 22 dp by default.
+- The apps in the bar stand close together: the box of an app is exactly its icon, so “Bar: gap between items” alone decides the distance. The open app is marked by a frame on its icon. “Bar: button size” now applies to the symbols — home, apps, microphone.
+- A navigation app is for driving. A phone app shown on the car screen that is a navigation app (Waze, or any app that declares itself a maps app) has the rule “Navigation” by default instead of “Parked only”, so it is shown while driving without any set-up; a rule chosen on the phone stays. In a navigation app’s own Android Auto app, buttons the app marks as parked-only work while driving instead of answering “Not available while driving”.
+- Car audio: “Audio routing (Shizuku)” and “Audio routing (root)” are no longer tried on a phone whose Android gives the shell no `MODIFY_AUDIO_ROUTING` permission (EMUI 14.2 / Android 12), where the system refused them at every drive. The page shows “Not available” with the reason instead of a red “Refused last drive”.
+- The connection log is kept as `connection.txt`; the old `connection.log` is renamed at the first start.
+- Before that, `+003` (a build that was not released) had everything above except the × for a mobile network that is off: in airplane mode it still drew four dim bars, because Android goes on calling the SIM ready there.
+
 ## 1.6.0+2026-12-16.07-33.g64143255+002 — 2026-12-19
 
 ### 白い熊 車
