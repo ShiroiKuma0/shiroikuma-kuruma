@@ -16,6 +16,8 @@ object CaptureOrder {
         val root: Boolean,
         /** A screen-capture consent is held, on Android 10+ (capturing other apps' sound came then). */
         val playbackCapture: Boolean,
+        /** 白い熊: the shell holds MODIFY_AUDIO_ROUTING, which the two helper policy methods register their policy with. */
+        val shellRouting: Boolean = true,
     )
 
     /** What one car channel does. */
@@ -49,8 +51,8 @@ object CaptureOrder {
     /** What [method] records with in [env]: any one of them is enough ([offers]), and worth another try when it arrives ([CaptureReplan]). */
     fun means(env: Env, method: CaptureMethod): List<Boolean> = when (method) {
         CaptureMethod.AUDIO_POLICY -> listOf(env.privileged)
-        CaptureMethod.ROOT_POLICY -> listOf(env.root)
-        CaptureMethod.SHIZUKU_POLICY -> listOf(env.shizuku)
+        CaptureMethod.ROOT_POLICY -> listOf(env.root && env.shellRouting) // 白い熊
+        CaptureMethod.SHIZUKU_POLICY -> listOf(env.shizuku && env.shellRouting) // 白い熊
         CaptureMethod.SHIZUKU -> listOf(env.root, env.shizuku)
         CaptureMethod.PLAYBACK_CAPTURE -> listOf(env.playbackCapture)
     }

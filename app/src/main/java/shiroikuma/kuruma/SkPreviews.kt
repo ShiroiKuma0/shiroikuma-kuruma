@@ -272,7 +272,7 @@ private fun CarPicture() {
         val button: @Composable (ImageVector?, Int?, Boolean) -> Unit = { symbol, picture, selected ->
             val shape = RoundedCornerShape(6.dp)
             Box(
-                Modifier.barAt(barBias).size(barButton).clip(shape).background(SkUi.color(if (selected) SkRole.CAR_SELECTED_GROUND else SkRole.CAR_BAR_GROUND))
+                Modifier.barAt(barBias).size(if (picture != null) barIcon * 4 / 3 else barButton).clip(shape).background(SkUi.color(if (selected) SkRole.CAR_SELECTED_GROUND else SkRole.CAR_BAR_GROUND))
                     .then(if (barFrame.value > 0f) Modifier.border(barFrame / 2, SkUi.color(SkRole.CAR_BAR_FRAME), shape) else Modifier),
                 contentAlignment = androidx.compose.ui.BiasAlignment(barBias, 0f),
             ) {
@@ -288,10 +288,12 @@ private fun CarPicture() {
             Text("12:34", color = SkUi.color(SkRole.CAR_CLOCK), fontFamily = clockFamily, fontSize = (SkUi.size(SkSize.CAR_CLOCK_SIZE) * 0.5f).sp,
                 fontWeight = FontWeight(SkUi.size(SkSize.CAR_CLOCK_WEIGHT)), maxLines = 1, softWrap = false, modifier = Modifier.barAt(clockBias))
             // The status under the clock, at the car's sizes halved: battery, weather, network, bell.
+            val status = SkUi.dp(SkSize.CAR_BAR_STATUS) / 2
             Spacer(Modifier.height(barGap))
             Row(Modifier.barAt(statusBias), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(11.dp, 6.dp).clip(RoundedCornerShape(1.5.dp)).background(ink))
-                Text("88", color = ink, fontFamily = family, fontSize = 5.5.sp, lineHeight = 7.sp, maxLines = 1)
+                // The battery as the car draws it: the number, and the bolt of a charging phone.
+                Text("78 %", color = ink, fontFamily = clockFamily, fontSize = (status.value * 0.82f).sp, fontWeight = FontWeight(SkUi.size(SkSize.CAR_CLOCK_WEIGHT)), maxLines = 1, softWrap = false)
+                Icon(Icons.Rounded.FlashOn, null, tint = ink, modifier = Modifier.size(status))
             }
             Spacer(Modifier.height(barGap))
             Row(Modifier.barAt(statusBias), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -300,11 +302,11 @@ private fun CarPicture() {
             }
             Spacer(Modifier.height(barGap))
             Row(Modifier.barAt(statusBias), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Rounded.Wifi, null, tint = ink, modifier = Modifier.size(8.dp))
-                Icon(Icons.Rounded.SignalCellularAlt, null, tint = ink, modifier = Modifier.size(8.dp))
+                Icon(Icons.Rounded.Wifi, null, tint = ink, modifier = Modifier.size(status))
+                Icon(Icons.Rounded.SignalCellularAlt, null, tint = ink, modifier = Modifier.size(status))
             }
-            Box(Modifier.barAt(statusBias).size(20.dp), contentAlignment = androidx.compose.ui.BiasAlignment(statusBias, 0f)) {
-                Icon(Icons.Rounded.Notifications, null, tint = ink, modifier = Modifier.size(11.dp))
+            Box(Modifier.barAt(statusBias).size(maxOf(20.dp, status + 6.dp)), contentAlignment = androidx.compose.ui.BiasAlignment(statusBias, 0f)) {
+                Icon(Icons.Rounded.Notifications, null, tint = ink, modifier = Modifier.size(status))
             }
             // The apps take what is left and are cut when they do not fit; on the car they scroll.
             Box(Modifier.weight(1f).clip(RoundedCornerShape(0.dp)), contentAlignment = Alignment.Center) {

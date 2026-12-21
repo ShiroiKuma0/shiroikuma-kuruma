@@ -9,7 +9,7 @@ class StandaloneNavigationTest {
     fun onlyANavigationAppWithTheNavigationRuleCounts() {
         assertTrue(isStandaloneNavigation(StandaloneDrivingRule.NAVIGATION, navigationApp = true))
         // Navigation apps are parked only until the user chooses otherwise.
-        assertFalse(isStandaloneNavigation(null, navigationApp = true))
+        assertTrue(isStandaloneNavigation(null, navigationApp = true)) // 白い熊: a navigation app is one by default
         assertFalse(isStandaloneNavigation(StandaloneDrivingRule.AUDIO_ONLY, navigationApp = true))
         assertFalse(isStandaloneNavigation(StandaloneDrivingRule.NAVIGATION, navigationApp = false))
     }

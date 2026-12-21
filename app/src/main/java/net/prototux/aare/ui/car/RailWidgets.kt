@@ -119,6 +119,7 @@ internal fun OutsideTemperatureWidget(carTemperature: Float?, weather: Weather?)
 @Composable
 internal fun BatteryWidget(status: PhoneStatusInfo?) {
     val s = status ?: return
+    if (shiroikuma.kuruma.LocalSkActive.current) { shiroikuma.kuruma.SkBarBattery(s.battery, s.charging); return } // 白い熊
     val fg = MaterialTheme.colorScheme.onSurface
     val dim = fg.copy(alpha = 0.25f)
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {

@@ -234,6 +234,7 @@ fun CarAppClusterScreen(conn: CarAppConnection, runtime: CarRuntime, modifier: M
 /** Bridges the renderer to one app connection. */
 private class ConnectionTemplateHost(val conn: CarAppConnection, val runtime: CarRuntime) : TemplateHost {
     override val driving: Boolean get() = runtime.ui.drivingRestricted
+    override val parkedOnlyLifted: Boolean get() = shiroikuma.kuruma.SK_NAVIGATION_SHOWN_BY_DEFAULT && conn.info.isNavigation // 白い熊
     override val night: Boolean get() = runtime.ui.night
     override val touchscreen: Boolean get() = runtime.touchscreen
     override val appLabel: String get() = conn.info.label

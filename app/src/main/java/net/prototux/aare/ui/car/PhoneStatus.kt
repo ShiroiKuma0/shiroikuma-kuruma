@@ -48,6 +48,8 @@ data class PhoneStatusInfo(
     val wifi: Boolean,
     val battery: Int,
     val charging: Boolean,
+    /** 白い熊: how the phone really reaches the internet. */
+    val net: shiroikuma.kuruma.SkNet? = null,
 ) {
     companion object {
         fun read(context: Context): PhoneStatusInfo {
@@ -66,6 +68,7 @@ data class PhoneStatusInfo(
                 wifi = caps?.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) == true,
                 battery = if (level >= 0) level * 100 / scale else 0,
                 charging = plugged,
+                net = runCatching { shiroikuma.kuruma.SkNet.read(context, cm, tm) }.getOrNull(), // 白い熊
             )
         }
     }
@@ -94,6 +97,13 @@ internal fun rememberPhoneStatus(): PhoneStatusInfo? {
 fun PhoneStatusIcons(shown: CarChrome = CarChrome.ALL) {
     if (!shown.phoneSignal && !shown.battery) return
     val s = rememberPhoneStatus() ?: return
+    if (shiroikuma.kuruma.LocalSkActive.current && s.net != null) { // 白い熊
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (shown.phoneSignal) shiroikuma.kuruma.SkBarNetwork(s.net, s.signal)
+            if (shown.battery) shiroikuma.kuruma.SkBarBattery(s.battery, s.charging)
+        }
+        return
+    }
     val fg = MaterialTheme.colorScheme.onSurface
     val dim = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f)
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -113,6 +123,7 @@ fun PhoneStatusIcons(shown: CarChrome = CarChrome.ALL) {
 @Composable
 internal fun NetworkStatusIcons(status: PhoneStatusInfo?) {
     val s = status ?: return
+    if (shiroikuma.kuruma.LocalSkActive.current && s.net != null) { shiroikuma.kuruma.SkBarNetwork(s.net, s.signal); return } // 白い熊
     val fg = MaterialTheme.colorScheme.onSurface
     val dim = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.25f)
     Row(horizontalArrangement = Arrangement.spacedBy(4.dp), verticalAlignment = Alignment.CenterVertically) {

@@ -187,3 +187,18 @@ The list of what the fork adds on top of upstream — each entry is checked afte
    `skLink` when set), `<queries>` in the manifest. The switch is `SkUi.carLink` (on by default),
    section “Car” of the UI page. Never log the car’s Wi-Fi password. A change of the contract is
    agreed with the Kōjiki chat first.
+19. The bar’s status in the fork’s theme (`SkBarStatus.kt`; 白い熊, 2026-12-21): `SkBarBattery` (the number and a
+   bolt, no gauge), `SkBarNetwork` with `SkNet` (Wi-Fi, bars, or bars with a stroke across with no working internet below a
+   VPN; beside Wi-Fi, dim bars with a small × when the mobile network is off — airplane mode is asked by itself), one measure `CAR_BAR_STATUS` for battery, network and bell (`skStatusSize`,
+   `skStatusBox`). Hooks: the first line of `BatteryWidget` (`RailWidgets.kt`), of `NetworkStatusIcons` and
+   `PhoneStatusIcons`, the field `net` of `PhoneStatusInfo` (`PhoneStatus.kt`), the bell in `NotificationsScreen.kt`.
+20. An app’s box in the bar is its icon (`skBarAppBox`, `skBarAppChosen` in `RailApp` of `CarShell.kt`), so
+   `CAR_BAR_GAP` alone spaces the apps; `CAR_BAR_BUTTON` is the symbols’ box.
+21. A navigation app is for driving (`SK_NAVIGATION_SHOWN_BY_DEFAULT` in `SkHooks.kt`): `effectiveDrivingRule`
+   (`DrivingRules.kt`) gives a navigation app “Navigation” by default, and `parkedOnlyLifted` (`TemplateHost.kt`,
+   `CarAppScreen.kt`, asked in `CommonUi.kt`) lets a hosted navigation app’s parked-only buttons work while
+   driving. Two expectations in `DrivingRulesTest` and `StandaloneNavigationTest` are ours.
+22. The helper policy capture methods need the shell to hold `MODIFY_AUDIO_ROUTING` (`SkShellRouting` in
+   `SkBarStatus.kt`): `shellRouting` in `CaptureOrder.Env` and `CaptureStatus.Setup`, the reason
+   `SHELL_NO_ROUTING`, filled in `PcmSources.kt`, shown in `AudioScreen.kt`.
+23. The connection log is `connection.txt` (`DiagLog.kt`), the old `connection.log` renamed on start.

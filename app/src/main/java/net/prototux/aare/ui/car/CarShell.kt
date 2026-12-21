@@ -3,6 +3,7 @@ package net.prototux.aare.ui.car
 import androidx.compose.ui.draw.clipToBounds
 import shiroikuma.kuruma.skBarItem
 import shiroikuma.kuruma.skBarSymbol
+import shiroikuma.kuruma.skBarAppChosen
 import shiroikuma.kuruma.skAccentFill
 import shiroikuma.kuruma.skOnAccent
 import shiroikuma.kuruma.skCarFrame
@@ -553,7 +554,7 @@ private fun RailApp(
     }
     val ring = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
     Box(
-        Modifier.skBarItem(shiroikuma.kuruma.SkBarKind.APPS).size(size).clip(MaterialTheme.shapes.medium).background(ring).carClickable(MaterialTheme.shapes.medium,
+        Modifier.skBarItem(shiroikuma.kuruma.SkBarKind.APPS).size(shiroikuma.kuruma.skBarAppBox(size, logoSize)).clip(MaterialTheme.shapes.medium).background(ring).skBarAppChosen(selected, LocalCarTheme.current.appIcon).carClickable(MaterialTheme.shapes.medium,
             onLongClick = onLongClick, onLongClickLabel = stringResource(R.string.car_split_open_beside), onClick = onClick),
         contentAlignment = shiroikuma.kuruma.LocalSkBarAlign.current, // 白い熊
     ) {
