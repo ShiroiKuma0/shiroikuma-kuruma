@@ -73,6 +73,7 @@ object CaptureMethods {
             shizukuRunning = privileged.shizukuRunning,
             shizukuAllowed = privileged.shizukuReady,
             consent = playbackConsent,
+            shellRouting = shiroikuma.kuruma.SkShellRouting.held(context), // 白い熊
         )
 
     private const val SHIZUKU_PACKAGE = "moe.shizuku.privileged.api"
@@ -85,6 +86,7 @@ object CaptureMethods {
             shizuku = p.audioShizuku,
             root = p.audioRoot,
             playbackCapture = playbackConsent && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q,
+            shellRouting = shiroikuma.kuruma.SkShellRouting.held(context), // 白い熊
         )
     }
 

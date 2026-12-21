@@ -22,7 +22,7 @@ class DrivingRulesTest {
     @Test
     fun withoutARuleEveryAppIsParkedOnly() {
         assertEquals(PAUSED, standaloneDisplay(null, drivingRestricted = true, navigation = false))
-        assertEquals(PAUSED, standaloneDisplay(null, drivingRestricted = true, navigation = true))
+        assertEquals(SHOWN, standaloneDisplay(null, drivingRestricted = true, navigation = true)) // 白い熊: a navigation app is shown by default
     }
 
     @Test

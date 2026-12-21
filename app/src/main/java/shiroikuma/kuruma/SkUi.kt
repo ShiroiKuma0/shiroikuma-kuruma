@@ -197,6 +197,7 @@ enum class SkSize(val key: String, val group: SkGroup, val default: Int, val min
     CAR_BAR_PADDING("car_bar_padding", SkGroup.CAR, 16, 0, 40, 1, SkUnit.DP, R.string.sk_size_car_bar_padding),
     CAR_BAR_BUTTON("car_bar_button", SkGroup.CAR, 76, 24, 200, 1, SkUnit.DP, R.string.sk_size_car_bar_button),
     CAR_BAR_GAP("car_bar_gap", SkGroup.CAR, 8, 0, 40, 1, SkUnit.DP, R.string.sk_size_car_bar_gap),
+    CAR_BAR_STATUS("car_bar_status", SkGroup.CAR, 22, 8, 64, 1, SkUnit.DP, R.string.sk_size_car_bar_status),
     CAR_BAR_ICON("car_bar_icon", SkGroup.CAR, 100, 40, 400, 5, SkUnit.PERCENT, R.string.sk_size_car_bar_icon),
     CAR_BAR_CLOCK_ALIGN("car_bar_clock_align", SkGroup.CAR, 50, 0, 100, 5, SkUnit.PERCENT, R.string.sk_size_car_bar_clock_align),
     CAR_BAR_STATUS_ALIGN("car_bar_status_align", SkGroup.CAR, 50, 0, 100, 5, SkUnit.PERCENT, R.string.sk_size_car_bar_status_align),

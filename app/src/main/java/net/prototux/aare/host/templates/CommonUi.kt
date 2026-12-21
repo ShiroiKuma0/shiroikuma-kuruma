@@ -59,7 +59,7 @@ internal inline fun safeCall(what: String, block: () -> Unit) {
 /** Sends a click, honouring ParkedOnlyOnClickListener while driving. */
 internal fun TemplateHost.click(delegate: OnClickDelegate?) {
     if (delegate == null) return
-    if (delegate.isParkedOnly && driving) {
+    if (delegate.isParkedOnly && driving && !parkedOnlyLifted) { // 白い熊
         showParkedOnlyMessage()
         return
     }

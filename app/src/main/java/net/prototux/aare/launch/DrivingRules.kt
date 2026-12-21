@@ -34,7 +34,7 @@ enum class StandaloneDrivingRule(val key: String) {
  * app: parked only unless the user chose otherwise, and never navigation for an app that isn't one.
  */
 fun effectiveDrivingRule(rule: StandaloneDrivingRule?, navigation: Boolean): StandaloneDrivingRule =
-    rule?.takeIf { it in StandaloneDrivingRule.offered(navigation) } ?: StandaloneDrivingRule.PARKED_ONLY
+    rule?.takeIf { it in StandaloneDrivingRule.offered(navigation) } ?: if (navigation && shiroikuma.kuruma.SK_NAVIGATION_SHOWN_BY_DEFAULT) StandaloneDrivingRule.NAVIGATION else StandaloneDrivingRule.PARKED_ONLY // 白い熊
 
 /**
  * Whether [pkg] is a navigation app, which may be given [StandaloneDrivingRule.NAVIGATION]: one the
