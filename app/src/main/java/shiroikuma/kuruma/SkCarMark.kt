@@ -24,6 +24,14 @@ import androidx.compose.ui.unit.dp
 import net.prototux.aare.DiagLog
 import net.prototux.aare.R
 
+/**
+ * The microphone against the measure of the bar's status symbols. 1.3 made it as high as the bell
+ * (its glyph has a wide empty rim); 白い熊, 2026-12-22: “Make it twice as big as now, it's narrow.”
+ * The glyph is about 0.58 of its box wide, so at 22 dp it is some 33 dp wide and fits a bar of
+ * 34 dp or more; the bar cuts only the box's empty rim.
+ */
+const val SK_RECORDING_SCALE = 2.6f
+
 /** How long a mark stands without news: [asked] seconds, 600 when not given, never more than 3600. Pure. */
 fun skMarkLimit(asked: Int?): Int = if (asked == null || asked <= 0) SkCarMark.LIMIT_DEFAULT_S else asked.coerceAtMost(SkCarMark.LIMIT_MAX_S)
 
@@ -81,14 +89,13 @@ object SkCarMark {
 
 /**
  * The mark in the fork's bar, an item of its status group before the bell: a steady microphone
- * in the role “Bar: recording”. Its glyph has a wider empty rim than the bell's, so it is drawn
- * at 1.3 times the measure of battery, network and bell to look as large as the bell beside it
- * (白い熊, 2026-12-22). Nothing while off, and nothing outside the fork's bar.
+ * in the role “Bar: recording”, drawn at [SK_RECORDING_SCALE] times the measure of battery,
+ * network and bell. Nothing while off, and nothing outside the fork's bar.
  */
 @Composable
 fun SkBarRecording() {
     if (!SkCarMark.recording || !LocalSkActive.current || !LocalSkBar.current) return
     Box(Modifier.skBarItem(SkBarKind.STATUS)) {
-        Icon(Icons.Rounded.Mic, stringResource(R.string.sk_bar_recording), tint = SkUi.color(SkRole.CAR_BAR_RECORDING), modifier = Modifier.size(skStatusSize(16.dp) * 1.3f))
+        Icon(Icons.Rounded.Mic, stringResource(R.string.sk_bar_recording), tint = SkUi.color(SkRole.CAR_BAR_RECORDING), modifier = Modifier.size(skStatusSize(16.dp) * SK_RECORDING_SCALE))
     }
 }
