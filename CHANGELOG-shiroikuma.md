@@ -3,6 +3,12 @@
 This file carries both histories: what 白い熊 車 adds, and the notes of the AARE versions each
 release is built on. Newest first.
 
+## 1.6.0+2026-12-16.07-33.g64143255+009 — 2026-12-22
+
+### 白い熊 車
+
+- The recording mark in the car’s bar is twice as large as in `+008` (白い熊, 2026-12-22: “Make it twice as big as now, it’s narrow.”): 2.6 times the measure of battery, network and bell.
+
 ## 1.6.0+2026-12-16.07-33.g64143255+008 — 2026-12-22
 
 ### 白い熊 車
