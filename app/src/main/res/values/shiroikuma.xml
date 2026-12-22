@@ -332,13 +332,20 @@
     <string name="sk_keys_pick_title">Task of 白い熊 自由作業盤</string>
     <string name="sk_keys_pick_search">Search tasks or projects</string>
     <string name="sk_keys_pick_loading">Asking 白い熊 自由作業盤 for its tasks…</string>
-    <string name="sk_keys_pick_no_list">白い熊 自由作業盤 gave no list of tasks (%1$s). Type the task’s name below.</string>
+    <string name="sk_keys_pick_no_list">白い熊 自由作業盤 gave no list of tasks (%1$s). Type the task’s name under “Or by name”.</string>
     <string name="sk_keys_pick_nothing">No task matches.</string>
     <string name="sk_keys_pick_typed">Or by name</string>
     <string name="sk_keys_pick_task">Task name</string>
     <string name="sk_keys_pick_project">Project (optional)</string>
     <string name="sk_keys_pick_use">Use this name</string>
     <string name="sk_keys_pick_clear">None</string>
+    <string name="sk_keys_pick_slot_press">Key “%1$s” · Press</string>
+    <string name="sk_keys_pick_slot_hold">Key “%1$s” · Hold</string>
+    <string name="sk_keys_pick_now_project">Now · Project: %1$s</string>
+    <string name="sk_keys_pick_now_any">Now · In any project</string>
+    <string name="sk_keys_pick_now_none">No task on this key yet</string>
+    <string name="sk_keys_pick_unfiled">Outside every project</string>
+    <string name="sk_keys_pick_no_tasks">白い熊 自由作業盤 has no tasks yet.</string>
     <string name="sk_keys_notice_title">Car key</string>
     <string name="sk_keys_no_task">Task not found: %1$s</string>
     <string name="sk_keys_failed" translatable="false">%1$s: %2$s</string>

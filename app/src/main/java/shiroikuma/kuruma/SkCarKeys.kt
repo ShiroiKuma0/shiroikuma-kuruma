@@ -20,8 +20,56 @@ import net.prototux.aare.R
 import org.json.JSONArray
 import org.json.JSONObject
 
-/** A task of 白い熊 自由作業盤 by its name; [project] is empty when any project's task of that name will do. */
-data class SkKeyTask(val task: String, val project: String = "")
+/**
+ * A task of 白い熊 自由作業盤 by its name; [project] is empty when any project's task of that name will do.
+ * [groups] are the groups it sits in, outermost first, as `list_tasks` gives them: for the picker
+ * only, never stored and never sent.
+ */
+data class SkKeyTask(val task: String, val project: String = "", val groups: List<String> = emptyList())
+
+/** A node of the picker's tree: a project or a group with what it holds, or a task. */
+sealed class SkTaskNode {
+    class Branch(val name: String, val key: String, val project: Boolean) : SkTaskNode() {
+        val children = ArrayList<SkTaskNode>()
+        /** The tasks below, at any depth. */
+        var count = 0
+    }
+    class Leaf(val task: SkKeyTask) : SkTaskNode()
+}
+
+/**
+ * The tree of a `list_tasks` answer: projects, in each its groups and tasks, all in the order
+ * received (自由作業盤 sends its own grouped-list order). An answer without `groups` gives
+ * projects with their tasks. Pure.
+ */
+fun skTaskTree(tasks: List<SkKeyTask>): List<SkTaskNode.Branch> {
+    val projects = LinkedHashMap<String, SkTaskNode.Branch>()
+    val groups = HashMap<String, SkTaskNode.Branch>()
+    for (t in tasks) {
+        var at = projects.getOrPut(t.project) { SkTaskNode.Branch(t.project, skProjectKey(t.project), true) }
+        at.count++
+        var key = at.key
+        for (g in t.groups) {
+            key = "$key\u0000$g"
+            val parent = at
+            at = groups.getOrPut(key) { SkTaskNode.Branch(g, key, false).also { parent.children += it } }
+            at.count++
+        }
+        at.children += SkTaskNode.Leaf(t)
+    }
+    return projects.values.toList()
+}
+
+fun skProjectKey(project: String) = "p\u0000$project"
+
+/** The keys of the branches that lead to [task]: its project and its groups. */
+fun skTaskPath(task: SkKeyTask): Set<String> {
+    val out = LinkedHashSet<String>()
+    var key = skProjectKey(task.project)
+    out += key
+    for (g in task.groups) { key = "$key\u0000$g"; out += key }
+    return out
+}
 
 /** What a car key runs: on a press, and held. An empty slot keeps the key's own behaviour for that kind of press. */
 data class SkKeySlots(val press: SkKeyTask? = null, val hold: SkKeyTask? = null) {
@@ -189,7 +237,9 @@ object SkCarKeys {
             (0 until array.length()).mapNotNull { i ->
                 val o = array.optJSONObject(i) ?: return@mapNotNull null
                 val task = o.optString("task").trim()
-                if (task.isEmpty()) null else SkKeyTask(task, o.optString("project").trim())
+                // "groups" came with 自由作業盤 1.4.2+001; an older answer has none.
+                val groups = o.optJSONArray("groups")?.let { g -> (0 until g.length()).map { g.optString(it).trim() }.filter { it.isNotEmpty() } }.orEmpty()
+                if (task.isEmpty()) null else SkKeyTask(task, o.optString("project").trim(), groups)
             }
         }
     }

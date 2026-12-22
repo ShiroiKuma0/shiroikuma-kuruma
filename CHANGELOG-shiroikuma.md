@@ -3,6 +3,12 @@
 This file carries both histories: what 白い熊 車 adds, and the notes of the AARE versions each
 release is built on. Newest first.
 
+## 1.6.0+2026-12-16.07-33.g64143255+006 — 2026-12-22
+
+### 白い熊 車
+
+- The picker of a car key’s task is new (白い熊, 2026-12-22: “this dialog is terrible — it must be almost-fullscreen, with color and icons, and the task selection must be more logical/foldable”). It takes almost the whole screen. At the top it names the key and the slot, and shows the task the slot has now, with a red “None” pill that empties it. Under the search field the tasks of 白い熊 自由作業盤 stand as a tree in its own order: projects, in each its groups and their sub-groups, then the tasks — projects and groups folded, each with the number of its tasks, and only the way to the present task open. Every project has an icon in one of six colours of the UI page, its groups a list symbol in the same colour; the present task is marked and framed. A search shows the hits as one list, each with its project and groups. “Or by name” is folded away at the bottom and opens by itself when 自由作業盤 gave no list. “Cancel”, the only button, is the thick pill. Groups need 白い熊 自由作業盤 1.4.2+001 or later; with an older one the tree is projects and tasks.
+
 ## 1.6.0+2026-12-16.07-33.g64143255+005 — 2026-12-22
 
 ### 白い熊 車
