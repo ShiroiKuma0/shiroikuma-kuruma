@@ -8,7 +8,7 @@ A fork of [AARE](https://github.com/prototux/AARE) with **major additions**: a b
 
 Installs **side-by-side** with AARE (app id `shiroikuma.kuruma`).
 
-**📥 Latest release: [`1.6.0+2026-12-16.07-33.g64143255+005`](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases)
+**📥 Latest release: [`1.6.0+2026-12-16.07-33.g64143255+013`](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases)
 
 </div>
 
@@ -25,7 +25,7 @@ The page “白い熊 車 UI” lists each item as a role of its own: texts, but
 ---
 
 ## 🚗 A bar that fits your screen
-A fixed width down to nothing, padding, button size, icon size up to 400 %, the gap between the items, and a position of its own for the clock, the status items and the apps — down to the very edge of the screen. Nothing is dropped on a low screen; the bar cuts what does not fit. No frames around the bar’s buttons unless you want them. The battery is a plain number with a bolt while charging, the network symbol says how the phone really reaches the internet — or that it does not — and one slider sizes battery, network and bell. The app icons stand as close as the gap you set. The microphone button is optional. The gap around the cards and the width of the side cards are sliders too.
+A fixed width down to nothing, padding, button size, icon size up to 400 %, the gap between the items, and a position of its own for the clock, the status items and the apps — down to the very edge of the screen. Nothing is dropped on a low screen; the bar cuts what does not fit. No frames around the bar’s buttons unless you want them. The battery is a plain number with a bolt while charging, the network symbol says how the phone really reaches the internet — or that it does not — and one slider sizes battery, network and bell. Battery, weather and outside temperature shrink to a narrow bar instead of losing a digit at its edge. The app icons stand as close as the gap you set. The microphone button and the notification bell are optional, and the clock — like every other time on the car screen — can be 24-hour whatever the phone says. The gap around the cards and the width of the side cards are sliders too.
 
 ---
 
@@ -45,7 +45,7 @@ Android lets no app inside a strict VPN use the car’s Wi-Fi, so a wireless And
 ---
 
 ## 🎛️ The car’s keys run your tasks
-A key of the steering wheel can run a task of [白い熊 自由作業盤](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban) — one when it is pressed, another when it is held. Start and end a voice memo without looking at a screen, or anything else a task can do. The tasks are picked from a list, by project, on the page “Car keys”.
+A key of the steering wheel can run a task of [白い熊 自由作業盤](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban) — one when it is pressed, another when it is held. Start and end a voice memo without looking at a screen, or anything else a task can do. The tasks are picked from a tree of projects and groups, in colour and with a search, on the page “Car keys”. While a memo records, a red microphone stands in the car’s bar.
 
 ---
 
