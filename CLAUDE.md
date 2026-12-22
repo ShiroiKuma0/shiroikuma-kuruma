@@ -206,6 +206,8 @@ The list of what the fork adds on top of upstream — each entry is checked afte
    `~/git/shiroikuma-jiyusagyoban/docs/sister-app-contract-run-task.md`, sections 1 and 2). `SkCarKeys.kt`: the
    map key code → press / hold (`SkUi.carKeyTasks`, JSON, in the export), `SkKeyPress` (which events are a press,
    a hold, or the key’s own; `SkKeyPressTest`), the calls `run_task` (with `source` = `car_key`) and `list_tasks`
-   on `shiroikuma.jiyusagyoban.automation`. `SkCarKeysPanel.kt`: the section “Car keys” of the UI page and the
-   picker. One hook: the line before `resolveCarKeyAction` in `CarSession.onKey`. A change of the contract is
+   on `shiroikuma.jiyusagyoban.automation`. `SkCarKeysPanel.kt`: the section “Car keys” of the UI page.
+   `SkCarKeyPicker.kt`: the picker, almost the whole screen — the tree projects → groups → tasks in the order
+   `list_tasks` gives (`skTaskTree`, `SkTaskTreeTest`; `groups` per entry since 自由作業盤 1.4.2+001, without it
+   projects → tasks), “Cancel” as the thick pill (白い熊, 2026-12-22). One hook: the line before `resolveCarKeyAction` in `CarSession.onKey`. A change of the contract is
    agreed with the Jiyūsagyōban chat first.
