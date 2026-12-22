@@ -3,6 +3,13 @@
 This file carries both histories: what 白い熊 車 adds, and the notes of the AARE versions each
 release is built on. Newest first.
 
+## 1.6.0+2026-12-16.07-33.g64143255+012 — 2026-12-22
+
+### 白い熊 車
+
+- The battery line fits the bar like the outside temperature and the weather: in an upright bar narrower than the line it is drawn smaller as a whole, so “58 %” no longer loses its first digit.
+- The picture of the bar on the UI page, section “Car screen” (白い熊, 2026-12-22): the switch “Notification bell in the bar” is seen in it — the bell was drawn there whatever the switch said; the battery and the weather are fitted to the bar’s width as on the car; and the apps are drawn only as far as they fit whole. Until now an app that did not fit was drawn cut in half — seen when “Microphone button on the bar” was switched on and the button took the room of the last app (so since the picture has had a bar, not since `+010`).
+
 ## 1.6.0+2026-12-16.07-33.g64143255+011 — 2026-12-22
 
 ### 白い熊 車

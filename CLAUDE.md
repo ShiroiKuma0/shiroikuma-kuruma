@@ -221,6 +221,8 @@ The list of what the fork adds on top of upstream — each entry is checked afte
    Jiyūsagyōban chat first.
 26. The notification bell of the car’s bar is a setting of the UI page (`SkUi.barBell`, on by default, 白い熊
    2026-12-22; in the export), asked at its three places: twice in `CarShell.kt`, once in `ClassicShell.kt`.
-27. The outside temperature and the weather of the upright bar shrink to its width (`Modifier.skBarItemFit` in
-   `SkTheme.kt`, `skBarFitScale`, `SkBarFitTest`; 白い熊, 2026-12-22). Hooks: the `TEMPERATURE` and `WEATHER` lines of
-   `RailWidgets.kt`, which carry `skBarItemFit` in place of `skBarItem`.
+27. The outside temperature, the weather and the battery of the upright bar shrink to its width
+   (`Modifier.skBarItemFit` and `skFitWidth` in `SkTheme.kt`, `skBarFitScale`, `SkBarFitTest`; 白い熊, 2026-12-22).
+   Hooks: the `TEMPERATURE`, `BATTERY` and `WEATHER` lines of `RailWidgets.kt`, which carry `skBarItemFit` in place
+   of `skBarItem`. The bar’s picture on the UI page (`CarPicture` in `SkPreviews.kt`) must follow every switch and
+   fit of the real bar — it is drawn by its own code.
