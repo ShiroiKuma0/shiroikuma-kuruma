@@ -3,6 +3,12 @@
 This file carries both histories: what 白い熊 車 adds, and the notes of the AARE versions each
 release is built on. Newest first.
 
+## 1.6.0+2026-12-16.07-33.g64143255+008 — 2026-12-22
+
+### 白い熊 車
+
+- The recording mark in the car’s bar is drawn 1.3 times as large, so that the microphone looks as large as the bell beside it (白い熊, 2026-12-22, after the first test with 白い熊 自由作業盤 1.4.3: it looked about two thirds as high).
+
 ## 1.6.0+2026-12-16.07-33.g64143255+007 — 2026-12-22
 
 ### 白い熊 車

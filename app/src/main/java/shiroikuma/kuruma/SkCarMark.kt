@@ -81,13 +81,14 @@ object SkCarMark {
 
 /**
  * The mark in the fork's bar, an item of its status group before the bell: a steady microphone
- * in the role “Bar: recording”, as large as battery, network and bell. Nothing while off, and
- * nothing outside the fork's bar.
+ * in the role “Bar: recording”. Its glyph has a wider empty rim than the bell's, so it is drawn
+ * at 1.3 times the measure of battery, network and bell to look as large as the bell beside it
+ * (白い熊, 2026-12-22). Nothing while off, and nothing outside the fork's bar.
  */
 @Composable
 fun SkBarRecording() {
     if (!SkCarMark.recording || !LocalSkActive.current || !LocalSkBar.current) return
     Box(Modifier.skBarItem(SkBarKind.STATUS)) {
-        Icon(Icons.Rounded.Mic, stringResource(R.string.sk_bar_recording), tint = SkUi.color(SkRole.CAR_BAR_RECORDING), modifier = Modifier.size(skStatusSize(16.dp)))
+        Icon(Icons.Rounded.Mic, stringResource(R.string.sk_bar_recording), tint = SkUi.color(SkRole.CAR_BAR_RECORDING), modifier = Modifier.size(skStatusSize(16.dp) * 1.3f))
     }
 }
