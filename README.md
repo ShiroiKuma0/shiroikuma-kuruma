@@ -8,7 +8,7 @@ A fork of [AARE](https://github.com/prototux/AARE) with **major additions**: a b
 
 Installs **side-by-side** with AARE (app id `shiroikuma.kuruma`).
 
-**📥 Latest release: [`1.6.0+2026-12-16.07-33.g64143255+004`](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases)
+**📥 Latest release: [`1.6.0+2026-12-16.07-33.g64143255+005`](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases)
 
 </div>
 
@@ -41,6 +41,11 @@ The Apps page has the family’s filter look: a search field that finds an app b
 
 ## 🔒 Inside the VPN, and still in the car
 Android lets no app inside a strict VPN use the car’s Wi-Fi, so a wireless Android Auto app normally has to be excluded from the VPN — and then everything it sends goes around the tunnel. With [白い熊 考直](https://github.com/ShiroiKuma0/shiroikuma-kojiki) as the VPN, 白い熊 車 stays inside: 考直 joins the car’s Wi-Fi and carries the connection, which stays encrypted between 白い熊 車 and the car.
+
+---
+
+## 🎛️ The car’s keys run your tasks
+A key of the steering wheel can run a task of [白い熊 自由作業盤](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban) — one when it is pressed, another when it is held. Start and end a voice memo without looking at a screen, or anything else a task can do. The tasks are picked from a list, by project, on the page “Car keys”.
 
 ---
 
