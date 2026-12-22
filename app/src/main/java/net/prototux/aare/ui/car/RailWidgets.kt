@@ -91,7 +91,7 @@ internal fun RailWidgets(widgets: List<RailWidget>, weather: Weather?, phone: Ph
             when (widget) {
                 RailWidget.CLOCK -> Clock()
                 RailWidget.TEMPERATURE -> androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.skBarItemFit(shiroikuma.kuruma.SkBarKind.STATUS)) { OutsideTemperatureWidget(carTemperature, weather) } // 白い熊
-                RailWidget.BATTERY -> androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.skBarItem(shiroikuma.kuruma.SkBarKind.STATUS)) { BatteryWidget(phone) } // 白い熊
+                RailWidget.BATTERY -> androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.skBarItemFit(shiroikuma.kuruma.SkBarKind.STATUS)) { BatteryWidget(phone) } // 白い熊
                 RailWidget.WEATHER -> androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.skBarItemFit(shiroikuma.kuruma.SkBarKind.STATUS)) { WeatherChip(weather) } // 白い熊
             }
         }
