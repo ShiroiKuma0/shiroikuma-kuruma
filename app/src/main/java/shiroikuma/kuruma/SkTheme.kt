@@ -20,6 +20,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
+import androidx.compose.ui.layout.layout
+import kotlin.math.roundToInt
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.platform.LocalContext
@@ -208,6 +210,34 @@ fun Modifier.skBarItem(kind: SkBarKind): Modifier = composed {
     val bias = place.bias(kind)
     if (place.horizontal) fillMaxHeight().wrapContentHeight(BiasAlignment.Vertical(bias), unbounded = true)
     else fillMaxWidth().wrapContentWidth(BiasAlignment.Horizontal(bias), unbounded = true)
+}
+
+/** How much an item [content] wide is shrunk to fit [available]: 1 when it fits, never enlarged. Pure. */
+fun skBarFitScale(content: Int, available: Int): Float = if (content <= 0 || available <= 0 || content <= available) 1f else available.toFloat() / content
+
+/**
+ * [skBarItem] for a line of text that must be read whole — the outside temperature, the weather
+ * (白い熊, 2026-12-22: “18°” lost its “°” at the edge of a narrow bar). In the upright bar an item
+ * wider than the bar, less 2 dp at each side, is drawn smaller, as a whole, until it fits; one
+ * that fits stands as with [skBarItem]. In the bar along the top or bottom the width is not the
+ * limit, and it is [skBarItem].
+ */
+fun Modifier.skBarItemFit(kind: SkBarKind): Modifier = composed {
+    val place = LocalSkBarPlace.current ?: return@composed this
+    if (place.horizontal) return@composed skBarItem(kind)
+    val bias = place.bias(kind)
+    layout { measurable, constraints ->
+        val item = measurable.measure(androidx.compose.ui.unit.Constraints())
+        if (!constraints.hasBoundedWidth) return@layout layout(item.width, item.height) { item.place(0, 0) }
+        val bar = constraints.maxWidth
+        val scale = skBarFitScale(item.width, bar - 2 * 2.dp.roundToPx())
+        val width = item.width * scale
+        layout(bar, (item.height * scale).roundToInt()) {
+            // The same place across the bar as skBarItem gives: -1 the left edge, 0 the middle, 1 the right.
+            val x = ((bar - width) / 2f * (1f + bias)).roundToInt()
+            item.placeWithLayer(x, 0) { scaleX = scale; scaleY = scale; transformOrigin = androidx.compose.ui.graphics.TransformOrigin(0f, 0f) }
+        }
+    }
 }
 
 /**
