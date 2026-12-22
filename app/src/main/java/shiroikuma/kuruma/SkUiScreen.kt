@@ -60,6 +60,7 @@ import androidx.compose.material.icons.rounded.SmartButton
 import androidx.compose.material.icons.rounded.Sync
 import androidx.compose.material.icons.rounded.TextFields
 import androidx.compose.material.icons.rounded.ToggleOn
+import androidx.compose.material.icons.rounded.TouchApp
 import androidx.compose.material.icons.rounded.WebAsset
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -152,6 +153,7 @@ fun SkUiScreen(onBack: () -> Unit, onAppSettings: () -> Unit, onImported: () -> 
             CarThemeRows()
             GroupSection(SkGroup.CAR, listOf(SkFont.CAR_TEXT, SkFont.CAR_CLOCK))
         },
+        PageSection("car_keys", R.string.sk_ui_sec_car_keys, Icons.Rounded.TouchApp, SkRole.SEC_REACH) { SkCarKeysSection() },
         PageSection("section_icons", R.string.sk_ui_sec_section_icons, Icons.Rounded.Category, SkRole.SEC_BASE, preview = { SectionIconsPreview() }) { GroupSection(SkGroup.SECTION_ICONS) },
         // A finished export or import closes the page with its panel; an import has the app's cards read again.
         PageSection("backup", R.string.sk_ui_sec_backup, Icons.Rounded.ImportExport, SkRole.SEC_REACH) { BackupSection { imported -> if (imported) onImported(); onBack() } },

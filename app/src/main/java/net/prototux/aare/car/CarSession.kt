@@ -1188,6 +1188,8 @@ class CarSession(
         if (!down && logsCarKey(code)) DiagLog.add("car key ${KeyEvent.keyCodeToString(code)}${if (longPress) ", held" else ""}")
         // A user remap wins over the key's normal behaviour below (never over the guard above:
         // that's about not acting before there's a screen at all, remapped or not).
+        // 白い熊: a key with a task of 白い熊 自由作業盤 (SkCarKeys) wins over the remap and the key's own behaviour.
+        if (shiroikuma.kuruma.SkCarKeys.onKey(context, code, down, longPress) { title, text -> runtime.notice(title, text) }) return
         resolveCarKeyAction(carKeyMap, code)?.let { action ->
             if (!down) performCarKeyAction(action)
             return

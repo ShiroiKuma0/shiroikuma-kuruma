@@ -202,3 +202,10 @@ The list of what the fork adds on top of upstream — each entry is checked afte
    `SkBarStatus.kt`): `shellRouting` in `CaptureOrder.Env` and `CaptureStatus.Setup`, the reason
    `SHELL_NO_ROUTING`, filled in `PcmSources.kt`, shown in `AudioScreen.kt`.
 23. The connection log is `connection.txt` (`DiagLog.kt`), the old `connection.log` renamed on start.
+24. A car key runs a task of 白い熊 自由作業盤 (白い熊, 2026-12-22; contract
+   `~/git/shiroikuma-jiyusagyoban/docs/sister-app-contract-run-task.md`, sections 1 and 2). `SkCarKeys.kt`: the
+   map key code → press / hold (`SkUi.carKeyTasks`, JSON, in the export), `SkKeyPress` (which events are a press,
+   a hold, or the key’s own; `SkKeyPressTest`), the calls `run_task` (with `source` = `car_key`) and `list_tasks`
+   on `shiroikuma.jiyusagyoban.automation`. `SkCarKeysPanel.kt`: the section “Car keys” of the UI page and the
+   picker. One hook: the line before `resolveCarKeyAction` in `CarSession.onKey`. A change of the contract is
+   agreed with the Jiyūsagyōban chat first.
