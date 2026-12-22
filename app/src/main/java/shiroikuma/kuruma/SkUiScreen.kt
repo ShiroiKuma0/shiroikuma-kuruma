@@ -54,6 +54,7 @@ import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Notifications
+import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Settings
@@ -483,6 +484,15 @@ private fun CarThemeRows() {
     ) { SkUi.storeCarLink(it) }
     ActionRow(stringResource(R.string.setup_preview_car_screen), Icons.Rounded.DirectionsCar, description = stringResource(R.string.sk_ui_car_preview_note), opens = true) {
         context.startActivity(Intent(context, net.prototux.aare.ui.CarPreviewActivity::class.java))
+    }
+    // 24-hour time, place by place; off, the phone's setting decides.
+    SubHeader(stringResource(R.string.sk_ui_clock24))
+    RowNote(stringResource(R.string.sk_ui_clock24_note))
+    listOf(
+        SkClockPlace.BAR to R.string.sk_ui_clock24_bar, SkClockPlace.CARD to R.string.sk_ui_clock24_card,
+        SkClockPlace.ARRIVAL to R.string.sk_ui_clock24_arrival, SkClockPlace.FACES to R.string.sk_ui_clock24_faces,
+    ).forEach { (place, label) ->
+        ToggleRow(stringResource(label), SkUi.clock24(place), level = 2, icon = Icons.Rounded.Schedule, tint = SkRole.ICON_CONTACT) { SkUi.storeClock24(place, it) }
     }
 }
 

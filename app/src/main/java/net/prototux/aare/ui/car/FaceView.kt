@@ -170,7 +170,7 @@ private fun clockData(now: Long): FaceData {
     val locale = java.util.Locale.getDefault()
     val long = remember(locale) { DateFormat.getBestDateTimePattern(locale, "EEEEdMMMM") }
     val short = remember(locale) { DateFormat.getBestDateTimePattern(locale, "EEEdMMM") }
-    return FaceData(now, hours24 = DateFormat.is24HourFormat(context), longDate = long, shortDate = short,
+    return FaceData(now, hours24 = shiroikuma.kuruma.sk24Hour(context, shiroikuma.kuruma.SkClockPlace.FACES), longDate = long, shortDate = short,
         night = MaterialTheme.colorScheme.onSurface.luminance() > 0.5f)
 }
 

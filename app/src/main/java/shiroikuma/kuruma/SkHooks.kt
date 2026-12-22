@@ -96,3 +96,35 @@ fun SkCarClock(text: String) {
         fontWeight = androidx.compose.ui.text.font.FontWeight(SkUi.size(SkSize.CAR_CLOCK_WEIGHT)),
     )
 }
+
+/**
+ * The places of the car screen that show a time of day, each with its own switch on the UI page,
+ * “24-hour time” (白い熊, 2026-12-22: “These should all be settable separately.”). A switch that is
+ * on gives 24-hour time there; off, the phone's 12/24-hour setting decides, as upstream does.
+ */
+enum class SkClockPlace {
+    /** The clock of the bar (`Clock` in `CarShell.kt`). */
+    BAR,
+    /** The plain clock card of the home screen (`DashCards.kt`). */
+    CARD,
+    /** The arrival time on the navigation card (`DashCards.kt`). */
+    ARRIVAL,
+    /** The clock's styles and the custom cards (`clockData` in `FaceView.kt`); a card that names its own time pattern keeps it. */
+    FACES,
+}
+
+const val SK_CLOCK_ALL = 0b1111
+
+fun skClockHas(mask: Int, place: SkClockPlace): Boolean = mask and (1 shl place.ordinal) != 0
+
+fun skClockSet(mask: Int, place: SkClockPlace, on: Boolean): Int =
+    (if (on) mask or (1 shl place.ordinal) else mask and (1 shl place.ordinal).inv()) and SK_CLOCK_ALL
+
+/** Whether [place] shows 24-hour time: its switch, or else the phone's setting. */
+fun sk24Hour(context: android.content.Context, place: SkClockPlace): Boolean =
+    SkUi.clock24(place) || android.text.format.DateFormat.is24HourFormat(context)
+
+/** The arrival time as the navigation card writes it in full: "17:05" with its switch on, else the phone's own time format. */
+fun skArrivalTime(context: android.content.Context, millis: Long): String =
+    if (SkUi.clock24(SkClockPlace.ARRIVAL)) android.text.format.DateFormat.format("H:mm", millis).toString()
+    else android.text.format.DateFormat.getTimeFormat(context).format(millis)
