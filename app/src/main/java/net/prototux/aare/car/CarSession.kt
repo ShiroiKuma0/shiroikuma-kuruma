@@ -218,6 +218,7 @@ class CarSession(
     fun start() {
         // The head unit is waiting for our version answer: start the protocol before the UI work.
         aap.start()
+        shiroikuma.kuruma.SkCarMark.car(true) // 白い熊: a car is there for the bar's marks
         runtime.microphone = { sink, stopped -> micRouter.open(sink, stopped) }
         runtime.projection = projection
         runtime.exitToCar = ::exitToCar
@@ -1937,6 +1938,7 @@ class CarSession(
 
     private fun teardown() {
         closed = true
+        shiroikuma.kuruma.SkCarMark.car(false) // 白い熊: the bar's marks end with the session
         net.prototux.aare.ui.car.CarFocusVisibility.rotary = false // the next car may have no knob
         net.prototux.aare.ui.car.CarFocusVisibility.tilt = false
         net.prototux.aare.ui.car.CarFocusVisibility.touchscreen = true
