@@ -3,6 +3,12 @@
 This file carries both histories: what 白い熊 車 adds, and the notes of the AARE versions each
 release is built on. Newest first.
 
+## 1.6.0+2026-12-16.07-33.g64143255+013 — 2026-12-22
+
+### 白い熊 車
+
+- 24-hour time on the car screen, place by place (白い熊, 2026-12-22: “I want the clock on the left bar in 24-hour mode” — and of the other times: “These should all be settable separately.”). On the UI page, section “Car screen”, a group “24-hour time” with four switches: “Clock in the bar”, “Clock card of the home screen”, “Arrival time on the navigation card”, “Clock styles and custom cards”. A switch that is on gives 24-hour time at its place; off — the default — the phone’s own 12/24-hour setting decides, as until now. A custom card that names its own time pattern keeps it. The switches travel in the export.
+
 ## 1.6.0+2026-12-16.07-33.g64143255+012 — 2026-12-22
 
 ### 白い熊 車

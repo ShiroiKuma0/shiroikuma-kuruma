@@ -217,6 +217,12 @@ S = {
     # the car's bar
     "sk_ui_car_bell": ("Notification bell in the bar", "バーに通知ベルを表示"),
     "sk_ui_car_bell_note": ("Shows the bell with the number of unseen notifications on the car screen’s bar, in every theme. With it off, the notifications are still in the car’s app list.", "車の画面のバーに、未読の通知の数が付いたベルを表示します（どのテーマでも）。オフにしても、通知は車のアプリ一覧から開けます。"),
+    "sk_ui_clock24": ("24-hour time", "24時間表示"),
+    "sk_ui_clock24_note": ("Each place of the car screen that shows a time has its own switch. On: 24-hour time there. Off: the phone’s own 12/24-hour setting decides.", "車の画面で時刻を表示する場所ごとにスイッチがあります。オンにすると、その場所は24時間表示になります。オフの場合は、端末の12時間/24時間表示の設定に従います。"),
+    "sk_ui_clock24_bar": ("Clock in the bar", "バーの時計"),
+    "sk_ui_clock24_card": ("Clock card of the home screen", "ホーム画面の時計カード"),
+    "sk_ui_clock24_arrival": ("Arrival time on the navigation card", "ナビカードの到着時刻"),
+    "sk_ui_clock24_faces": ("Clock styles and custom cards", "時計のスタイルと自作カード"),
     "sk_ui_car_mic": ("Microphone button on the bar", "バーのマイクボタン"),
     "sk_ui_car_mic_note": ("Shows the voice assistant’s button on the car screen’s bar, in every theme. The steering wheel’s voice button works either way.", "車の画面のバーに音声アシスタントのボタンを表示します（どのテーマでも）。ハンドルの音声ボタンは、この設定に関係なく使えます。"),
     "sk_ui_car_link": ("Car link through 白い熊 考直", "車との接続を白い熊 考直経由にする"),

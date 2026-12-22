@@ -226,3 +226,9 @@ The list of what the fork adds on top of upstream — each entry is checked afte
    Hooks: the `TEMPERATURE`, `BATTERY` and `WEATHER` lines of `RailWidgets.kt`, which carry `skBarItemFit` in place
    of `skBarItem`. The bar’s picture on the UI page (`CarPicture` in `SkPreviews.kt`) must follow every switch and
    fit of the real bar — it is drawn by its own code.
+28. 24-hour time on the car screen, place by place (白い熊, 2026-12-22): `SkClockPlace` (`BAR`, `CARD`, `ARRIVAL`,
+   `FACES`), `sk24Hour`, `skArrivalTime` in `SkHooks.kt`; the bits in `SkUi.clock24` (`clock_24`, in the export;
+   `SkClockPlaceTest`); the group “24-hour time” at the end of the switches of “Car screen”. Hooks, each in place of
+   upstream’s `DateFormat.is24HourFormat(context)`: `Clock` in `CarShell.kt`, three lines in `DashCards.kt` (the
+   arrival time twice, the clock card), `clockData` in `FaceView.kt`. A new place upstream adds that asks
+   `is24HourFormat` needs its own decision — `grep -rn is24HourFormat app/src/main/java/net` must print nothing.

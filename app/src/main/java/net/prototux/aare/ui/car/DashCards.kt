@@ -126,9 +126,9 @@ internal fun TripCard(state: CarUiState, actions: CarActions, compact: Boolean, 
             turnDistance = trip.stepTravelEstimates.firstOrNull()?.remainingDistance?.let { CarFormat.distance(it.displayDistance, it.displayUnit) }
             road = (step.road ?: step.cue ?: trip.currentRoad)?.toString()?.takeIf { it.isNotBlank() }
             val dest = trip.destinationTravelEstimates.firstOrNull()
-            arrival = dest?.arrivalTimeAtDestination?.let { DateFormat.getTimeFormat(context).format(it.timeSinceEpochMillis) }
+            arrival = dest?.arrivalTimeAtDestination?.let { shiroikuma.kuruma.skArrivalTime(context, it.timeSinceEpochMillis) } // 白い熊: its own 24-hour switch
             arrivalShort = dest?.arrivalTimeAtDestination?.let {
-                if (DateFormat.is24HourFormat(context)) arrival else java.text.SimpleDateFormat("h:mm", java.util.Locale.getDefault()).format(java.util.Date(it.timeSinceEpochMillis))
+                if (shiroikuma.kuruma.sk24Hour(context, shiroikuma.kuruma.SkClockPlace.ARRIVAL)) arrival else java.text.SimpleDateFormat("h:mm", java.util.Locale.getDefault()).format(java.util.Date(it.timeSinceEpochMillis))
             }
             timeLeft = dest?.remainingTimeSeconds?.let(CarFormat::duration)
             distanceLeft = dest?.remainingDistance?.let { CarFormat.distance(it.displayDistance, it.displayUnit) }
@@ -247,7 +247,7 @@ internal fun PlainClock(modifier: Modifier) {
     }
     val context = LocalContext.current
     BoxWithConstraints(modifier.padding(cardPadding(12.dp)), contentAlignment = Alignment.Center) {
-        val time = DateFormat.format(if (DateFormat.is24HourFormat(context)) "H:mm" else "h:mm", now).toString()
+        val time = DateFormat.format(if (shiroikuma.kuruma.sk24Hour(context, shiroikuma.kuruma.SkClockPlace.CARD)) "H:mm" else "h:mm", now).toString() // 白い熊: its own 24-hour switch
         val date = DateFormat.format(DateFormat.getBestDateTimePattern(Locale.getDefault(), "EEEMMMd"), now).toString()
         // As big as the card allows, the date growing with it: the time is about 2.6 em wide and
         // 1.15 em high, the date (0.26 of it) adds about 0.35 em. FitText shrinks what's still too wide.

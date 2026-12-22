@@ -252,6 +252,7 @@ object SkUi {
     private const val EXPORT_DIR = "export_dir"
     private const val MIC_BUTTON = "mic_button"
     private const val BAR_BELL = "bar_bell"
+    private const val CLOCK_24 = "clock_24"
     private const val CAR_LINK = "car_link"
     /** What the car's keys run in 白い熊 自由作業盤, JSON ([SkCarKeys]). */
     private const val CAR_KEY_TASKS = "car_key_tasks"
@@ -335,6 +336,17 @@ object SkUi {
         prefs?.edit()?.apply { if (encoded.isEmpty()) remove(CAR_KEY_TASKS) else putString(CAR_KEY_TASKS, encoded) }?.apply()
     }
 
+    /** The places of the car screen that show 24-hour time whatever the phone's setting: one bit per [SkClockPlace]. 0 by default. */
+    var clock24 by mutableStateOf(0)
+        private set
+
+    fun clock24(place: SkClockPlace): Boolean = skClockHas(clock24, place)
+
+    fun storeClock24(place: SkClockPlace, on: Boolean) {
+        clock24 = skClockSet(clock24, place, on)
+        prefs?.edit()?.putInt(CLOCK_24, clock24)?.apply()
+    }
+
     fun storeBarBell(on: Boolean) {
         barBell = on
         prefs?.edit()?.putInt(BAR_BELL, if (on) 1 else 0)?.apply()
@@ -369,6 +381,7 @@ object SkUi {
         exportDir = p.getString(EXPORT_DIR, "").orEmpty()
         micButton = p.getInt(MIC_BUTTON, 0) != 0
         barBell = p.getInt(BAR_BELL, 1) != 0
+        clock24 = p.getInt(CLOCK_24, 0) and SK_CLOCK_ALL
         carLink = p.getInt(CAR_LINK, 1) != 0
         filterLayout = p.getString(FILTER_LAYOUT, "").orEmpty()
         carKeyTasks = p.getString(CAR_KEY_TASKS, "").orEmpty()
@@ -484,6 +497,7 @@ object SkUi {
         SkFont.entries.forEach { f -> "f_${f.key}".let { k -> (json.opt(k) as? String)?.let { e.putString(k, it) } ?: e.remove(k) } }
         MIC_BUTTON.let { k -> (json.opt(k) as? Number)?.let { e.putInt(k, if (it.toInt() != 0) 1 else 0) } ?: e.remove(k) }
         BAR_BELL.let { k -> (json.opt(k) as? Number)?.let { e.putInt(k, if (it.toInt() != 0) 1 else 0) } ?: e.remove(k) }
+        CLOCK_24.let { k -> (json.opt(k) as? Number)?.let { e.putInt(k, it.toInt() and SK_CLOCK_ALL) } ?: e.remove(k) }
         CAR_LINK.let { k -> (json.opt(k) as? Number)?.let { e.putInt(k, if (it.toInt() != 0) 1 else 0) } ?: e.remove(k) }
         listOf(RECENT, ORDER, OPEN, LANGUAGE).forEach { k -> (json.opt(k) as? String)?.let { e.putString(k, it) } }
         (json.opt(FILTER_LAYOUT) as? String)?.let { e.putString(FILTER_LAYOUT, it) } ?: e.remove(FILTER_LAYOUT)
