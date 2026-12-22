@@ -194,6 +194,8 @@
     <string name="sk_size_car_card_radius">Card: corner radius</string>
     <string name="sk_size_car_button_frame">Button: frame width</string>
     <string name="sk_size_car_main_frame">Main button: frame width</string>
+    <string name="sk_ui_car_bell">Notification bell in the bar</string>
+    <string name="sk_ui_car_bell_note">Shows the bell with the number of unseen notifications on the car screen’s bar, in every theme. With it off, the notifications are still in the car’s app list.</string>
     <string name="sk_ui_car_mic">Microphone button on the bar</string>
     <string name="sk_ui_car_mic_note">Shows the voice assistant’s button on the car screen’s bar, in every theme. The steering wheel’s voice button works either way.</string>
     <string name="sk_ui_car_link">Car link through 白い熊 考直</string>
