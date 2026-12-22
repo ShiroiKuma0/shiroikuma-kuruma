@@ -330,13 +330,20 @@
     <string name="sk_keys_pick_title">白い熊 自由作業盤のタスク</string>
     <string name="sk_keys_pick_search">タスクまたはプロジェクトを検索</string>
     <string name="sk_keys_pick_loading">白い熊 自由作業盤にタスクを問い合わせています…</string>
-    <string name="sk_keys_pick_no_list">白い熊 自由作業盤からタスクの一覧を取得できませんでした (%1$s)。下にタスク名を入力してください。</string>
+    <string name="sk_keys_pick_no_list">白い熊 自由作業盤からタスクの一覧を取得できませんでした (%1$s)。「名前で指定」にタスク名を入力してください。</string>
     <string name="sk_keys_pick_nothing">一致するタスクがありません。</string>
     <string name="sk_keys_pick_typed">名前で指定</string>
     <string name="sk_keys_pick_task">タスク名</string>
     <string name="sk_keys_pick_project">プロジェクト (任意)</string>
     <string name="sk_keys_pick_use">この名前を使う</string>
     <string name="sk_keys_pick_clear">なし</string>
+    <string name="sk_keys_pick_slot_press">「%1$s」キー · 押す</string>
+    <string name="sk_keys_pick_slot_hold">「%1$s」キー · 長押し</string>
+    <string name="sk_keys_pick_now_project">現在 · プロジェクト: %1$s</string>
+    <string name="sk_keys_pick_now_any">現在 · プロジェクトを問わない</string>
+    <string name="sk_keys_pick_now_none">このキーにはまだタスクがありません</string>
+    <string name="sk_keys_pick_unfiled">プロジェクト外</string>
+    <string name="sk_keys_pick_no_tasks">白い熊 自由作業盤にはまだタスクがありません。</string>
     <string name="sk_keys_notice_title">車のキー</string>
     <string name="sk_keys_no_task">タスクが見つかりません: %1$s</string>
 </resources>
