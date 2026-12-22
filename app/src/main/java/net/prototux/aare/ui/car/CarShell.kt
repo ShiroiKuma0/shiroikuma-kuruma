@@ -501,7 +501,7 @@ internal fun Clock() {
     }
     // Hours and minutes only: "AM/PM" doesn't fit the rail, and the car shows the period anyway.
     val text = android.text.format.DateFormat.format(
-        if (android.text.format.DateFormat.is24HourFormat(androidx.compose.ui.platform.LocalContext.current)) "H:mm" else "h:mm", now,
+        if (shiroikuma.kuruma.sk24Hour(androidx.compose.ui.platform.LocalContext.current, shiroikuma.kuruma.SkClockPlace.BAR)) "H:mm" else "h:mm", now, // 白い熊: its own 24-hour switch
     ).toString()
     if (shiroikuma.kuruma.LocalSkActive.current) { shiroikuma.kuruma.SkCarClock(text); return } // 白い熊: the clock's own roles, in the fork's theme
     if (LocalCarTheme.current.segmentClock) SegmentClock(text)

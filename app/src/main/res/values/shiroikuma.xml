@@ -196,6 +196,12 @@
     <string name="sk_size_car_main_frame">Main button: frame width</string>
     <string name="sk_ui_car_bell">Notification bell in the bar</string>
     <string name="sk_ui_car_bell_note">Shows the bell with the number of unseen notifications on the car screen’s bar, in every theme. With it off, the notifications are still in the car’s app list.</string>
+    <string name="sk_ui_clock24">24-hour time</string>
+    <string name="sk_ui_clock24_note">Each place of the car screen that shows a time has its own switch. On: 24-hour time there. Off: the phone’s own 12/24-hour setting decides.</string>
+    <string name="sk_ui_clock24_bar">Clock in the bar</string>
+    <string name="sk_ui_clock24_card">Clock card of the home screen</string>
+    <string name="sk_ui_clock24_arrival">Arrival time on the navigation card</string>
+    <string name="sk_ui_clock24_faces">Clock styles and custom cards</string>
     <string name="sk_ui_car_mic">Microphone button on the bar</string>
     <string name="sk_ui_car_mic_note">Shows the voice assistant’s button on the car screen’s bar, in every theme. The steering wheel’s voice button works either way.</string>
     <string name="sk_ui_car_link">Car link through 白い熊 考直</string>

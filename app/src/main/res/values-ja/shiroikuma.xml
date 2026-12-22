@@ -194,6 +194,12 @@
     <string name="sk_size_car_main_frame">主なボタン: 枠の太さ</string>
     <string name="sk_ui_car_bell">バーに通知ベルを表示</string>
     <string name="sk_ui_car_bell_note">車の画面のバーに、未読の通知の数が付いたベルを表示します（どのテーマでも）。オフにしても、通知は車のアプリ一覧から開けます。</string>
+    <string name="sk_ui_clock24">24時間表示</string>
+    <string name="sk_ui_clock24_note">車の画面で時刻を表示する場所ごとにスイッチがあります。オンにすると、その場所は24時間表示になります。オフの場合は、端末の12時間/24時間表示の設定に従います。</string>
+    <string name="sk_ui_clock24_bar">バーの時計</string>
+    <string name="sk_ui_clock24_card">ホーム画面の時計カード</string>
+    <string name="sk_ui_clock24_arrival">ナビカードの到着時刻</string>
+    <string name="sk_ui_clock24_faces">時計のスタイルと自作カード</string>
     <string name="sk_ui_car_mic">バーのマイクボタン</string>
     <string name="sk_ui_car_mic_note">車の画面のバーに音声アシスタントのボタンを表示します（どのテーマでも）。ハンドルの音声ボタンは、この設定に関係なく使えます。</string>
     <string name="sk_ui_car_link">車との接続を白い熊 考直経由にする</string>
