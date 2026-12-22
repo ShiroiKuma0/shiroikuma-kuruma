@@ -7,50 +7,14 @@ release is built on. Newest first.
 
 ### 白い熊 車
 
-- 24-hour time on the car screen, place by place (白い熊, 2026-12-22: “I want the clock on the left bar in 24-hour mode” — and of the other times: “These should all be settable separately.”). On the UI page, section “Car screen”, a group “24-hour time” with four switches: “Clock in the bar”, “Clock card of the home screen”, “Arrival time on the navigation card”, “Clock styles and custom cards”. A switch that is on gives 24-hour time at its place; off — the default — the phone’s own 12/24-hour setting decides, as until now. A custom card that names its own time pattern keeps it. The switches travel in the export.
-
-## 1.6.0+2026-12-16.07-33.g64143255+012 — 2026-12-22
-
-### 白い熊 車
-
-- The battery line fits the bar like the outside temperature and the weather: in an upright bar narrower than the line it is drawn smaller as a whole, so “58 %” no longer loses its first digit.
-- The picture of the bar on the UI page, section “Car screen” (白い熊, 2026-12-22): the switch “Notification bell in the bar” is seen in it — the bell was drawn there whatever the switch said; the battery and the weather are fitted to the bar’s width as on the car; and the apps are drawn only as far as they fit whole. Until now an app that did not fit was drawn cut in half — seen when “Microphone button on the bar” was switched on and the button took the room of the last app (so since the picture has had a bar, not since `+010`).
-
-## 1.6.0+2026-12-16.07-33.g64143255+011 — 2026-12-22
-
-### 白い熊 車
-
-- The outside temperature and the weather fit the bar (白い熊, 2026-12-22: in a bar about 56 dp wide the car’s “18°” lost its “°” at the edge). In the upright bar a line wider than the bar, less 2 dp at each side, is drawn smaller as a whole — symbol and number together — until it fits; a line that fits is drawn as before. So “-12°” and “104°” are read whole in any bar width, only smaller in a narrow one. In the bar along the top or bottom nothing changes.
-
-## 1.6.0+2026-12-16.07-33.g64143255+010 — 2026-12-22
-
-### 白い熊 車
-
-- The notification bell of the car’s bar has a switch (白い熊, 2026-12-22: “what’s the bell under it — I can’t find in settings where to set its display/hide”): on the UI page, section “Car screen”, “Notification bell in the bar”, on by default, in every theme; it travels in the export. With the bell off, the notifications are still in the car’s app list. The recording mark does not depend on the bell: it stands in its place in the bar whether the bell is shown or not.
-
-## 1.6.0+2026-12-16.07-33.g64143255+009 — 2026-12-22
-
-### 白い熊 車
-
-- The recording mark in the car’s bar is twice as large as in `+008` (白い熊, 2026-12-22: “Make it twice as big as now, it’s narrow.”): 2.6 times the measure of battery, network and bell.
-
-## 1.6.0+2026-12-16.07-33.g64143255+008 — 2026-12-22
-
-### 白い熊 車
-
-- The recording mark in the car’s bar is drawn 1.3 times as large, so that the microphone looks as large as the bell beside it (白い熊, 2026-12-22, after the first test with 白い熊 自由作業盤 1.4.3: it looked about two thirds as high).
-
-## 1.6.0+2026-12-16.07-33.g64143255+007 — 2026-12-22
-
-### 白い熊 車
-
-- A mark in the car’s bar while 白い熊 自由作業盤 records a voice memo (白い熊, 2026-12-22): a steady microphone in the bar’s status group, before the bell, as large as battery, network and bell, in a new colour of the UI page, section “Car screen” — “Bar: recording”, red by default. 自由作業盤 switches it on and off through 白い熊 車’s automation door (method `car_mark`; the pinned caller and the automation switch, no token). The mark goes out by itself when no news comes within its time — ten minutes unless the caller names another, an hour at most —, when the car disconnects, and with the app’s process. In the fork’s car theme only. It needs a build of 白い熊 自由作業盤 that sends it.
-
-## 1.6.0+2026-12-16.07-33.g64143255+006 — 2026-12-22
-
-### 白い熊 車
-
 - The picker of a car key’s task is new (白い熊, 2026-12-22: “this dialog is terrible — it must be almost-fullscreen, with color and icons, and the task selection must be more logical/foldable”). It takes almost the whole screen. At the top it names the key and the slot, and shows the task the slot has now, with a red “None” pill that empties it. Under the search field the tasks of 白い熊 自由作業盤 stand as a tree in its own order: projects, in each its groups and their sub-groups, then the tasks — projects and groups folded, each with the number of its tasks, and only the way to the present task open. Every project has an icon in one of six colours of the UI page, its groups a list symbol in the same colour; the present task is marked and framed. A search shows the hits as one list, each with its project and groups. “Or by name” is folded away at the bottom and opens by itself when 自由作業盤 gave no list. “Cancel”, the only button, is the thick pill. Groups need 白い熊 自由作業盤 1.4.2+001 or later; with an older one the tree is projects and tasks.
+- A mark in the car’s bar while 白い熊 自由作業盤 records a voice memo (白い熊, 2026-12-22): a steady microphone in the bar’s status group, before the bell, 2.6 times the measure of battery, network and bell, in a new colour of the UI page, section “Car screen” — “Bar: recording”, red by default. 自由作業盤 switches it on and off through 白い熊 車’s automation door (method `car_mark`; the pinned caller and the automation switch, no token). The mark goes out by itself when no news comes within its time — ten minutes unless the caller names another, an hour at most —, when the car disconnects, and with the app’s process. In the fork’s car theme only. It needs a build of 白い熊 自由作業盤 that sends it.
+- The notification bell of the car’s bar has a switch (白い熊, 2026-12-22: “what’s the bell under it — I can’t find in settings where to set its display/hide”): on the UI page, section “Car screen”, “Notification bell in the bar”, on by default, in every theme; it travels in the export. With the bell off, the notifications are still in the car’s app list. The recording mark does not depend on the bell: it stands in its place in the bar whether the bell is shown or not.
+- The outside temperature and the weather fit the bar (白い熊, 2026-12-22: in a bar about 56 dp wide the car’s “18°” lost its “°” at the edge). In the upright bar a line wider than the bar, less 2 dp at each side, is drawn smaller as a whole — symbol and number together — until it fits; a line that fits is drawn as before. So “-12°” and “104°” are read whole in any bar width, only smaller in a narrow one. In the bar along the top or bottom nothing changes.
+- The battery line fits the bar like the outside temperature and the weather: in an upright bar narrower than the line it is drawn smaller as a whole, so “58 %” no longer loses its first digit.
+- The picture of the bar on the UI page, section “Car screen” (白い熊, 2026-12-22): the switch “Notification bell in the bar” is seen in it — the bell was drawn there whatever the switch said; the battery and the weather are fitted to the bar’s width as on the car; and the apps are drawn only as far as they fit whole. Until now an app that did not fit was drawn cut in half — seen when “Microphone button on the bar” was switched on and the button took the room of the last app.
+- 24-hour time on the car screen, place by place (白い熊, 2026-12-22: “I want the clock on the left bar in 24-hour mode” — and of the other times: “These should all be settable separately.”). On the UI page, section “Car screen”, a group “24-hour time” with four switches: “Clock in the bar”, “Clock card of the home screen”, “Arrival time on the navigation card”, “Clock styles and custom cards”. A switch that is on gives 24-hour time at its place; off — the default — the phone’s own 12/24-hour setting decides, as until now. A custom card that names its own time pattern keeps it. The switches travel in the export.
+- Before that, `+006` to `+012` (builds that were not released) brought the above step by step: the picker (`+006`), the recording mark (`+007`; 1.3 times as large in `+008`, 2.6 times in `+009` — 白い熊: “Make it twice as big as now, it’s narrow.”), the bell’s switch (`+010`), the fitted temperature and weather (`+011`), the fitted battery and the repaired picture of the bar (`+012`).
 
 ## 1.6.0+2026-12-16.07-33.g64143255+005 — 2026-12-22
 
