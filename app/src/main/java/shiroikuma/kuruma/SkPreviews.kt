@@ -290,13 +290,13 @@ private fun CarPicture() {
             // The status under the clock, at the car's sizes halved: battery, weather, network, bell.
             val status = SkUi.dp(SkSize.CAR_BAR_STATUS) / 2
             Spacer(Modifier.height(barGap))
-            Row(Modifier.barAt(statusBias), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.skFitWidth(statusBias, 1.dp), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
                 // The battery as the car draws it: the number, and the bolt of a charging phone.
                 Text("78 %", color = ink, fontFamily = clockFamily, fontSize = (status.value * 0.82f).sp, fontWeight = FontWeight(SkUi.size(SkSize.CAR_CLOCK_WEIGHT)), maxLines = 1, softWrap = false)
                 Icon(Icons.Rounded.FlashOn, null, tint = ink, modifier = Modifier.size(status))
             }
             Spacer(Modifier.height(barGap))
-            Row(Modifier.barAt(statusBias), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
+            Row(Modifier.skFitWidth(statusBias, 1.dp), horizontalArrangement = Arrangement.spacedBy(2.dp), verticalAlignment = Alignment.CenterVertically) {
                 Icon(Icons.Rounded.Cloud, null, tint = ink, modifier = Modifier.size(9.dp))
                 Text("0°", color = ink, fontFamily = family, fontSize = 7.sp, lineHeight = 9.sp, maxLines = 1)
             }
@@ -305,16 +305,27 @@ private fun CarPicture() {
                 Icon(Icons.Rounded.Wifi, null, tint = ink, modifier = Modifier.size(status))
                 Icon(Icons.Rounded.SignalCellularAlt, null, tint = ink, modifier = Modifier.size(status))
             }
-            Box(Modifier.barAt(statusBias).size(maxOf(20.dp, status + 6.dp)), contentAlignment = androidx.compose.ui.BiasAlignment(statusBias, 0f)) {
+            if (SkUi.barBell) Box(Modifier.barAt(statusBias).size(maxOf(20.dp, status + 6.dp)), contentAlignment = androidx.compose.ui.BiasAlignment(statusBias, 0f)) {
                 Icon(Icons.Rounded.Notifications, null, tint = ink, modifier = Modifier.size(status))
             }
-            // The apps take what is left and are cut when they do not fit; on the car they scroll.
-            Box(Modifier.weight(1f).clip(RoundedCornerShape(0.dp)), contentAlignment = Alignment.Center) {
-                Column(Modifier.wrapContentHeight(unbounded = true), verticalArrangement = Arrangement.spacedBy(barGap), horizontalAlignment = across) {
+            // The apps take what is left: as many as fit whole, in the middle; on the car the rest is reached by scrolling.
+            // (Until +011 the last one was drawn cut in half when the microphone button took its room.)
+            androidx.compose.ui.layout.Layout(
+                content = {
                     button(Icons.Rounded.Map, null, true)
                     button(Icons.Rounded.MusicNote, null, false)
                     button(null, R.drawable.ic_car_phone, false)
                     button(null, R.drawable.ic_car_settings, false)
+                },
+                modifier = Modifier.weight(1f).fillMaxWidth(),
+            ) { measurables, constraints ->
+                val gap = barGap.roundToPx()
+                val all = measurables.map { it.measure(androidx.compose.ui.unit.Constraints(maxWidth = constraints.maxWidth)) }
+                var used = 0
+                val shown = all.takeWhile { p -> (used + (if (used > 0) gap else 0) + p.height <= constraints.maxHeight).also { fits -> if (fits) used += (if (used > 0) gap else 0) + p.height } }
+                layout(constraints.maxWidth, constraints.maxHeight) {
+                    var y = (constraints.maxHeight - used) / 2
+                    shown.forEach { p -> p.place(0, y); y += p.height + gap }
                 }
             }
             button(Icons.Rounded.Apps, null, false)
