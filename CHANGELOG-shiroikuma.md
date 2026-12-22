@@ -3,6 +3,12 @@
 This file carries both histories: what 白い熊 車 adds, and the notes of the AARE versions each
 release is built on. Newest first.
 
+## 1.6.0+2026-12-16.07-33.g64143255+007 — 2026-12-22
+
+### 白い熊 車
+
+- A mark in the car’s bar while 白い熊 自由作業盤 records a voice memo (白い熊, 2026-12-22): a steady microphone in the bar’s status group, before the bell, as large as battery, network and bell, in a new colour of the UI page, section “Car screen” — “Bar: recording”, red by default. 自由作業盤 switches it on and off through 白い熊 車’s automation door (method `car_mark`; the pinned caller and the automation switch, no token). The mark goes out by itself when no news comes within its time — ten minutes unless the caller names another, an hour at most —, when the car disconnects, and with the app’s process. In the fork’s car theme only. It needs a build of 白い熊 自由作業盤 that sends it.
+
 ## 1.6.0+2026-12-16.07-33.g64143255+006 — 2026-12-22
 
 ### 白い熊 車

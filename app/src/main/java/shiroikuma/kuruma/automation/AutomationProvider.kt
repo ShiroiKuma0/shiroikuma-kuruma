@@ -34,6 +34,10 @@ class AutomationProvider : ContentProvider() {
             is AutomationCallers.Verdict.Refused -> return@runCatching answer(verdict.why)
             AutomationCallers.Verdict.Allowed -> Unit
         }
+        // A mark in the car's bar only draws a symbol: the pinned caller and the master switch, never the token.
+        if (method == "car_mark") {
+            return@runCatching answer(if (!AutomationAuth.enabled(app)) "ERROR:automation disabled" else shiroikuma.kuruma.SkCarMark.call(extras))
+        }
         AutomationAuth.refuse(app, extras?.getString(TOKEN))?.let { return@runCatching answer(it) }
         when (method) {
             "describe" -> answer(describe(app))
