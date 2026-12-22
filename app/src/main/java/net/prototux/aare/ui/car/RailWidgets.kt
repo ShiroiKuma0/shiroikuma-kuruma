@@ -1,6 +1,7 @@
 package net.prototux.aare.ui.car
 
 import shiroikuma.kuruma.skBarItem
+import shiroikuma.kuruma.skBarItemFit
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -89,9 +90,9 @@ internal fun RailWidgets(widgets: List<RailWidget>, weather: Weather?, phone: Ph
         widgets.forDisplay(carHasTemperature = carTemperature != null).forEach { widget ->
             when (widget) {
                 RailWidget.CLOCK -> Clock()
-                RailWidget.TEMPERATURE -> androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.skBarItem(shiroikuma.kuruma.SkBarKind.STATUS)) { OutsideTemperatureWidget(carTemperature, weather) } // 白い熊
+                RailWidget.TEMPERATURE -> androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.skBarItemFit(shiroikuma.kuruma.SkBarKind.STATUS)) { OutsideTemperatureWidget(carTemperature, weather) } // 白い熊
                 RailWidget.BATTERY -> androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.skBarItem(shiroikuma.kuruma.SkBarKind.STATUS)) { BatteryWidget(phone) } // 白い熊
-                RailWidget.WEATHER -> androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.skBarItem(shiroikuma.kuruma.SkBarKind.STATUS)) { WeatherChip(weather) } // 白い熊
+                RailWidget.WEATHER -> androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.skBarItemFit(shiroikuma.kuruma.SkBarKind.STATUS)) { WeatherChip(weather) } // 白い熊
             }
         }
     }

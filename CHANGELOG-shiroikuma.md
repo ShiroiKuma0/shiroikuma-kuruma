@@ -3,6 +3,12 @@
 This file carries both histories: what 白い熊 車 adds, and the notes of the AARE versions each
 release is built on. Newest first.
 
+## 1.6.0+2026-12-16.07-33.g64143255+011 — 2026-12-22
+
+### 白い熊 車
+
+- The outside temperature and the weather fit the bar (白い熊, 2026-12-22: in a bar about 56 dp wide the car’s “18°” lost its “°” at the edge). In the upright bar a line wider than the bar, less 2 dp at each side, is drawn smaller as a whole — symbol and number together — until it fits; a line that fits is drawn as before. So “-12°” and “104°” are read whole in any bar width, only smaller in a narrow one. In the bar along the top or bottom nothing changes.
+
 ## 1.6.0+2026-12-16.07-33.g64143255+010 — 2026-12-22
 
 ### 白い熊 車
