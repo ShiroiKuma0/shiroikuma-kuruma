@@ -316,4 +316,27 @@
     <string name="sk_flt_apps_kind">種類</string>
     <string name="sk_flt_apps_kind_nav">ナビ</string>
     <string name="sk_flt_apps_kind_note">この種類のアプリだけを表示します。複数オンにすると、そのいずれかのアプリを表示します。</string>
+    <string name="sk_ui_sec_car_keys">車のキー</string>
+    <string name="sk_keys_intro">車のキーで白い熊 自由作業盤のタスクを実行できます。押したときと長押ししたときに、別々のタスクを割り当てられます。空欄のままなら、キーは元の動作のままです。タスクを割り当てたキーでは、アプリの設定の「車のボタン」での割り当ては働きません。車によっては、長押しを伝えないキーがあります。</string>
+    <string name="sk_keys_empty">車からまだキーが届いていません。接続中にステアリングのキーを一度押すと、ここに表示されます。</string>
+    <string name="sk_keys_press">押す: %1$s</string>
+    <string name="sk_keys_hold">長押し: %1$s</string>
+    <string name="sk_keys_none">なし</string>
+    <string name="sk_keys_project">プロジェクト: %1$s</string>
+    <string name="sk_keys_any_project">プロジェクトを問わない</string>
+    <string name="sk_keys_row_no_task">白い熊 自由作業盤にこのタスクが見つかりません。</string>
+    <string name="sk_keys_row_failed">前回の実行に失敗しました: %1$s</string>
+    <string name="sk_keys_home_hold">ホームキーの長押しは、画面を車に戻す操作です。「長押し」にタスクを割り当てると、その操作の代わりになります。</string>
+    <string name="sk_keys_pick_title">白い熊 自由作業盤のタスク</string>
+    <string name="sk_keys_pick_search">タスクまたはプロジェクトを検索</string>
+    <string name="sk_keys_pick_loading">白い熊 自由作業盤にタスクを問い合わせています…</string>
+    <string name="sk_keys_pick_no_list">白い熊 自由作業盤からタスクの一覧を取得できませんでした (%1$s)。下にタスク名を入力してください。</string>
+    <string name="sk_keys_pick_nothing">一致するタスクがありません。</string>
+    <string name="sk_keys_pick_typed">名前で指定</string>
+    <string name="sk_keys_pick_task">タスク名</string>
+    <string name="sk_keys_pick_project">プロジェクト (任意)</string>
+    <string name="sk_keys_pick_use">この名前を使う</string>
+    <string name="sk_keys_pick_clear">なし</string>
+    <string name="sk_keys_notice_title">車のキー</string>
+    <string name="sk_keys_no_task">タスクが見つかりません: %1$s</string>
 </resources>

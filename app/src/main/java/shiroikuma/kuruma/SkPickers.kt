@@ -118,7 +118,7 @@ private fun Channel(name: String, value: Int, onChange: (Int) -> Unit) {
 
 /** The mark of a single-choice row: a ring, with a dot and in the "on" colour on the chosen one. */
 @Composable
-private fun ChoiceMark(selected: Boolean) {
+internal fun ChoiceMark(selected: Boolean) {
     val color = SkUi.color(if (selected) SkRole.MARK_ON else SkRole.MARK_OFF)
     Box(Modifier.size(20.dp).border(2.dp, color, CircleShape), contentAlignment = Alignment.Center) {
         if (selected) Box(Modifier.size(10.dp).clip(CircleShape).background(color))
