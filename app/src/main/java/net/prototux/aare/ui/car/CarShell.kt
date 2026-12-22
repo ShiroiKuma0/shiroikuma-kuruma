@@ -449,7 +449,7 @@ private fun RailContent(state: CarUiState, actions: CarActions, horizontal: Bool
             val status: @Composable () -> Unit = { Row(horizontalArrangement = Arrangement.spacedBy(shiroikuma.kuruma.skBarGap(10.dp)), verticalAlignment = Alignment.CenterVertically) {
                 RailWidgets(widgets, state.weather.takeIf { state.weatherInBar }, phoneStatus, horizontal = true, spacing = shiroikuma.kuruma.skBarGap(10.dp))
                 if (state.chrome.phoneSignal) androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.skBarItem(shiroikuma.kuruma.SkBarKind.STATUS)) { NetworkStatusIcons(phoneStatus) } // 白い熊
-                NotificationBell(state) { bell() }
+                shiroikuma.kuruma.SkBarRecording(); if (shiroikuma.kuruma.SkUi.barBell) NotificationBell(state) { bell() } // 白い熊: the recording mark, and the bell behind its switch
             } }
             if (state.driverOnRight) status() else driverEnd()
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
@@ -473,7 +473,7 @@ private fun RailContent(state: CarUiState, actions: CarActions, horizontal: Bool
                 Spacer(Modifier.height(shiroikuma.kuruma.skBarGap(4.dp)))
                 if (state.chrome.phoneSignal) androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.skBarItem(shiroikuma.kuruma.SkBarKind.STATUS)) { NetworkStatusIcons(phoneStatus) } // 白い熊
             }
-            NotificationBell(state) { bell() }
+            shiroikuma.kuruma.SkBarRecording(); if (shiroikuma.kuruma.SkUi.barBell) NotificationBell(state) { bell() } // 白い熊: the recording mark, and the bell behind its switch
             // The apps are the only weighted child, so they are measured last and are the part that
             // gives up space: menu and mic (the only way home on touch-only units) keep their size.
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {

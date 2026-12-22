@@ -3,6 +3,12 @@
 This file carries both histories: what 白い熊 車 adds, and the notes of the AARE versions each
 release is built on. Newest first.
 
+## 1.6.0+2026-12-16.07-33.g64143255+010 — 2026-12-22
+
+### 白い熊 車
+
+- The notification bell of the car’s bar has a switch (白い熊, 2026-12-22: “what’s the bell under it — I can’t find in settings where to set its display/hide”): on the UI page, section “Car screen”, “Notification bell in the bar”, on by default, in every theme; it travels in the export. With the bell off, the notifications are still in the car’s app list. The recording mark does not depend on the bell: it stands in its place in the bar whether the bell is shown or not.
+
 ## 1.6.0+2026-12-16.07-33.g64143255+009 — 2026-12-22
 
 ### 白い熊 車

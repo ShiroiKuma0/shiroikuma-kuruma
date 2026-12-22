@@ -251,6 +251,7 @@ object SkUi {
     const val LANGUAGE = "app_language"
     private const val EXPORT_DIR = "export_dir"
     private const val MIC_BUTTON = "mic_button"
+    private const val BAR_BELL = "bar_bell"
     private const val CAR_LINK = "car_link"
     /** What the car's keys run in 白い熊 自由作業盤, JSON ([SkCarKeys]). */
     private const val CAR_KEY_TASKS = "car_key_tasks"
@@ -286,6 +287,10 @@ object SkUi {
 
     /** Whether the car's bar shows the microphone button. Off by default (白い熊, 2026-12-04); the steering wheel's voice button works either way. */
     var micButton by mutableStateOf(false)
+        private set
+
+    /** Whether the car's bar shows the notification bell. On by default; the notifications stay in the apps list (白い熊, 2026-12-22). */
+    var barBell by mutableStateOf(true)
         private set
 
     /** The filter heads' order and pins ([SkFilterLayout]); empty = every screen in its built-in order. */
@@ -330,6 +335,11 @@ object SkUi {
         prefs?.edit()?.apply { if (encoded.isEmpty()) remove(CAR_KEY_TASKS) else putString(CAR_KEY_TASKS, encoded) }?.apply()
     }
 
+    fun storeBarBell(on: Boolean) {
+        barBell = on
+        prefs?.edit()?.putInt(BAR_BELL, if (on) 1 else 0)?.apply()
+    }
+
     fun storeMicButton(on: Boolean) {
         micButton = on
         prefs?.edit()?.putInt(MIC_BUTTON, if (on) 1 else 0)?.apply()
@@ -358,6 +368,7 @@ object SkUi {
         openSections = csv(p.getString(OPEN, "")).toSet()
         exportDir = p.getString(EXPORT_DIR, "").orEmpty()
         micButton = p.getInt(MIC_BUTTON, 0) != 0
+        barBell = p.getInt(BAR_BELL, 1) != 0
         carLink = p.getInt(CAR_LINK, 1) != 0
         filterLayout = p.getString(FILTER_LAYOUT, "").orEmpty()
         carKeyTasks = p.getString(CAR_KEY_TASKS, "").orEmpty()
@@ -472,6 +483,7 @@ object SkUi {
         SkSize.entries.forEach { s -> "s_${s.key}".let { k -> if (json.has(k)) (json.opt(k) as? Number)?.let { e.putInt(k, it.toInt().coerceIn(s.min, s.max)) } else e.remove(k) } }
         SkFont.entries.forEach { f -> "f_${f.key}".let { k -> (json.opt(k) as? String)?.let { e.putString(k, it) } ?: e.remove(k) } }
         MIC_BUTTON.let { k -> (json.opt(k) as? Number)?.let { e.putInt(k, if (it.toInt() != 0) 1 else 0) } ?: e.remove(k) }
+        BAR_BELL.let { k -> (json.opt(k) as? Number)?.let { e.putInt(k, if (it.toInt() != 0) 1 else 0) } ?: e.remove(k) }
         CAR_LINK.let { k -> (json.opt(k) as? Number)?.let { e.putInt(k, if (it.toInt() != 0) 1 else 0) } ?: e.remove(k) }
         listOf(RECENT, ORDER, OPEN, LANGUAGE).forEach { k -> (json.opt(k) as? String)?.let { e.putString(k, it) } }
         (json.opt(FILTER_LAYOUT) as? String)?.let { e.putString(FILTER_LAYOUT, it) } ?: e.remove(FILTER_LAYOUT)
