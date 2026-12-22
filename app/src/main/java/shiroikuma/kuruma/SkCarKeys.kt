@@ -1,0 +1,212 @@
+/*
+ * 白い熊 車 (shiroikuma-kuruma): a car key runs a task of 白い熊 自由作業盤.
+ * The contract: ~/git/shiroikuma-jiyusagyoban/docs/sister-app-contract-run-task.md, sections 1 and 2.
+ */
+
+package shiroikuma.kuruma
+
+import android.content.Context
+import android.net.Uri
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import androidx.compose.runtime.mutableStateMapOf
+import java.util.concurrent.Callable
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
+import net.prototux.aare.DiagLog
+import net.prototux.aare.R
+import org.json.JSONArray
+import org.json.JSONObject
+
+/** A task of 白い熊 自由作業盤 by its name; [project] is empty when any project's task of that name will do. */
+data class SkKeyTask(val task: String, val project: String = "")
+
+/** What a car key runs: on a press, and held. An empty slot keeps the key's own behaviour for that kind of press. */
+data class SkKeySlots(val press: SkKeyTask? = null, val hold: SkKeyTask? = null) {
+    val empty get() = press == null && hold == null
+}
+
+/**
+ * Which of a key's events are a press and which a hold, and which stay with the key's own
+ * behaviour. Head units report a long press as a repeated down with the flag set and then an up,
+ * or only as an up with the flag (upstream's `LongPressKey` knows both). Pure; one thread drives it.
+ */
+class SkKeyPress {
+    enum class Result {
+        /** Not ours: the key's own behaviour, upstream's assignment included. */
+        PASS,
+        /** Ours, and nothing to do: the down of a press, the repeats and the key-up of a hold. */
+        SWALLOW,
+        PRESS,
+        HOLD,
+    }
+
+    private class State(var long: Boolean = false, var fired: Boolean = false)
+
+    private val states = HashMap<Int, State>()
+
+    fun onKey(code: Int, hasPress: Boolean, hasHold: Boolean, down: Boolean, longPress: Boolean): Result {
+        if (!hasPress && !hasHold) { states.remove(code); return Result.PASS }
+        val s = states.getOrPut(code) { State() }
+        if (down) {
+            if (!longPress) {
+                s.long = false; s.fired = false
+                return if (hasPress) Result.SWALLOW else Result.PASS
+            }
+            s.long = true
+            if (!hasHold) return Result.PASS
+            if (s.fired) return Result.SWALLOW
+            s.fired = true
+            return Result.HOLD
+        }
+        val long = longPress || s.long
+        val fired = s.fired
+        states.remove(code)
+        return when {
+            !long -> if (hasPress) Result.PRESS else Result.PASS
+            !hasHold -> Result.PASS
+            fired -> Result.SWALLOW
+            else -> Result.HOLD
+        }
+    }
+}
+
+object SkCarKeys {
+    private const val AUTHORITY = "shiroikuma.jiyusagyoban.automation"
+    private const val PACKAGE = "shiroikuma.jiyusagyoban"
+    /** 自由作業盤 answers `OK:running` after 6 s at the latest; a little over that, and no longer. */
+    private const val WAIT_MS = 8_000L
+    const val NO_TASK = "ERROR:no_task"
+
+    private val press = SkKeyPress()
+    private val calls = Executors.newCachedThreadPool { r -> Thread(r, "sk-car-key").apply { isDaemon = true } }
+    private val main = Handler(Looper.getMainLooper())
+
+    private var decodedFrom: String? = null
+    private var decoded: Map<Int, SkKeySlots> = emptyMap()
+
+    /** The last failure of a slot, by [slotKey], for its row on the UI page; gone with the next good run or a new choice. */
+    val errors = mutableStateMapOf<String, String>()
+
+    fun slotKey(code: Int, hold: Boolean) = "$code/${if (hold) "hold" else "press"}"
+
+    /** The stored map, decoded once per change. */
+    fun map(): Map<Int, SkKeySlots> {
+        val stored = SkUi.carKeyTasks
+        if (stored != decodedFrom) { decoded = decode(stored); decodedFrom = stored }
+        return decoded
+    }
+
+    fun set(code: Int, hold: Boolean, task: SkKeyTask?) {
+        val old = map()[code] ?: SkKeySlots()
+        val next = if (hold) old.copy(hold = task) else old.copy(press = task)
+        SkUi.storeCarKeyTasks(encode(if (next.empty) map() - code else map() + (code to next)))
+        errors.remove(slotKey(code, hold))
+    }
+
+    fun encode(map: Map<Int, SkKeySlots>): String {
+        if (map.isEmpty()) return ""
+        fun slot(t: SkKeyTask) = JSONObject().put("task", t.task).apply { if (t.project.isNotEmpty()) put("project", t.project) }
+        val o = JSONObject()
+        map.toSortedMap().forEach { (code, s) ->
+            if (s.empty) return@forEach
+            o.put(code.toString(), JSONObject().apply {
+                s.press?.let { put("press", slot(it)) }
+                s.hold?.let { put("hold", slot(it)) }
+            })
+        }
+        return o.toString()
+    }
+
+    /** A stored or imported map. Not trusted: what is not a key code with a named task is left out. */
+    fun decode(stored: String): Map<Int, SkKeySlots> {
+        if (stored.isBlank()) return emptyMap()
+        val o = runCatching { JSONObject(stored) }.getOrNull() ?: return emptyMap()
+        fun slot(v: JSONObject?): SkKeyTask? {
+            val task = v?.optString("task").orEmpty().trim()
+            if (task.isEmpty() || task.length > 300) return null
+            return SkKeyTask(task, v?.optString("project").orEmpty().trim().take(300))
+        }
+        val out = HashMap<Int, SkKeySlots>()
+        o.keys().forEach { k ->
+            val code = k.toIntOrNull() ?: return@forEach
+            val v = o.optJSONObject(k) ?: return@forEach
+            val s = SkKeySlots(slot(v.optJSONObject("press")), slot(v.optJSONObject("hold")))
+            if (!s.empty) out[code] = s
+        }
+        return out
+    }
+
+    /**
+     * The hook of `CarSession.onKey` (main thread): true when the event belongs to a task of the
+     * key, which then wins over upstream's assignment and the key's own behaviour. [notice] puts
+     * a short notice on the car screen.
+     */
+    fun onKey(context: Context, code: Int, down: Boolean, longPress: Boolean, notice: (title: String, text: String) -> Unit): Boolean {
+        SkUi.init(context)
+        val slots = map()[code]
+        return when (press.onKey(code, slots?.press != null, slots?.hold != null, down, longPress)) {
+            SkKeyPress.Result.PASS -> false
+            SkKeyPress.Result.SWALLOW -> true
+            SkKeyPress.Result.PRESS -> { slots?.press?.let { run(context, code, false, it, notice) }; true }
+            SkKeyPress.Result.HOLD -> { slots?.hold?.let { run(context, code, true, it, notice) }; true }
+        }
+    }
+
+    private fun run(context: Context, code: Int, hold: Boolean, task: SkKeyTask, notice: (String, String) -> Unit) {
+        val app = context.applicationContext
+        calls.execute {
+            val extras = Bundle().apply {
+                putString("task", task.task)
+                if (task.project.isNotEmpty()) putString("project", task.project)
+                putString("source", "car_key")
+            }
+            val answer = call(app, "run_task", extras)?.getString("result") ?: lastFailure
+            val ok = answer.startsWith("OK")
+            DiagLog.add("car key task “${task.task}”${if (hold) ", held" else ""}: $answer")
+            main.post {
+                val key = slotKey(code, hold)
+                if (ok) { errors.remove(key); return@post }
+                errors[key] = answer
+                val text = when {
+                    answer.startsWith(NO_TASK) -> app.getString(R.string.sk_keys_no_task, task.task)
+                    else -> app.getString(R.string.sk_keys_failed, task.task, answer.removePrefix("ERROR:"))
+                }
+                notice(app.getString(R.string.sk_keys_notice_title), text)
+            }
+        }
+    }
+
+    /** The tasks 自由作業盤 lists, in its own order; or the reason there is no list. Not on the main thread. */
+    fun listTasks(context: Context): Result<List<SkKeyTask>> {
+        val answer = call(context.applicationContext, "list_tasks", null)
+        val result = answer?.getString("result") ?: lastFailure
+        if (answer == null || !result.startsWith("OK")) return Result.failure(IllegalStateException(result.removePrefix("ERROR:")))
+        return runCatching {
+            val array = JSONArray(answer.getString("tasks").orEmpty())
+            (0 until array.length()).mapNotNull { i ->
+                val o = array.optJSONObject(i) ?: return@mapNotNull null
+                val task = o.optString("task").trim()
+                if (task.isEmpty()) null else SkKeyTask(task, o.optString("project").trim())
+            }
+        }
+    }
+
+    /** Why the last [call] gave no answer at all. */
+    @Volatile private var lastFailure = "ERROR:no answer"
+
+    private fun call(app: Context, method: String, extras: Bundle?): Bundle? {
+        if (runCatching { app.packageManager.getPackageInfo(PACKAGE, 0) }.isFailure) { lastFailure = "ERROR:not installed"; return null }
+        val future = calls.submit(Callable { app.contentResolver.call(Uri.parse("content://$AUTHORITY"), method, null, extras) })
+        return try {
+            future.get(WAIT_MS, TimeUnit.MILLISECONDS) ?: run { lastFailure = "ERROR:no answer"; null }
+        } catch (e: TimeoutException) {
+            lastFailure = "ERROR:no answer in ${WAIT_MS / 1000} s"; null
+        } catch (e: Exception) {
+            val cause = e.cause ?: e
+            lastFailure = "ERROR:${cause.javaClass.simpleName}: ${cause.message.orEmpty().take(120)}"; null
+        }
+    }
+}

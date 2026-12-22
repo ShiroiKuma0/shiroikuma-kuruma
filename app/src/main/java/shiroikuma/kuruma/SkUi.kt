@@ -251,6 +251,8 @@ object SkUi {
     private const val EXPORT_DIR = "export_dir"
     private const val MIC_BUTTON = "mic_button"
     private const val CAR_LINK = "car_link"
+    /** What the car's keys run in 白い熊 自由作業盤, JSON ([SkCarKeys]). */
+    private const val CAR_KEY_TASKS = "car_key_tasks"
     /** The filter heads' order and pins, JSON per screen ([SkFilterLayout]). */
     private const val FILTER_LAYOUT = "filter_layout"
     /** Per screen: whether the fold-under is open, and whether it shows every chip ("flt_open_<screen>", "flt_wide_<screen>"). */
@@ -318,6 +320,15 @@ object SkUi {
         prefs?.edit()?.putInt(CAR_LINK, if (on) 1 else 0)?.apply()
     }
 
+    /** The car keys' tasks of 白い熊 自由作業盤, as [SkCarKeys.encode] writes them; empty = none. */
+    var carKeyTasks by mutableStateOf("")
+        private set
+
+    fun storeCarKeyTasks(encoded: String) {
+        carKeyTasks = encoded
+        prefs?.edit()?.apply { if (encoded.isEmpty()) remove(CAR_KEY_TASKS) else putString(CAR_KEY_TASKS, encoded) }?.apply()
+    }
+
     fun storeMicButton(on: Boolean) {
         micButton = on
         prefs?.edit()?.putInt(MIC_BUTTON, if (on) 1 else 0)?.apply()
@@ -348,6 +359,7 @@ object SkUi {
         micButton = p.getInt(MIC_BUTTON, 0) != 0
         carLink = p.getInt(CAR_LINK, 1) != 0
         filterLayout = p.getString(FILTER_LAYOUT, "").orEmpty()
+        carKeyTasks = p.getString(CAR_KEY_TASKS, "").orEmpty()
         revision++
     }
 
@@ -462,6 +474,8 @@ object SkUi {
         CAR_LINK.let { k -> (json.opt(k) as? Number)?.let { e.putInt(k, if (it.toInt() != 0) 1 else 0) } ?: e.remove(k) }
         listOf(RECENT, ORDER, OPEN, LANGUAGE).forEach { k -> (json.opt(k) as? String)?.let { e.putString(k, it) } }
         (json.opt(FILTER_LAYOUT) as? String)?.let { e.putString(FILTER_LAYOUT, it) } ?: e.remove(FILTER_LAYOUT)
+        // Read and written again: only key codes with named tasks pass.
+        (json.opt(CAR_KEY_TASKS) as? String)?.let { SkCarKeys.encode(SkCarKeys.decode(it)) }?.takeIf { it.isNotEmpty() }?.let { e.putString(CAR_KEY_TASKS, it) } ?: e.remove(CAR_KEY_TASKS)
         p.all.keys.filter { it.startsWith(FILTER_FLAG) }.forEach { e.remove(it) }
         json.keys().asSequence().filter { it.startsWith(FILTER_FLAG) && it.length < 64 }.forEach { k ->
             (json.opt(k) as? Number)?.let { e.putInt(k, if (it.toInt() != 0) 1 else 0) }
