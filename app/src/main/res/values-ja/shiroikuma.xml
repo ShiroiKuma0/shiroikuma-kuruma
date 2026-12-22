@@ -192,6 +192,8 @@
     <string name="sk_size_car_card_radius">カード: 角の丸み</string>
     <string name="sk_size_car_button_frame">ボタン: 枠の太さ</string>
     <string name="sk_size_car_main_frame">主なボタン: 枠の太さ</string>
+    <string name="sk_ui_car_bell">バーに通知ベルを表示</string>
+    <string name="sk_ui_car_bell_note">車の画面のバーに、未読の通知の数が付いたベルを表示します（どのテーマでも）。オフにしても、通知は車のアプリ一覧から開けます。</string>
     <string name="sk_ui_car_mic">バーのマイクボタン</string>
     <string name="sk_ui_car_mic_note">車の画面のバーに音声アシスタントのボタンを表示します（どのテーマでも）。ハンドルの音声ボタンは、この設定に関係なく使えます。</string>
     <string name="sk_ui_car_link">車との接続を白い熊 考直経由にする</string>

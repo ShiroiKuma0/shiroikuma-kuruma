@@ -215,6 +215,8 @@ S = {
     "sk_size_car_button_frame": ("Button: frame width", "ボタン: 枠の太さ"),
     "sk_size_car_main_frame": ("Main button: frame width", "主なボタン: 枠の太さ"),
     # the car's bar
+    "sk_ui_car_bell": ("Notification bell in the bar", "バーに通知ベルを表示"),
+    "sk_ui_car_bell_note": ("Shows the bell with the number of unseen notifications on the car screen’s bar, in every theme. With it off, the notifications are still in the car’s app list.", "車の画面のバーに、未読の通知の数が付いたベルを表示します（どのテーマでも）。オフにしても、通知は車のアプリ一覧から開けます。"),
     "sk_ui_car_mic": ("Microphone button on the bar", "バーのマイクボタン"),
     "sk_ui_car_mic_note": ("Shows the voice assistant’s button on the car screen’s bar, in every theme. The steering wheel’s voice button works either way.", "車の画面のバーに音声アシスタントのボタンを表示します（どのテーマでも）。ハンドルの音声ボタンは、この設定に関係なく使えます。"),
     "sk_ui_car_link": ("Car link through 白い熊 考直", "車との接続を白い熊 考直経由にする"),

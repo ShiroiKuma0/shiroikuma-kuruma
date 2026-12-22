@@ -53,6 +53,7 @@ import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Menu
 import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.RestartAlt
 import androidx.compose.material.icons.rounded.Settings
@@ -472,6 +473,10 @@ private fun CarThemeRows() {
         stringResource(R.string.sk_ui_car_mic), SkUi.micButton,
         description = stringResource(R.string.sk_ui_car_mic_note), icon = Icons.Rounded.Mic, tint = SkRole.ICON_CALL,
     ) { SkUi.storeMicButton(it) }
+    ToggleRow(
+        stringResource(R.string.sk_ui_car_bell), SkUi.barBell,
+        description = stringResource(R.string.sk_ui_car_bell_note), icon = Icons.Rounded.Notifications, tint = SkRole.ICON_VIEW,
+    ) { SkUi.storeBarBell(it) }
     ToggleRow(
         stringResource(R.string.sk_ui_car_link), SkUi.carLink,
         description = stringResource(R.string.sk_ui_car_link_note), icon = Icons.Rounded.VpnLock, tint = SkRole.ICON_CALL,

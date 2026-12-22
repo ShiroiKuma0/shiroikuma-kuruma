@@ -215,6 +215,9 @@ The list of what the fork adds on top of upstream — each entry is checked afte
    the method `car_mark` of `AutomationProvider` (`mark` = `recording`, `state` = `on` | `off`, `limit_s`; answers
    `OK:shown`, `OK:hidden`, `OK:no_car`; pinned caller and master switch, no token — handled before the token gate),
    kept in memory only, out after the limit (`skMarkLimit`, `SkCarMarkTest`), and `SkBarRecording`, the microphone in
-   the role `CAR_BAR_RECORDING`. Hooks: the first line of `NotificationBell` (`NotificationsScreen.kt`), and
-   `SkCarMark.car(true / false)` in `CarSession.start` and `teardown`. A change of the contract is agreed with the
+   the role `CAR_BAR_RECORDING`. Hooks: `SkBarRecording()` before the bell at its two places in
+   `CarShell.kt`, and `SkCarMark.car(true / false)` in `CarSession.start` and `teardown`. The mark’s size is
+   `SK_RECORDING_SCALE` (2.6 × `CAR_BAR_STATUS`). A change of the contract is agreed with the
    Jiyūsagyōban chat first.
+26. The notification bell of the car’s bar is a setting of the UI page (`SkUi.barBell`, on by default, 白い熊
+   2026-12-22; in the export), asked at its three places: twice in `CarShell.kt`, once in `ClassicShell.kt`.
