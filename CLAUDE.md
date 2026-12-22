@@ -211,3 +211,10 @@ The list of what the fork adds on top of upstream — each entry is checked afte
    `list_tasks` gives (`skTaskTree`, `SkTaskTreeTest`; `groups` per entry since 自由作業盤 1.4.2+001, without it
    projects → tasks), “Cancel” as the thick pill (白い熊, 2026-12-22). One hook: the line before `resolveCarKeyAction` in `CarSession.onKey`. A change of the contract is
    agreed with the Jiyūsagyōban chat first.
+25. A mark in the bar that a sister app switches (白い熊, 2026-12-22; same contract file, `car_mark`). `SkCarMark.kt`:
+   the method `car_mark` of `AutomationProvider` (`mark` = `recording`, `state` = `on` | `off`, `limit_s`; answers
+   `OK:shown`, `OK:hidden`, `OK:no_car`; pinned caller and master switch, no token — handled before the token gate),
+   kept in memory only, out after the limit (`skMarkLimit`, `SkCarMarkTest`), and `SkBarRecording`, the microphone in
+   the role `CAR_BAR_RECORDING`. Hooks: the first line of `NotificationBell` (`NotificationsScreen.kt`), and
+   `SkCarMark.car(true / false)` in `CarSession.start` and `teardown`. A change of the contract is agreed with the
+   Jiyūsagyōban chat first.

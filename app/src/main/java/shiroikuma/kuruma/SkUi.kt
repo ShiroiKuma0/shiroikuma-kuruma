@@ -121,6 +121,7 @@ enum class SkRole(val key: String, val group: SkGroup, val default: Int, @String
     CAR_CARD_FRAME("car_card_frame", SkGroup.CAR, Sk.YELLOW, R.string.sk_role_car_card_frame),
     CAR_BAR_GROUND("car_bar_ground", SkGroup.CAR, Sk.BLACK, R.string.sk_role_car_bar_ground),
     CAR_BAR_FRAME("car_bar_frame", SkGroup.CAR, Sk.YELLOW, R.string.sk_role_car_bar_frame),
+    CAR_BAR_RECORDING("car_bar_recording", SkGroup.CAR, Sk.RED, R.string.sk_role_car_bar_recording),
     CAR_BUTTON_FRAME("car_button_frame", SkGroup.CAR, Sk.YELLOW, R.string.sk_role_car_button_frame),
     CAR_BUTTON_GROUND("car_button_ground", SkGroup.CAR, Sk.BLACK, R.string.sk_role_car_button_ground),
     CAR_SELECTED_GROUND("car_selected_ground", SkGroup.CAR, 0xFF333300.toInt(), R.string.sk_role_car_selected_ground),

@@ -203,6 +203,7 @@
     <string name="sk_size_car_clock_weight">Clock: weight</string>
     <string name="sk_font_car_clock">Clock font</string>
     <string name="sk_role_car_bar_frame">Bar buttons: frame</string>
+    <string name="sk_role_car_bar_recording">Bar: recording</string>
     <string name="sk_size_car_bar_width">Bar: width</string>
     <string name="sk_size_car_bar_padding">Bar: padding at its ends</string>
     <string name="sk_size_car_bar_button">Bar: button size</string>
@@ -210,6 +211,7 @@
     <string name="sk_size_car_bar_status">Bar: size of battery, network and bell</string>
     <string name="sk_bar_battery">%1$d %%</string>
     <string name="sk_bar_mobile_off">Mobile network off</string>
+    <string name="sk_bar_recording">Recording</string>
     <string name="sk_bar_offline">No internet connection</string>
     <string name="sk_audio_why_shell_no_routing">This phone\'s Android does not give the shell the audio routing permission, so neither Shizuku nor adb can use this method. Music and navigation voice stay mixed.</string>
     <string name="sk_size_car_bar_icon">Bar: icon size</string>
