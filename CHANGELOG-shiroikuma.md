@@ -3,6 +3,12 @@
 This file carries both histories: what 白い熊 車 adds, and the notes of the AARE versions each
 release is built on. Newest first.
 
+## 1.6.0+2026-12-16.07-33.g64143255+005 — 2026-12-22
+
+### 白い熊 車
+
+- A car key runs a task of 白い熊 自由作業盤 (白い熊, 2026-12-22, for the voice memo 音声覚書). A new section on the UI page, “Car keys”, has one block per key the car has ever sent, each with two pills: “Press” and “Hold”. Each opens a picker with the tasks 白い熊 自由作業盤 lists, by project and with a search, and a typed name for when it gives no list; “None” empties the slot. An empty slot keeps what the key does anyway; a key with a task no longer does what “Car buttons” assigns to it; a hold fires once. The task is run with `source` = `car_key`. A failure goes into the connection log and as a short notice on the car screen, and a task that 自由作業盤 does not know shows “Task not found” on the key’s row. The assignments travel in the export with the UI page. It needs a build of 白い熊 自由作業盤 that knows 白い熊 車 as a caller.
+
 ## 1.6.0+2026-12-16.07-33.g64143255+004 — 2026-12-21
 
 ### 白い熊 車
