@@ -2,9 +2,11 @@ package net.prototux.aare.media
 
 import android.content.Context
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import kotlinx.coroutines.CoroutineScope
@@ -56,6 +58,9 @@ class DefaultMediaHub(context: Context, scope: CoroutineScope) : MediaHub {
     private val _publicQueue = MutableStateFlow<List<MediaQueueItem>>(emptyList())
     override val queue: StateFlow<List<MediaQueueItem>> = _publicQueue.asStateFlow()
 
+    private val _like = MutableStateFlow<shiroikuma.kuruma.SkLike?>(null)
+    override val like: StateFlow<shiroikuma.kuruma.SkLike?> = _like.asStateFlow() // 白い熊
+
     override val apps: StateFlow<List<MediaApp>> = discovery.apps
 
     /** Apps declaring `<uses name="media"/>` for Android Auto; [apps] also has the others. */
@@ -84,6 +89,8 @@ class DefaultMediaHub(context: Context, scope: CoroutineScope) : MediaHub {
             val pick = all.firstOrNull { it.first.key == key }
             _current.value = pick?.first
             _playback.value = pick?.second?.info
+            // 白い熊: the like button, from the source followed or another one of the same app.
+            _like.value = pick?.let { p -> (listOf(p) + all.filter { it.first !== p.first && it.first.packageName == p.first.packageName }).firstNotNullOfOrNull { shiroikuma.kuruma.skLikeOf(this.context, it.second.actions) } }
             val q = pick?.second?.queue.orEmpty()
             if (q != _queue.value) {
                 _queue.value = q
@@ -133,6 +140,15 @@ class DefaultMediaHub(context: Context, scope: CoroutineScope) : MediaHub {
     override fun skipTo(id: Long) {
         val entry = _queue.value.firstOrNull { it.id == id } ?: return
         _current.value?.skipTo(entry)
+    }
+
+    /** 白い熊: the session a hosted app handed over ([token]), else the one of [app] on the phone; null while it has none. */
+    @Composable
+    internal fun skSource(app: String, token: android.media.session.MediaSession.Token?): PlaybackSource? {
+        val tracked by tracker.sources.collectAsState()
+        val own = remember(token) { token?.let { t -> runCatching { SessionSource(context, android.media.session.MediaController(context, t), scope, art) }.getOrNull() } }
+        androidx.compose.runtime.DisposableEffect(own) { own?.start(); onDispose { own?.release() } }
+        return own ?: tracked.firstOrNull { it.packageName == app }
     }
 
     @Composable

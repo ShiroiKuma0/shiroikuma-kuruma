@@ -23,7 +23,7 @@ import net.prototux.aare.ui.theme.AareTheme
  * What kind of app an entry in the launcher is, which decides where its UI goes. [EXIT] has no UI:
  * it hands the screen back to the car's own.
  */
-enum class CarAppKind { NAVIGATION, MEDIA, TEMPLATED, ASSISTANT, MESSAGING, PHONE_SCREEN, BROWSER, CAR_DATA, VIDEOS, HOME, OBD, STANDALONE, PHONE, SETTINGS, NOTIFICATIONS, EXIT }
+enum class CarAppKind { NAVIGATION, MEDIA, TEMPLATED, ASSISTANT, MESSAGING, PHONE_SCREEN, BROWSER, CAR_DATA, VIDEOS, HOME, OBD, STANDALONE, PHONE, SETTINGS, NOTIFICATIONS, EXIT, LAYOUTS /* 白い熊 */ }
 
 /** One launchable app on the car screen. */
 @Stable
@@ -112,6 +112,8 @@ class CarUiState {
     /** What the app grid and launcher list show: [apps] without the ones in [launcherHidden]. */
     val launcherApps: List<CarAppEntry> get() = apps.withoutLauncherHidden(launcherHidden)
     var nowPlaying by mutableStateOf<NowPlaying?>(null)
+    /** 白い熊: the playing app's like button, null when it has none. */
+    var like by mutableStateOf<shiroikuma.kuruma.SkLike?>(null)
     /** The playing app's queue around the current track; empty when it shares none. */
     var mediaQueue by mutableStateOf<List<QueueTrack>>(emptyList())
     /** The navigation app whose map is shown on the dashboard. */
@@ -211,6 +213,7 @@ class CarUiState {
 
     /** The ids of the cards the dashboard can show: the automatic card list's, and this car's chosen layout's. */
     fun dashboardCardIds(): Set<String> = dashboardCards.mapTo(HashSet()) { it.id }.apply {
+        addAll(shiroikuma.kuruma.skLayoutCards()) // 白い熊: the layout in use
         if (dashboardCustom) headUnitKey?.let { key -> dashLayouts.forHeadUnit(key).activeLayout?.root?.leaves()?.forEach { add(it.cardId) } }
     }
 

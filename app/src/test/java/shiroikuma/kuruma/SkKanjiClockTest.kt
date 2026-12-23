@@ -61,6 +61,14 @@ class SkKanjiClockTest {
     @Test fun `eleven keeps two glyphs in the giant form, an unknown form is the low one, and every form has a tile`() {
         assertEquals(listOf("十", "一"), skKanjiWords(skKanjiCard(SK_KANJI_GIANT, 2026, 12, 22, 2, 23, 5)).take(2))
         assertEquals(skKanjiWords(skKanjiCard(SK_KANJI_LOW, 2026, 12, 22, 2, 16, 39)), skKanjiWords(skKanjiCard(99, 2026, 12, 22, 2, 16, 39)))
-        assertEquals(SK_KANJI_FORMS, (SK_KANJI_WIDE + (0 until SK_KANJI_FORMS).filter { it !in SK_KANJI_WIDE }).distinct().size)
+        assertEquals(SK_KANJI_FORMS, FORM_NAMES.distinct().size)
+    }
+
+    @Test fun `the thin forms, from top to bottom`() {
+        fun words(form: Int) = skKanjiWords(skKanjiCard(form, 2026, 12, 22, 2, 16, 39))
+        assertEquals(listOf("午後", "四", "時", "三十九分", "火曜日", "十二月", "二十二日"), words(SK_KANJI_THIN_A))
+        assertEquals(listOf("午後", "四", "時", "三十", "九分", "火曜日", "十二月", "二十二日", "令和", "八年"), words(SK_KANJI_THIN_C))
+        assertEquals(listOf("十二月", "二十二日", "火曜日", "四", "時", "三十", "九分", "午後"), words(SK_KANJI_THIN_DATE_B))
+        assertEquals("午前", skKanjiWords(skKanjiCard(SK_KANJI_THIN_B, 2026, 12, 22, 2, 0, 5)).first())
     }
 }

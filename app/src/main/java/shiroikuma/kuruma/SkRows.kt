@@ -78,7 +78,7 @@ internal fun RowIcon(icon: ImageVector, tint: Color, textSp: Int = SkUi.size(SkS
 internal fun rowIconGutter(): Dp = with(LocalDensity.current) { maxOf((SkUi.size(SkSize.LABEL_SIZE) * 1.25f).sp.toDp(), 18.dp) } * 1.5f
 
 @Composable
-private fun RowBox(level: Int, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
+internal fun RowBox(level: Int, modifier: Modifier = Modifier, content: @Composable () -> Unit) {
     val pad = SkUi.dp(SkSize.ROW_PADDING)
     Box(modifier.fillMaxWidth().padding(start = skIndent(level), end = SK_EDGE, top = pad, bottom = pad)) { content() }
 }
@@ -203,6 +203,26 @@ internal fun SliderRow(size: SkSize, level: Int = 2) {
                 value = value.toFloat(),
                 onValueChange = { SkUi.setSize(size, size.min + Math.round((it - size.min) / size.step) * size.step) },
                 valueRange = size.min.toFloat()..size.max.toFloat(),
+                modifier = Modifier.height(32.dp),
+            )
+        }
+    }
+}
+
+/** A slider row for a number that is no measure of the role table: the label, [text] for the live value, and the slider in whole steps. */
+@Composable
+internal fun StepRow(title: String, value: Int, text: String, min: Int, max: Int, level: Int = 2, icon: ImageVector = Icons.Rounded.Tune, tint: SkRole = SkRole.ICON_VIEW, onChange: (Int) -> Unit) {
+    RowBox(level) {
+        Column {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                RowIcon(icon, SkUi.color(tint))
+                Text(title, color = SkUi.color(SkRole.LIST_PRIMARY), fontSize = labelSp(), modifier = Modifier.weight(1f))
+                Text(text, color = SkUi.color(SkRole.TEXT_BODY), fontSize = noteSp())
+            }
+            Slider(
+                value = value.toFloat(),
+                onValueChange = { Math.round(it).coerceIn(min, max).let { v -> if (v != value) onChange(v) } },
+                valueRange = min.toFloat()..max.toFloat(),
                 modifier = Modifier.height(32.dp),
             )
         }

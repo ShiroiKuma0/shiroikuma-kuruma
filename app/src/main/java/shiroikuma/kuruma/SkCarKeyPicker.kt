@@ -150,7 +150,7 @@ internal fun SkCarKeyTaskDialog(slot: String, current: SkKeyTask?, onDismiss: ()
                 PresentTask(current) { onChoose(null) }
                 if (projects != null) {
                     Spacer(Modifier.height(10.dp))
-                    Field(query, stringResource(R.string.sk_keys_pick_search), search = true) { query = it }
+                    SkField(query, stringResource(R.string.sk_keys_pick_search), search = true) { query = it }
                 }
             }
             Rule(edge)
@@ -211,9 +211,9 @@ internal fun SkCarKeyTaskDialog(slot: String, current: SkKeyTask?, onDismiss: ()
                     Chevron(byName)
                 }
                 if (byName) {
-                    Field(typedTask, stringResource(R.string.sk_keys_pick_task)) { typedTask = it }
+                    SkField(typedTask, stringResource(R.string.sk_keys_pick_task)) { typedTask = it }
                     Spacer(Modifier.height(6.dp))
-                    Field(typedProject, stringResource(R.string.sk_keys_pick_project)) { typedProject = it }
+                    SkField(typedProject, stringResource(R.string.sk_keys_pick_project)) { typedProject = it }
                     Spacer(Modifier.height(8.dp))
                     Row(Modifier.fillMaxWidth()) {
                         Spacer(Modifier.weight(1f))
@@ -333,7 +333,7 @@ private fun Rule(color: Color) {
 
 /** A one-line text field in the look of the fields: a thin frame, the hint dim while it is empty. */
 @Composable
-private fun Field(value: String, hint: String, search: Boolean = false, onChange: (String) -> Unit) {
+internal fun SkField(value: String, hint: String, search: Boolean = false, onChange: (String) -> Unit) {
     val style = TextStyle(color = SkUi.color(SkRole.FIELD_TEXT), fontSize = labelSp())
     val shape = RoundedCornerShape(24.dp)
     Row(

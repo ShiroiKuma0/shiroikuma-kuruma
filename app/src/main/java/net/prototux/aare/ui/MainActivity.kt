@@ -292,7 +292,7 @@ private fun Home() {
                 verticalArrangement = Arrangement.spacedBy(16.dp),
             ) {
                 item { Header { skUi = true } }
-                item { shiroikuma.kuruma.SkUiEntry { skUi = true } }
+                item { Column { shiroikuma.kuruma.SkUiEntry { skUi = true }; shiroikuma.kuruma.SkMainLayouts(state.connected) } } // 白い熊: the UI page, and the layouts while a car is there
                 item { UpdateBanner() }
                 item { CertificateExpiryBanner() }
                 item { StatusCard(state) }
@@ -1248,6 +1248,7 @@ private fun CarScreenSettings(settings: Settings, refresh: Int, openFaces: () ->
             // Automatic (the cards in order and the big map) or the layouts made in the layout editor;
             // the switch picks what the car shows, and the options for it.
             Spacer(Modifier.height(12.dp))
+            if (shiroikuma.kuruma.SkDash.on) shiroikuma.kuruma.SkDashMoved() else { // 白い熊: the UI page's dashboard takes the place of these
             Choices(stringResource(R.string.dash_mode_title), listOf("auto" to stringResource(R.string.dash_mode_auto), "custom" to stringResource(R.string.dash_mode_custom)),
                 if (dashCustom) "custom" else "auto") { dashCustom = it == "custom"; settings.dashboardCustom = dashCustom }
             Text(stringResource(if (dashCustom) R.string.dash_mode_custom_hint else R.string.dash_mode_auto_hint),
@@ -1270,6 +1271,7 @@ private fun CarScreenSettings(settings: Settings, refresh: Int, openFaces: () ->
                     Select(stringResource(R.string.dash_rotate_title), rotateOptions(rotate), rotate.toString()) { rotate = it.toInt(); settings.dashboardRotateSeconds = rotate }
                 }
             }
+            } // 白い熊
             Spacer(Modifier.height(16.dp))
             HorizontalDivider()
             Spacer(Modifier.height(12.dp))
@@ -1661,6 +1663,7 @@ private fun launcherCandidates(l: LauncherLists, hidden: Set<String>, phoneScree
         if (browser) Triple(CarRuntime.BROWSER_ID, stringResource(R.string.browser_app_label), null) else null,
         if (videos) Triple(CarRuntime.VIDEOS_ID, stringResource(R.string.videos_app_label), null) else null,
         if (homeApp) Triple(CarRuntime.HOME_ID, stringResource(R.string.home_app_label), null) else null,
+        if (shiroikuma.kuruma.SkDash.on) Triple(shiroikuma.kuruma.SK_LAYOUTS_APP, stringResource(R.string.app_name), null) else null, // 白い熊: the layouts
     )
 }
 

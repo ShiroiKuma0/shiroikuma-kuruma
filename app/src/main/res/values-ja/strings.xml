@@ -887,6 +887,7 @@
     <string name="browser_forward">進む</string>
     <string name="browser_reload">再読み込み</string>
     <string name="browser_home">ホームページ</string>
+    <string name="browser_page_stopped">ページが動かなくなりました。再読み込みすると開き直せます。</string>
     <string name="browser_address_hint">検索、またはアドレスを入力</string>
 
     <!-- assistant: voice assistant settings and bar -->

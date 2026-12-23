@@ -13,6 +13,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,7 +37,7 @@ const val SK_RECORDING_SCALE = 2.6f
 fun skMarkLimit(asked: Int?): Int = if (asked == null || asked <= 0) SkCarMark.LIMIT_DEFAULT_S else asked.coerceAtMost(SkCarMark.LIMIT_MAX_S)
 
 /**
- * The method `car_mark` of the automation door: `mark` = `recording`, `state` = `on` | `off`,
+ * The method `car_mark` of the automation door: `mark` = `recording`, `state` = `on` | `off` | `done`,
  * `limit_s` (optional). The mark is kept in memory only: it goes out with `off`, by itself after
  * the limit (a repeated `on` starts the time again), when the car session ends, and with the
  * process. With no car connected nothing is kept.
@@ -50,7 +51,12 @@ object SkCarMark {
 
     /** Read by the bar. */
     var recording by mutableStateOf(false)
-        private set
+        internal set
+
+    const val DONE = "OK:done"
+
+    /** Called on the main thread with `done`: the note is over and its last beep has sounded, the music may play again (`CarSession`). */
+    var onDone: (() -> Unit)? = null
 
     @Volatile private var car = false
     private val main = Handler(Looper.getMainLooper())
@@ -62,6 +68,7 @@ object SkCarMark {
     /** A car session began or ended (`CarSession.start`, `teardown`). */
     fun car(connected: Boolean) {
         car = connected
+        if (!connected) onDone = null
         if (!connected) main.post { main.removeCallbacks(expire); recording = false }
     }
 
@@ -72,7 +79,17 @@ object SkCarMark {
         val on = when (extras?.getString("state")) {
             "on" -> true
             "off" -> false
-            else -> return "ERROR:state is on or off"
+            "done" -> {
+                if (!car) return NO_CAR
+                main.post {
+                    main.removeCallbacks(expire)
+                    recording = false
+                    DiagLog.add("car mark recording: done, the last beep has sounded")
+                    onDone?.invoke()
+                }
+                return DONE
+            }
+            else -> return "ERROR:state is on, off or done"
         }
         if (!car) return NO_CAR
         @Suppress("DEPRECATION")
@@ -93,9 +110,28 @@ object SkCarMark {
  * network and bell. Nothing while off, and nothing outside the fork's bar.
  */
 @Composable
-fun SkBarRecording() {
-    if (!SkCarMark.recording || !LocalSkActive.current || !LocalSkBar.current) return
+fun SkBarRecording(home: Boolean) {
+    // On the home screen the mark stands over the map (SkMapRecording), never twice.
+    if (home || !SkCarMark.recording || !LocalSkActive.current || !LocalSkBar.current) return
     Box(Modifier.skBarItem(SkBarKind.STATUS)) {
         Icon(Icons.Rounded.Mic, stringResource(R.string.sk_bar_recording), tint = SkUi.color(SkRole.CAR_BAR_RECORDING), modifier = Modifier.size(skStatusSize(16.dp) * SK_RECORDING_SCALE))
+    }
+}
+
+/**
+ * The mark over the map of the home screen (白い熊, 2026-12-23): at the map's left edge, in the middle
+ * of its height, `CAR_MAP_RECORDING` per cent of it high, with a black line around it. [left],
+ * [top] and [height]: the map card's place, or the whole screen's where no map is, dp. It takes no touches.
+ */
+@Composable
+fun SkMapRecording(left: Float, top: Float, height: Float) {
+    if (!SkCarMark.recording) return
+    // The glyph is 19 of its box's 24 parts high and begins 5 parts in.
+    val box = height * SkUi.size(SkSize.CAR_MAP_RECORDING) / 100f * 24f / 19f
+    val line = (box / 24f).coerceIn(1.5f, 6f)
+    Box(Modifier.offset((left + 10f - box * 5f / 24f).dp, (top + (height - box) / 2f).dp).size(box.dp)) {
+        for (x in -1..1) for (y in -1..1) if (x != 0 || y != 0)
+            Icon(Icons.Rounded.Mic, null, tint = androidx.compose.ui.graphics.Color.Black, modifier = Modifier.offset((x * line).dp, (y * line).dp).size(box.dp))
+        Icon(Icons.Rounded.Mic, stringResource(R.string.sk_bar_recording), tint = SkUi.color(SkRole.CAR_BAR_RECORDING), modifier = Modifier.size(box.dp))
     }
 }

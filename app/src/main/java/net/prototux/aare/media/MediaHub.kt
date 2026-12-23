@@ -52,6 +52,9 @@ interface MediaHub {
     /** The queue of what [playback] follows, around the current track; empty when the app shares none. */
     val queue: StateFlow<List<MediaQueueItem>> get() = kotlinx.coroutines.flow.MutableStateFlow(emptyList())
 
+    /** 白い熊: the like button of what [playback] follows; null when its app has none. */
+    val like: StateFlow<shiroikuma.kuruma.SkLike?> get() = kotlinx.coroutines.flow.MutableStateFlow(null)
+
     /** Plays the queue item [id] of [queue]. */
     fun skipTo(id: Long) {}
 

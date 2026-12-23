@@ -158,6 +158,7 @@ fun CarShell(
     Surface(color = MaterialTheme.colorScheme.background, modifier = Modifier.fillMaxSize().carBackdrop()) {
         BoxWithConstraints(Modifier.fillMaxSize().then(modifier).rotaryWrap()) {
             val portrait = maxHeight > maxWidth
+            val skNoBar = shiroikuma.kuruma.skHomeWithoutBar(state) // 白い熊: the home screen without the bar
             // The visible area, not LocalConfiguration: that is the whole codec frame, margins included.
             val area = DpSize(maxWidth, maxHeight)
             // A layout may hide the rail on the dashboard, only where keys stand in for it: a screen
@@ -169,25 +170,26 @@ fun CarShell(
                 ContentArea(state, actions, appContent, navMap, Modifier.fillMaxSize())
                 val bottom = portrait || state.railBottom
                 val side = when { bottom -> Alignment.BottomCenter; state.railOnRight -> Alignment.CenterEnd; else -> Alignment.CenterStart }
-                HiddenBar(state, actions, area, barButtonDefaultX(bottom, state.railOnRight), side) {
+                if (!skNoBar) HiddenBar(state, actions, area, barButtonDefaultX(bottom, state.railOnRight), side) {
                     Rail(state, actions, horizontal = bottom, area)
                 }
             } else if (portrait || state.railBottom) {
                 Column(Modifier.fillMaxSize()) {
                     ContentArea(state, actions, appContent, navMap, Modifier.weight(1f))
-                    Rail(state, actions, horizontal = true, area)
+                    if (!skNoBar) Rail(state, actions, horizontal = true, area)
                 }
             } else {
                 Row(Modifier.fillMaxSize()) {
-                    if (!state.railOnRight) Rail(state, actions, horizontal = false, area)
+                    if (!skNoBar && !state.railOnRight) Rail(state, actions, horizontal = false, area)
                     ContentArea(state, actions, appContent, navMap, Modifier.weight(1f))
-                    if (state.railOnRight) Rail(state, actions, horizontal = false, area)
+                    if (!skNoBar && state.railOnRight) Rail(state, actions, horizontal = false, area)
                 }
             }
             OverMap { DashLayoutPicker(state, actions) }
             overlay(Modifier.align(Alignment.BottomCenter))
             OverMap { NoticeOverlay(state, actions, Modifier.align(Alignment.TopCenter)) }
             CallOverlay(state, actions, Modifier.align(Alignment.TopCenter))
+            shiroikuma.kuruma.SkKeyTestOverlay(Modifier.align(Alignment.TopCenter)) // 白い熊: the key test
         }
     }
 }
@@ -423,9 +425,15 @@ private fun RailContent(state: CarUiState, actions: CarActions, horizontal: Bool
     }
     val menu: @Composable () -> Unit = {
         // A long press: the dashboard's layout picker (see DashLayoutPicker), once there's a saved layout.
-        val pick = if (state.canPickDashLayout()) ({ state.openLayoutPicker(actions) }) else null
+        val layouts = state.app(shiroikuma.kuruma.SK_LAYOUTS_APP) // 白い熊: with our layouts, their view
+        val pick = if (layouts != null) ({ actions.openApp(layouts) }) else if (state.canPickDashLayout()) ({ state.openLayoutPicker(actions) }) else null
         if (state.screen == CarScreen.Dashboard) RailButton(Icons.Rounded.Apps, stringResource(R.string.dash_menu_apps), false, touch, iconSize, onLongClick = pick) { actions.openLauncher() }
-        else RailButton(Icons.Rounded.Home, stringResource(R.string.dash_menu_home), false, touch, iconSize, onLongClick = pick) { actions.goHome() }
+        else {
+            // 白い熊: the app list above the house, on every screen that has the bar.
+            RailButton(Icons.Rounded.Apps, stringResource(R.string.dash_menu_apps), state.screen == CarScreen.Launcher, touch, iconSize) { actions.openLauncher() }
+            if (!horizontal) Spacer(Modifier.height(shiroikuma.kuruma.skBarGap(8.dp)))
+            RailButton(Icons.Rounded.Home, stringResource(R.string.dash_menu_home), false, touch, iconSize, onLongClick = pick) { actions.goHome() }
+        }
     }
     val mic: @Composable () -> Unit = { if (shiroikuma.kuruma.SkUi.micButton) MicButton(state.listening, touch, iconSize, stop = state.voiceButtonIsStop) { actions.assistant() } }
     val bell = { state.apps.firstOrNull { it.kind == CarAppKind.NOTIFICATIONS }?.let(actions::openApp) }
@@ -449,7 +457,7 @@ private fun RailContent(state: CarUiState, actions: CarActions, horizontal: Bool
             val status: @Composable () -> Unit = { Row(horizontalArrangement = Arrangement.spacedBy(shiroikuma.kuruma.skBarGap(10.dp)), verticalAlignment = Alignment.CenterVertically) {
                 RailWidgets(widgets, state.weather.takeIf { state.weatherInBar }, phoneStatus, horizontal = true, spacing = shiroikuma.kuruma.skBarGap(10.dp))
                 if (state.chrome.phoneSignal) androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.skBarItem(shiroikuma.kuruma.SkBarKind.STATUS)) { NetworkStatusIcons(phoneStatus) } // 白い熊
-                shiroikuma.kuruma.SkBarRecording(); if (shiroikuma.kuruma.SkUi.barBell) NotificationBell(state) { bell() } // 白い熊: the recording mark, and the bell behind its switch
+                shiroikuma.kuruma.SkBarRecording(home = state.screen == CarScreen.Dashboard); if (shiroikuma.kuruma.SkUi.barBell) NotificationBell(state) { bell() } // 白い熊: the recording mark, and the bell behind its switch
             } }
             if (state.driverOnRight) status() else driverEnd()
             Row(Modifier.weight(1f), horizontalArrangement = Arrangement.Center, verticalAlignment = Alignment.CenterVertically) {
@@ -473,7 +481,7 @@ private fun RailContent(state: CarUiState, actions: CarActions, horizontal: Bool
                 Spacer(Modifier.height(shiroikuma.kuruma.skBarGap(4.dp)))
                 if (state.chrome.phoneSignal) androidx.compose.foundation.layout.Box(androidx.compose.ui.Modifier.skBarItem(shiroikuma.kuruma.SkBarKind.STATUS)) { NetworkStatusIcons(phoneStatus) } // 白い熊
             }
-            shiroikuma.kuruma.SkBarRecording(); if (shiroikuma.kuruma.SkUi.barBell) NotificationBell(state) { bell() } // 白い熊: the recording mark, and the bell behind its switch
+            shiroikuma.kuruma.SkBarRecording(home = state.screen == CarScreen.Dashboard); if (shiroikuma.kuruma.SkUi.barBell) NotificationBell(state) { bell() } // 白い熊: the recording mark, and the bell behind its switch
             // The apps are the only weighted child, so they are measured last and are the part that
             // gives up space: menu and mic (the only way home on touch-only units) keep their size.
             Box(Modifier.weight(1f), contentAlignment = Alignment.Center) {
@@ -642,10 +650,10 @@ internal fun Dashboard(
         // the automatic one: the screen's shape decides, the user's cards in order (Settings >
         // Dashboard), as many as there is room for, the first getting the big space.
         val automatic = defaultDashLayout(w, h, gutter.value, state.dashboardCards.map { it.id }, hasContent, mapBig = state.dashboardMapBig, sideScale = shiroikuma.kuruma.skSideScale()) // 白い熊
-        val saved = if (editor != null || key == null || !state.dashboardCustom) null
+        val saved = if (editor != null || key == null || !state.dashboardCustom || shiroikuma.kuruma.SkDash.on) null // 白い熊: the UI page's dashboard comes first
             else state.dashLayouts.resolveLayout(key, w, h, gutter.value, DISPLAY_MIN_SIZES, state.dashboardCards.map { it.id }, hasContent, known,
                 emptyPolicy = EmptyCardPolicy.PER_CARD, mapBig = state.dashboardMapBig)
-        val resolved = editor?.tree ?: saved?.root ?: automatic
+        val resolved = editor?.tree ?: saved?.root ?: shiroikuma.kuruma.skDashTree(w, h, key != null, hasContent) ?: automatic // 白い熊
         val spacing = editSpacing ?: saved?.layoutId?.let { id -> state.dashLayouts.forHeadUnit(key!!).layouts.firstOrNull { it.id == id } }
             ?.let { dashSpacing(it.gapDp, it.marginDp, gutter.value) } ?: dashSpacing(null, null, gutter.value)
         val cw = spacing.width(w)
@@ -721,6 +729,8 @@ internal fun Dashboard(
                     }
                 }
             }
+            if (editor == null) geometry.leaves.firstOrNull { it.leaf.id == primaryMap }?.rect?.let { r -> shiroikuma.kuruma.SkMapClock(r.left + ox, r.top + oy, r.width, r.height, state.activeNavAppId, state.app(state.activeNavAppId)?.label) } // 白い熊: the clock over the map
+            if (editor == null) (geometry.leaves.firstOrNull { it.leaf.id == primaryMap }?.rect ?: DashRect(0f, 0f, cw, ch)).let { r -> shiroikuma.kuruma.SkMapRecording(r.left + ox, r.top + oy, r.height) } // 白い熊: the microphone while a note records
             if (editor != null) CompositionLocalProvider(LocalOwnCards provides ownCards) { EditorOverlay(editor, geometry, ox, pad) }
         }
     }
@@ -919,7 +929,9 @@ internal fun Card(modifier: Modifier, onClick: (() -> Unit)? = null, content: @C
 private fun NavCard(state: CarUiState, actions: CarActions, navMap: @Composable (CarAppEntry, Modifier) -> Unit, modifier: Modifier) {
     val nav = state.app(state.activeNavAppId)
     val guidance = state.phoneGuidance
-    Card(modifier) {
+    // 白い熊: without the bar the card always leads on: from a phone app's directions, and with no navigation app.
+    val skTap: (() -> Unit)? = if (guidance != null || state.apps.none { it.isNavigation }) ({ nav?.let(actions::openApp) ?: actions.openLauncher() }) else null
+    Card(modifier, onClick = skTap) {
         if (guidance != null) {
             GuidanceCard(guidance)
         } else if (nav != null && nav.kind == CarAppKind.STANDALONE) {
@@ -1045,7 +1057,13 @@ private fun MediaCard(state: CarUiState, actions: CarActions, compact: Boolean, 
         val narrow = LocalDashFit.current && !compact && maxWidth < 280.dp
         val pad = cardPad(if (narrow) 14.dp else 24.dp)
         val touch = LocalCarDimens.current.touchTarget
-        val skips = !LocalDashFit.current || mediaSkipsFit(maxWidth - pad * 2, touch)
+        // 白い熊: all three buttons in every card, shrunk to its width, with the heart above the first.
+        val skWidth = maxWidth
+        val skButtons = if (state.like != null) 4 else 3
+        val skSize = if (compact) minOf(touch, (maxWidth - 32.dp - 90.dp) / skButtons).coerceAtLeast(28.dp) else minOf(touch, (maxWidth - pad * 2 - 8.dp) / 3)
+        val skRest = maxHeight - pad * 2 - skSize - 80.dp // the text, the progress line and the gaps
+        val skHeart = if (state.like == null || compact) 0.dp else minOf(skSize, skRest).coerceAtLeast(minOf(skSize, 34.dp))
+        val skArt = compact || skRest - skHeart >= (if (narrow) 56.dp else 72.dp)
         if (np?.art != null && !compact) {
             Image(np.art.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop, alpha = 0.35f)
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(listOf(Color.Transparent, MaterialTheme.colorScheme.surfaceContainer))))
@@ -1067,14 +1085,14 @@ private fun MediaCard(state: CarUiState, actions: CarActions, compact: Boolean, 
         }
         if (compact) {
             Row(Modifier.fillMaxSize().padding(cardPadding(16.dp, 0.dp)), verticalAlignment = Alignment.CenterVertically) {
-                Art(np, 80)
-                Spacer(Modifier.width(16.dp))
+                if (skWidth - 32.dp - skSize * skButtons >= 186.dp) { Art(np, 80); Spacer(Modifier.width(16.dp)) } // 白い熊
                 Column(Modifier.weight(1f)) { content() }
-                MediaButtons(np, actions)
+                state.like?.let { shiroikuma.kuruma.SkHeart(it, skSize) } // 白い熊
+                MediaButtons(np, actions, skSize)
             }
         } else {
             Column(Modifier.fillMaxSize().padding(pad)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
+                if (skArt) Row(verticalAlignment = Alignment.CenterVertically) {
                     Art(np, if (narrow) 56 else 72)
                     Spacer(Modifier.width(if (narrow) 10.dp else 16.dp))
                     if (media != null) AppIcon(media, if (narrow) 24 else 28)
@@ -1097,7 +1115,11 @@ private fun MediaCard(state: CarUiState, actions: CarActions, compact: Boolean, 
                     )
                     Spacer(Modifier.height(if (narrow) 8.dp else 12.dp))
                 }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) { MediaButtons(np, actions, skips = skips) }
+                state.like?.let { like -> Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) { // 白い熊
+                    Box(Modifier.size(skSize, skHeart), contentAlignment = Alignment.Center) { shiroikuma.kuruma.SkHeart(like, skHeart) }
+                    repeat(2) { Spacer(Modifier.width(skSize)) }
+                }; Spacer(Modifier.height(6.dp)) }
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceEvenly) { MediaButtons(np, actions, skSize) }
             }
         }
     } }
@@ -1116,10 +1138,10 @@ private fun Art(np: NowPlaying?, sizeDp: Int) {
 }
 
 @Composable
-private fun MediaButtons(np: NowPlaying?, actions: CarActions, skips: Boolean = true) {
-    if (skips) RoundIcon(Icons.Rounded.SkipPrevious, stringResource(R.string.media_action_previous), filled = false) { actions.mediaPrevious() }
-    RoundIcon(if (np?.playing == true) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, stringResource(R.string.media_action_play_pause), filled = true) { actions.mediaPlayPause() }
-    if (skips) RoundIcon(Icons.Rounded.SkipNext, stringResource(R.string.media_action_next), filled = false) { actions.mediaNext() }
+private fun MediaButtons(np: NowPlaying?, actions: CarActions, size: Dp) {
+    RoundIcon(Icons.Rounded.SkipPrevious, stringResource(R.string.media_action_previous), filled = false, size = size) { actions.mediaPrevious() }
+    RoundIcon(if (np?.playing == true) Icons.Rounded.Pause else Icons.Rounded.PlayArrow, stringResource(R.string.media_action_play_pause), filled = true, size = size) { actions.mediaPlayPause() }
+    RoundIcon(Icons.Rounded.SkipNext, stringResource(R.string.media_action_next), filled = false, size = size) { actions.mediaNext() }
 }
 
 /** Whether previous, play/pause and next all fit across [width] at full touch size [touch]; else only play/pause shows. */

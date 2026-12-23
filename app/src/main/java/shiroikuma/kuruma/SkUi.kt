@@ -200,6 +200,7 @@ enum class SkSize(val key: String, val group: SkGroup, val default: Int, val min
     CAR_BAR_BUTTON("car_bar_button", SkGroup.CAR, 76, 24, 200, 1, SkUnit.DP, R.string.sk_size_car_bar_button),
     CAR_BAR_GAP("car_bar_gap", SkGroup.CAR, 8, 0, 40, 1, SkUnit.DP, R.string.sk_size_car_bar_gap),
     CAR_BAR_STATUS("car_bar_status", SkGroup.CAR, 22, 8, 64, 1, SkUnit.DP, R.string.sk_size_car_bar_status),
+    CAR_MAP_RECORDING("car_map_recording", SkGroup.CAR, 20, 5, 60, 1, SkUnit.PERCENT, R.string.sk_size_car_map_recording),
     CAR_BAR_ICON("car_bar_icon", SkGroup.CAR, 100, 40, 400, 5, SkUnit.PERCENT, R.string.sk_size_car_bar_icon),
     CAR_BAR_CLOCK_ALIGN("car_bar_clock_align", SkGroup.CAR, 50, 0, 100, 5, SkUnit.PERCENT, R.string.sk_size_car_bar_clock_align),
     CAR_BAR_STATUS_ALIGN("car_bar_status_align", SkGroup.CAR, 50, 0, 100, 5, SkUnit.PERCENT, R.string.sk_size_car_bar_status_align),
@@ -259,6 +260,15 @@ object SkUi {
     private const val CAR_LINK = "car_link"
     private const val KANJI_CLOCK = "kanji_clock"
     private const val KANJI_LAYOUT = "kanji_layout"
+    /** The dashboard of the UI page, JSON ([SkDash]); the car screen's size and the navigation apps seen, for its rows. */
+    private const val DASHBOARD = "dashboard"
+    private const val LAYOUTS = "layouts"
+    private const val BAR_ON_HOME = "bar_on_home"
+    private const val CAR_KEY_CODES = "car_key_codes"
+    private const val DASH_SCREEN = "dash_screen"
+    private const val DASH_APPS = "dash_apps"
+    /** How high the pinned preview of a section was dragged ([skPreviewHeights]); this phone's, not exported. */
+    private const val PREVIEW_HEIGHTS = "preview_heights"
     /** What the car's keys run in 白い熊 自由作業盤, JSON ([SkCarKeys]). */
     private const val CAR_KEY_TASKS = "car_key_tasks"
     /** The filter heads' order and pins, JSON per screen ([SkFilterLayout]). */
@@ -356,21 +366,64 @@ object SkUi {
      * Whether the clock card of the car's home screen is the kanji clock ([SkKanjiClock]). On by default
      * (白い熊, 2026-12-22); off, the style chosen on upstream's page "Clock and custom cards" is shown.
      */
-    var kanjiClock by mutableStateOf(true)
-        private set
+    val kanjiClock: Boolean get() = if (SkDash.on) SkDash.active.kanji else kanjiClockAlone
+    private var kanjiClockAlone by mutableStateOf(true)
 
     fun storeKanjiClock(on: Boolean) {
-        kanjiClock = on
+        kanjiClockAlone = on
+        if (SkDash.on) SkDash.activeKanji(on)
         prefs?.edit()?.putInt(KANJI_CLOCK, if (on) 1 else 0)?.apply()
     }
 
     /** The kanji clock's form, one of [SK_KANJI_FORMS]. Chosen, never changed by the card's shape. */
-    var kanjiLayout by mutableStateOf(SK_KANJI_LOW)
-        private set
+    val kanjiLayout: Int get() = if (SkDash.on) SkDash.active.kanjiForm else kanjiLayoutAlone
+    private var kanjiLayoutAlone by mutableStateOf(SK_KANJI_LOW)
 
     fun storeKanjiLayout(layout: Int) {
-        kanjiLayout = layout.coerceIn(0, SK_KANJI_FORMS - 1)
-        prefs?.edit()?.putInt(KANJI_LAYOUT, kanjiLayout)?.apply()
+        kanjiLayoutAlone = layout.coerceIn(0, SK_KANJI_FORMS - 1)
+        if (SkDash.on) SkDash.clockForm(SkDash.active.id, kanjiLayoutAlone)
+        prefs?.edit()?.putInt(KANJI_LAYOUT, kanjiLayoutAlone)?.apply()
+    }
+
+    /** The bar on the car's home screen while a layout with the map or the music is there. Off by default (白い熊, 2026-12-23); every other screen has it always. */
+    var barOnHome by mutableStateOf(false)
+        private set
+
+    fun storeBarOnHome(on: Boolean) {
+        barOnHome = on
+        prefs?.edit()?.putInt(BAR_ON_HOME, if (on) 1 else 0)?.apply()
+    }
+
+    /** The key codes the last car said it can send; this phone's note, not in the export. */
+    var carKeyCodes by mutableStateOf<List<Int>>(emptyList())
+        private set
+
+    fun storeCarKeyCodes(codes: List<Int>) {
+        carKeyCodes = codes
+        prefs?.edit()?.putString(CAR_KEY_CODES, codes.joinToString(","))?.apply()
+    }
+
+    private var app: Context? = null
+
+    /** Upstream's setting follows the layout in use, so that its own page marks the right style. */
+    internal fun stockClockChanged() {
+        val c = app ?: return
+        val face = SkDash.face ?: return
+        val settings = net.prototux.aare.Settings(c)
+        if (settings.clockFace != face) settings.clockFace = face
+    }
+
+    fun storeLayouts(encoded: String) { prefs?.edit()?.putString(LAYOUTS, encoded)?.apply() }
+    fun storeDashScreen(size: String) { prefs?.edit()?.putString(DASH_SCREEN, size)?.apply() }
+    fun storeDashApps(encoded: String) { prefs?.edit()?.putString(DASH_APPS, encoded)?.apply() }
+
+    /** Per section of the page: the share of the screen its pinned preview was dragged to, per cent. */
+    var previewHeights by mutableStateOf<Map<String, Int>>(emptyMap())
+        private set
+
+    fun storePreviewHeight(section: String, percent: Int) {
+        previewHeights = previewHeights + (section to percent)
+        prefs?.edit()?.putString(PREVIEW_HEIGHTS, previewHeights.entries.joinToString(",") { "${it.key}:${it.value}" })?.apply()
     }
 
     fun storeBarBell(on: Boolean) {
@@ -391,6 +444,7 @@ object SkUi {
     /** Safe to call from anywhere, any number of times; the roles answer with their defaults before it. */
     fun init(context: Context) {
         if (prefs != null) return
+        app = context.applicationContext
         prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         load()
     }
@@ -409,10 +463,19 @@ object SkUi {
         barBell = p.getInt(BAR_BELL, 1) != 0
         clock24 = p.getInt(CLOCK_24, 0) and SK_CLOCK_ALL
         carLink = p.getInt(CAR_LINK, 1) != 0
-        kanjiClock = p.getInt(KANJI_CLOCK, 1) != 0
-        kanjiLayout = p.getInt(KANJI_LAYOUT, SK_KANJI_LOW).coerceIn(0, SK_KANJI_FORMS - 1)
+        barOnHome = p.getInt(BAR_ON_HOME, 0) != 0
+        carKeyCodes = csv(p.getString(CAR_KEY_CODES, "")).mapNotNull { it.toIntOrNull() }
+        kanjiClockAlone = p.getInt(KANJI_CLOCK, 1) != 0
+        kanjiLayoutAlone = p.getInt(KANJI_LAYOUT, SK_KANJI_LOW).coerceIn(0, SK_KANJI_FORMS - 1)
         filterLayout = p.getString(FILTER_LAYOUT, "").orEmpty()
         carKeyTasks = p.getString(CAR_KEY_TASKS, "").orEmpty()
+        previewHeights = skPreviewHeights(p.getString(PREVIEW_HEIGHTS, "").orEmpty())
+        val stored = p.getString(LAYOUTS, null)
+        val first = SkLayout("first", SK_FIRST_LAYOUT, kanji = kanjiClockAlone, kanjiForm = kanjiLayoutAlone,
+            face = app?.let { net.prototux.aare.Settings(it).clockFace } ?: net.prototux.aare.faces.FaceStore.PLAIN_CLOCK)
+        SkDash.load(stored, p.getString(DASHBOARD, null), first, p.getString(DASH_SCREEN, null), p.getString(DASH_APPS, null))
+        // The one arrangement of the builds before becomes the first layout, once.
+        if (stored == null) storeLayouts(SkDash.encodeLayouts(SkDash.all))
         revision++
     }
 
@@ -510,7 +573,7 @@ object SkUi {
     fun toJson(): JSONObject = JSONObject().apply {
         val p = prefs ?: return@apply
         // The backup directory is a grant of this install and means nothing on another.
-        p.all.forEach { (k, v) -> if (k != EXPORT_DIR && (v is Int || v is String)) put(k, v) }
+        p.all.forEach { (k, v) -> if (k != EXPORT_DIR && k != DASH_SCREEN && k != DASH_APPS && k != PREVIEW_HEIGHTS && k != CAR_KEY_CODES && (v is Int || v is String)) put(k, v) }
     }
 
     /**
@@ -523,6 +586,7 @@ object SkUi {
         SkRole.entries.forEach { r -> "c_${r.key}".let { k -> if (json.has(k)) (json.opt(k) as? Number)?.let { e.putInt(k, it.toInt()) } else e.remove(k) } }
         SkSize.entries.forEach { s -> "s_${s.key}".let { k -> if (json.has(k)) (json.opt(k) as? Number)?.let { e.putInt(k, it.toInt().coerceIn(s.min, s.max)) } else e.remove(k) } }
         SkFont.entries.forEach { f -> "f_${f.key}".let { k -> (json.opt(k) as? String)?.let { e.putString(k, it) } ?: e.remove(k) } }
+        BAR_ON_HOME.let { k -> (json.opt(k) as? Number)?.let { e.putInt(k, if (it.toInt() != 0) 1 else 0) } ?: e.remove(k) }
         MIC_BUTTON.let { k -> (json.opt(k) as? Number)?.let { e.putInt(k, if (it.toInt() != 0) 1 else 0) } ?: e.remove(k) }
         BAR_BELL.let { k -> (json.opt(k) as? Number)?.let { e.putInt(k, if (it.toInt() != 0) 1 else 0) } ?: e.remove(k) }
         CLOCK_24.let { k -> (json.opt(k) as? Number)?.let { e.putInt(k, it.toInt() and SK_CLOCK_ALL) } ?: e.remove(k) }
@@ -533,11 +597,15 @@ object SkUi {
         (json.opt(FILTER_LAYOUT) as? String)?.let { e.putString(FILTER_LAYOUT, it) } ?: e.remove(FILTER_LAYOUT)
         // Read and written again: only key codes with named tasks pass.
         (json.opt(CAR_KEY_TASKS) as? String)?.let { SkCarKeys.encode(SkCarKeys.decode(it)) }?.takeIf { it.isNotEmpty() }?.let { e.putString(CAR_KEY_TASKS, it) } ?: e.remove(CAR_KEY_TASKS)
+        // Read and written again: only what an arrangement can hold passes.
+        (json.opt(DASHBOARD) as? String)?.let { e.putString(DASHBOARD, SkDash.encode(SkDash.decode(it))) } ?: e.remove(DASHBOARD)
+        (json.opt(LAYOUTS) as? String)?.let { SkDash.decodeLayouts(it) }?.let { e.putString(LAYOUTS, SkDash.encodeLayouts(it)) } ?: e.remove(LAYOUTS)
         p.all.keys.filter { it.startsWith(FILTER_FLAG) }.forEach { e.remove(it) }
         json.keys().asSequence().filter { it.startsWith(FILTER_FLAG) && it.length < 64 }.forEach { k ->
             (json.opt(k) as? Number)?.let { e.putInt(k, if (it.toInt() != 0) 1 else 0) }
         }
         e.commit()
         load()
+        stockClockChanged()
     }
 }

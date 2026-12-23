@@ -97,7 +97,7 @@ internal fun FacesSettings(settings: Settings) {
             Grid(listOf(null) + bundled) { face ->
                 val id = face?.id ?: FaceStore.PLAIN_CLOCK
                 val pick = {
-                    shiroikuma.kuruma.SkUi.storeKanjiClock(false) // 白い熊: one of upstream's styles takes the card back
+                    shiroikuma.kuruma.SkDash.stockChosen(id) // 白い熊: one of upstream's styles takes the card back
                     clock = id
                     settings.clockFace = id
                     settings.showCard(DashCard.CLOCK)

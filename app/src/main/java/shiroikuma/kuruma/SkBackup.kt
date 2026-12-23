@@ -35,6 +35,9 @@ object SkBackup {
 
     /** A font file larger than this is not restored, and neither is a JSON entry larger than upstream's limit. */
     private const val FONT_LIMIT = 40 * 1024 * 1024
+    /** The screenshots of the layouts, part of the UI category; ours are far under the limit. */
+    private const val PICTURES = "layouts/"
+    private const val PICTURE_LIMIT = 12 * 1024 * 1024
 
     /** A tickable part of the backup. [id] names its entry in the ZIP. */
     enum class Cat(val id: String, @StringRes val label: Int, val onByDefault: Boolean = true) {
@@ -47,7 +50,7 @@ object SkBackup {
         companion object {
             fun ofId(id: String): Cat? = entries.firstOrNull { it.id == id }
             val defaults: Set<Cat> get() = entries.filter { it.onByDefault }.toSet()
-            fun ofEntry(name: String): Cat? = entries.firstOrNull { if (it == FONTS) name.startsWith("fonts/") else name == it.entry }
+            fun ofEntry(name: String): Cat? = entries.firstOrNull { if (it == FONTS) name.startsWith("fonts/") else name == it.entry || (it == UI && name.startsWith(PICTURES)) }
         }
     }
 
@@ -85,7 +88,16 @@ object SkBackup {
                 if (isCancelled()) return written
                 onProgress?.invoke(cat, index + 1, ordered.size)
                 when (cat) {
-                    Cat.UI -> zip.json(cat.entry, SkUi.toJson())
+                    Cat.UI -> {
+                        zip.json(cat.entry, SkUi.toJson())
+                        // The screenshots the layouts use; one left behind by a deleted layout is not taken.
+                        SkDash.layouts.mapNotNull { l -> l.picture.takeIf { it.isNotEmpty() }?.let { File(SkLayoutPictures.dir(context), it) } }.filter { it.isFile }.forEach { picture ->
+                            if (isCancelled()) return written
+                            zip.putNextEntry(ZipEntry(PICTURES + picture.name))
+                            picture.inputStream().use { it.copyTo(zip) }
+                            zip.closeEntry()
+                        }
+                    }
                     Cat.SETTINGS -> zip.json(cat.entry, SettingsBackup.export(Settings(context).all))
                     Cat.FONTS -> SkFonts.dir(context).listFiles().orEmpty().filter { it.isFile && !it.name.endsWith(".part") }.sortedBy { it.name }.forEach { font ->
                         if (isCancelled()) return written
@@ -201,36 +213,37 @@ object SkBackup {
                 val cat = Cat.ofEntry(entry.name) ?: continue
                 if (cat !in categories || entry.isDirectory) continue
                 when (cat) {
-                    Cat.UI -> ui = JSONObject(SettingsBackup.readLimited(zip).toString(Charsets.UTF_8))
+                    Cat.UI -> if (entry.name.startsWith(PICTURES)) unpack(zip, SkLayoutPictures.dir(context), entry.name, PICTURE_LIMIT) else ui = JSONObject(SettingsBackup.readLimited(zip).toString(Charsets.UTF_8))
                     Cat.SETTINGS -> settings = SettingsBackup.import(JSONObject(SettingsBackup.readLimited(zip).toString(Charsets.UTF_8)))
-                    Cat.FONTS -> {
-                        // The name alone, never a path out of the fonts directory.
-                        val name = File(entry.name).name
-                        if (name.isBlank() || name.startsWith(".")) continue
-                        val part = File(SkFonts.dir(context), "$name.part")
-                        try {
-                            part.outputStream().use { out ->
-                                val buffer = ByteArray(65536)
-                                var total = 0L
-                                while (true) {
-                                    val n = zip.read(buffer)
-                                    if (n < 0) break
-                                    total += n
-                                    require(total <= FONT_LIMIT) { "font file too large" }
-                                    out.write(buffer, 0, n)
-                                }
-                            }
-                            part.renameTo(File(SkFonts.dir(context), name))
-                            fonts = true
-                        } finally {
-                            part.delete()
-                        }
-                    }
+                    Cat.FONTS -> if (unpack(zip, SkFonts.dir(context), entry.name, FONT_LIMIT)) fonts = true
                 }
             }
         }
         require(known) { "not a backup of this app" }
         return Pending(ui, settings, fonts)
+    }
+
+    /** Writes one file of the archive into [dir], under its name alone, never a path out of it; false when the name is no file's. */
+    private fun unpack(zip: ZipInputStream, dir: File, entry: String, limit: Int): Boolean {
+        val name = File(entry).name
+        if (name.isBlank() || name.startsWith(".")) return false
+        val part = File(dir, "$name.part")
+        try {
+            part.outputStream().use { out ->
+                val buffer = ByteArray(65536)
+                var total = 0L
+                while (true) {
+                    val n = zip.read(buffer)
+                    if (n < 0) break
+                    total += n
+                    require(total <= limit) { "file too large" }
+                    out.write(buffer, 0, n)
+                }
+            }
+            return part.renameTo(File(dir, name))
+        } finally {
+            part.delete()
+        }
     }
 
     /** A backup read and checked, to be applied on the main thread. */

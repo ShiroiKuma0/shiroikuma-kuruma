@@ -58,6 +58,7 @@ private const val USAGE = """AARE desktop head unit: a car screen on your deskto
   --portrait             portrait screen, like a tall center display: offers VIDEO_720x1280 (default), or
                          VIDEO_1080x1920 with --res 1080x1920 (a landscape --res is turned upright), in a tall window
   --dpi N                screen density sent to the phone (default 160, or 240 at 1080p and 1080x1920)
+  --height-margin N      rows of the video the phone leaves black, half above and half below: a wide screen (白い熊)
   --fps60                ask for 60 fps
   --rhd                  right-hand drive
   --cluster              also offer an 800x480 instrument-cluster display (shown in a second window)
@@ -105,7 +106,7 @@ Testing a phone app (all off by default; channels: 1 video, 2 media, 3 guidance,
 
 Keys: Esc/Backspace back · H home · V voice · arrows/wheel rotary · numpad 8/4/6/2 + 5 D-pad
       Enter select · K play/pause · , . prev/next
-      N night/day · P parked/driving · Space pause the drive"""
+      N night/day · P parked/driving · Space pause the drive · S save the car's picture to ~/tmp (白い熊)"""
 
 fun main(args: Array<String>) {
     if ("--help" in args || "-h" in args) { println(USAGE); return }
@@ -190,9 +191,13 @@ private class DesktopHeadUnit(val opts: Map<String, String>, sim: Sim) {
         .let { if (portrait && it[0] > it[1]) it.reversed() else it }
     val width = res[0]
     val height = res[1]
+    // 白い熊: the black rows of a wide screen (--height-margin) are cut from the window: [bandTop] rows above, [bandHeight] shown.
+    val bandTop = (opts["height-margin"]?.toInt() ?: 0).coerceIn(0, height - 2) / 2
+    val bandHeight = height - (opts["height-margin"]?.toInt() ?: 0).coerceIn(0, height - 2)
     val config = HeadUnit.Options(
         width = width, height = height,
         dpi = opts["dpi"]?.toInt() ?: if (minOf(width, height) >= 1080) 240 else 160,
+        heightMargin = opts["height-margin"]?.toInt() ?: 0, // 白い熊
         fps60 = opts.containsKey("fps60"),
         rightHandDrive = opts.containsKey("rhd"),
         cluster = opts.containsKey("cluster"),
@@ -289,8 +294,13 @@ private class DesktopHeadUnit(val opts: Map<String, String>, sim: Sim) {
         screen.preferredSize = if (height > width) {
             // portrait: fit a laptop screen's height
             Dimension(height.coerceAtMost(960) * width / height, height.coerceAtMost(960))
-        } else Dimension(width.coerceAtMost(1280), (width.coerceAtMost(1280) * height / width))
+        } else Dimension(width.coerceAtMost(1280), (width.coerceAtMost(1280) * bandHeight / width)) // 白い熊: the band
         frame.pack()
+        // 白い熊: a drag of the window's edge lays the window out again at once.
+        java.awt.Toolkit.getDefaultToolkit().setDynamicLayout(true)
+        frame.addComponentListener(object : java.awt.event.ComponentAdapter() {
+            override fun componentResized(e: java.awt.event.ComponentEvent) { frame.validate(); frame.repaint() }
+        })
         frame.setLocationRelativeTo(null)
         frame.isVisible = true
         installKeys()
@@ -640,6 +650,7 @@ private class DesktopHeadUnit(val opts: Map<String, String>, sim: Sim) {
                     KeyEvent.VK_N -> { night = !night; h?.setNight(night) }
                     KeyEvent.VK_P -> { driving = !driving; h?.setDriving(driving) }
                     KeyEvent.VK_SPACE -> paused = !paused
+                    KeyEvent.VK_S -> savePicture() // 白い熊
                 }
             }
         }
@@ -647,6 +658,23 @@ private class DesktopHeadUnit(val opts: Map<String, String>, sim: Sim) {
         screen.addKeyListener(keys)
         screen.isFocusable = true
         screen.requestFocusInWindow()
+    }
+
+    /** 白い熊: the car's picture alone — the visible band, at its own size — as a PNG in ~/tmp. */
+    private fun savePicture() {
+        val img = screen.image ?: run { status.text = "No picture yet"; return }
+        val top = bandTop * img.height / height
+        val rows = (bandHeight * img.height / height).coerceIn(1, img.height - top)
+        // A copy at once: the decoder goes on drawing.
+        val copy = BufferedImage(img.width, rows, BufferedImage.TYPE_INT_RGB)
+        copy.createGraphics().run { drawImage(img, 0, -top, null); dispose() }
+        val stamp = java.time.LocalDateTime.now().format(java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss"))
+        val file = File(System.getProperty("user.home"), "tmp/kuruma-$stamp.png")
+        thread {
+            val saved = runCatching { file.parentFile.mkdirs(); javax.imageio.ImageIO.write(copy, "png", file) }.getOrDefault(false)
+            println(if (saved) "saved $file" else "could not save $file")
+            ui { status.text = if (saved) "Saved $file" else "Could not save $file" }
+        }
     }
 
     /** Draws the projection letterboxed and turns mouse input into touches in video coordinates. */
@@ -666,17 +694,17 @@ private class DesktopHeadUnit(val opts: Map<String, String>, sim: Sim) {
         }
 
         private fun viewport(): IntArray {
-            val s = minOf(getWidth().toDouble() / this@DesktopHeadUnit.width, getHeight().toDouble() / this@DesktopHeadUnit.height)
-            val w = (this@DesktopHeadUnit.width * s).toInt(); val h = (this@DesktopHeadUnit.height * s).toInt()
+            val s = minOf(getWidth().toDouble() / this@DesktopHeadUnit.width, getHeight().toDouble() / bandHeight) // 白い熊: the band
+            val w = (this@DesktopHeadUnit.width * s).toInt(); val h = (bandHeight * s).toInt()
             return intArrayOf((getWidth() - w) / 2, (getHeight() - h) / 2, w, h)
         }
 
         private fun toVideo(e: MouseEvent, clamp: Boolean = false): Pair<Int, Int>? {
             val (x0, y0, w, h) = viewport().let { listOf(it[0], it[1], it[2], it[3]) }
             var x = (e.x - x0) * this@DesktopHeadUnit.width / w
-            var y = (e.y - y0) * this@DesktopHeadUnit.height / h
-            if (clamp) { x = x.coerceIn(0, this@DesktopHeadUnit.width - 1); y = y.coerceIn(0, this@DesktopHeadUnit.height - 1) }
-            return if (x in 0 until this@DesktopHeadUnit.width && y in 0 until this@DesktopHeadUnit.height) x to y else null
+            var y = (e.y - y0) * bandHeight / h // 白い熊: within the band, which is what the touch panel covers
+            if (clamp) { x = x.coerceIn(0, this@DesktopHeadUnit.width - 1); y = y.coerceIn(0, bandHeight - 1) }
+            return if (x in 0 until this@DesktopHeadUnit.width && y in 0 until bandHeight) x to y else null
         }
 
         override fun paintComponent(g: Graphics) {
@@ -686,7 +714,8 @@ private class DesktopHeadUnit(val opts: Map<String, String>, sim: Sim) {
             val v = viewport()
             if (img != null) {
                 g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR)
-                g2.drawImage(img, v[0], v[1], v[2], v[3], null)
+                val top = bandTop * img.height / this@DesktopHeadUnit.height // 白い熊: only the band of the picture
+                g2.drawImage(img, v[0], v[1], v[0] + v[2], v[1] + v[3], 0, top, img.width, top + bandHeight * img.height / this@DesktopHeadUnit.height, null)
             } else {
                 g2.color = MUTED
                 g2.font = Font(Font.SANS_SERIF, Font.PLAIN, 18)

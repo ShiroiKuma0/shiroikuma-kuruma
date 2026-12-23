@@ -641,6 +641,9 @@ class CarAppConnection(
 
     // ------------------------------------------------------------------ host binders (app → us)
 
+    /** 白い熊: the media session the app hands over for its player page. */
+    val skMedia = shiroikuma.kuruma.SkMediaPlayback(info.packageName)
+
     private val carHost = object : ICarHost.Stub() {
         override fun getInterfaceVersion(): Int = ICarHost.VERSION
 
@@ -653,6 +656,7 @@ class CarAppConnection(
             "navigation" -> navigationHost.asBinder()
             "constraints" -> constraintHost.asBinder()
             "hardware" -> hardwareHost.asBinder()
+            "media_playback" -> skMedia.asBinder() // 白い熊: the session the player page is drawn from
             else -> throw IllegalArgumentException("Unknown host type: $type")
         }
 

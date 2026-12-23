@@ -72,7 +72,7 @@ skill, a script, a commit message or a command line** — a signing command take
 | --- | --- | --- |
 | `app` | the phone app | **ours** — renamed, signed, built by `buildFork` |
 | `aap` | the Android Auto protocol library (JVM) | upstream’s, untouched |
-| `headunit` | the desktop head unit — a car screen on the PC for testing | upstream’s, untouched; our bench |
+| `headunit` | the desktop head unit — a car screen on the PC for testing | upstream’s, with one addition of ours (lines marked “白い熊:” in `Main.kt` and `HeadUnit.kt`): `--height-margin N` for a wide screen, the window showing only that band and following a drag of its edge; our bench |
 | `xposed` | the optional Xposed module for Google-locked apps (`net.prototux.aare.xposed`) | upstream’s, untouched, not built or shipped |
 
 ### The bench — a car screen on the PC
@@ -88,6 +88,8 @@ JAVA_HOME=<a JDK 17+> headunit/build/install/aare-headunit/bin/aare-headunit --r
 - `--headless DIR` saves pictures instead of opening a window; `--script "tap:X,Y@S key:3@S"` sends
   input; `--route FILE` takes “lat,lon” lines (two points a few metres apart stand still).
 - Only one head unit can be connected at a time. Disconnect wireless adb when the session ends.
+- With `--height-margin` the touch panel is the visible band, as in a car: `tap:X,Y` counts Y from the band’s top (0–639 at the Cadillac’s proportions), while the `--headless` pictures are the whole 1080-row frame.
+- The global skill “headunit” starts it at the Cadillac’s proportions (`--res 1920x1080 --height-margin 440 --dpi 200`, an estimate), over `skhw:15555` with a keeper for the forward, and with `_JAVA_AWT_WM_NONREPARENTING=1`, without which the window does not follow a resize.
 
 ## House rules that bind this repository
 
@@ -165,8 +167,10 @@ The list of what the fork adds on top of upstream — each entry is checked afte
    upstream’s `sideRailFit` and `tightBar`), and one measure, `CAR_BAR_GAP` (`skBarGap`), is the gap
    between all of its items — it replaces upstream’s “space between the apps” setting there
    (白い熊, 2026-12-04, after the first drive with the Cadillac: 476–560 dp high).
-15. On the UI page the preview of the open section is pinned above the rows (at most half the
-   screen), so that it is seen during every drag of a slider (白い熊, 2026-12-04).
+15. On the UI page the preview of the open section is pinned above the rows, so that it is seen during every
+   drag of a slider (白い熊, 2026-12-04). The line under it carries a handle (`SkSplitter.kt`, 白い熊, 2026-12-23): each
+   section’s height in `SkUi.previewHeights` (`preview_heights`, per cent of the screen, not exported;
+   `SkSplitterTest`), before a drag half the screen, 72 % for the dashboard (`skPreviewDefault`).
 16. Not shown (白い熊, 2026-12-04), each behind a constant in `SkHooks.kt`: upstream’s “Thanks” list
    on the About page (`SK_UPSTREAM_THANKS`) and upstream’s single-file settings export under
    Advanced (`SK_UPSTREAM_BACKUP_CARD`).
@@ -234,7 +238,7 @@ The list of what the fork adds on top of upstream — each entry is checked afte
    `is24HourFormat` needs its own decision — `grep -rn is24HourFormat app/src/main/java/net` must print nothing.
 29. The kanji clock (白い熊, 2026-12-22), the clock card as the Japanese clock widgets of 白い熊 自由作業盤 write the time.
    `SkKanjiClock.kt`: `SkKanji` (the words — the rules of 自由作業盤’s tasks `dt.calc.time`, `dt.calc.date`, `dt.numkanji`;
-   `SkKanjiClockTest`), `skKanjiCard` (a tree of `SkKanjiNode`; the twelve forms, `SK_KANJI_LOW` … `SK_KANJI_WIDE_UNDER`, numbers stored
+   `SkKanjiClockTest`), `skKanjiCard` (a tree of `SkKanjiNode`; the eighteen forms, `SK_KANJI_LOW` … `SK_KANJI_THIN_DATE_C`, the thin ones a `SkKanjiStack(spread)`, numbers stored
    and shown on the tiles — chosen, never changed by the
    card’s shape; 白い熊 tries them in the car and then keeps one or two), `SkKanjiClock` (drawn on a canvas and fitted
    whole to the box, the scale taken from the longest words), `SkKanjiClockTiles` (the forms as pictures). Settings:
@@ -245,3 +249,45 @@ The list of what the fork adds on top of upstream — each entry is checked afte
    start of the `Card` line of `ClockCard` (`DashCards.kt`); in `FacesSettings.kt` the tiles before the grid, the first
    line of `pick`, and `&& !…kanjiClock` on the two `selected`. The brush font (Morisawa 勘亭流) is 白い熊’s licensed
    file: never in the repository or the APK.
+30. The dashboard of the UI page (白い熊, 2026-12-23), section “Dashboard”. `SkDash.kt`: the arrangement `SkDashboard`
+   (columns of any width, cards of any height, per cent, size 0 = takes the rest), kept per layout (31) in `SkDash`
+   (`dashboard` is the old key, read once; `dash_screen` and `dash_apps` are this phone’s and stay out of it),
+   `SkDashboard.tree` (upstream’s `DashNode` tree; a card with nothing to show and an empty column close; `SkDashTest`),
+   the clock over the map `SkMapClock` (`SkClockSpot`: corner, distance, box in per cent of the map; look outline or
+   black box; own form; `spotFor` a named navigation app), the moves `movedColumn`, `movedCard`, `cardToNewColumn` and
+   the border `skDashResized`. `SkDashPanel.kt`: the rows, `SkDashMoved`, and the preview `SkDashPreview`, which is the
+   editor (folds by its heading on the pinned preview of `SkUiScreen.kt`): `DashGeo` lays the preview out and says what
+   a finger meets (`hit`) and where a held thing lands (`cardDrop`, `columnDrop`); one `pointerInput` handles tap, border
+   drag, long press and carry; `DashBar` under it holds what is chosen. `cardIcon` gives every card its symbol and
+   colour role (picker, preview, bar); `SkClockDialog` picks a clock from live pictures — for the clock card the kanji
+   forms and upstream’s styles (`Settings.clockFace`, `STOCK_CLOCKS` names them: a style upstream adds needs its line
+   there), for the clock over the map its own form. `SkKanjiClock(outline = true)` draws
+   the black line. Hooks: in `Dashboard` of `CarShell.kt` the end of the `val saved` condition (`SkDash.on`),
+   `skDashTree(…) ?:` in `val resolved`, and the `SkMapClock` line before `EditorOverlay`; in `CarScreenSettings` of
+   `MainActivity.kt` the `if (SkDash.on) SkDashMoved() else {` … `} // 白い熊` around upstream’s “Dashboard layout” and
+   “Cards”. While it is on, `CAR_SIDE_WIDTH` has no row. The clock stands on the home screen’s map card only.
+31. Named layouts (白い熊, 2026-12-23): `SkLayout` / `SkLayouts` in `SkDash.kt` (`layouts`, one JSON text, in the export): name, screenshot,
+   the clock card’s clock (`kanji`, `kanjiForm`, `face`) and the arrangement `dash`; `SkDash.active` is what the car shows,
+   `SkDash.edited` what the UI page edits, `SkDash.value` / `store` the edited one’s arrangement. While `SkDash.on`,
+   `SkUi.kanjiClock` / `kanjiLayout` answer for the active layout and `Settings.clockFace` follows it. `SkLayouts.kt`: the pictures
+   (`filesDir/layouts`, in the backup under `layouts/`), the list, `SkMainLayouts` (phone’s main screen), `SkCarLayouts` (the car app
+   `SK_LAYOUTS_APP`, `CarAppKind.LAYOUTS`), `skHomeWithoutBar` (`SkUi.barOnHome`, off by default), `skLayoutCards`. `SkLayoutsTest`.
+   Hooks: `CarRuntime.kt` (clock face, `skFollowLayouts`, the like, the app entry, no recent app, the dispatch), `CarModel.kt`
+   (`dashboardCardIds`, the kind, `like`), `CarShell.kt` (`skNoBar`, the app list above the house, its long press, `NavCard`’s tap),
+   `FacesSettings.kt`, `MainActivity.kt` (the strip, `launcherCandidates`).
+32. The music card (白い熊, 2026-12-23): `MediaCard` / `MediaButtons` in `CarShell.kt` size all three buttons to the card; the heart is `SkLike.kt`
+   (the session’s own like action, told by id, icon name and label), carried by `MediaHub.like`.
+33. The recording mark over the map: `SkMapRecording` in `SkCarMark.kt`, `CAR_MAP_RECORDING` per cent of the map; `SkBarRecording(home)`
+   draws nothing on the home screen. `car_mark` has the state `done` (the note’s last beep has sounded): `SkCarMark.onDone` →
+   `skNoteDone` in `CarSession.kt`, in place of the 5 s hold.
+34. Car keys: the slot `DOUBLE` (`SkKeySlot`, `SkKeyPress.DOUBLE_MS`) and the key test `SkKeyTest.kt` (raw reports, the line in
+   `onInput` of `CarSession.kt` before `keys.onKey`; file `Android/data/…/files/diag/car-keys_<stamp>.txt`). `SkKeyTestTest`.
+35. Pictures of our screens without a phone: `app/src/mockups/java/shiroikuma/kuruma/` —
+   `./build.sh :app:recordPaparazziDebug -Pmockups --no-configuration-cache --tests '*Sk*Mockups*'`, output `app/src/test/snapshots`
+   (delete it afterwards). The bench’s key “s” (`savePicture` in `Main.kt`) is ours too.
+36. The player page of a hosted app (`MediaPlaybackTemplate`; 白い熊, 2026-12-23): `SkHostedPlayer.kt` — `SkMediaPlayback`, the host
+   service `media_playback` that takes the app’s session token, and `SkHostedPlayer`, upstream’s `NowPlayingView` over it. Hooks:
+   `getHost` and `skMedia` in `CarAppConnection.kt`, `mediaPlayer` in `TemplateHost.kt` / `CarAppScreen.kt` / `Templates.kt`,
+   `skSource` in `DefaultMediaHub.kt`.
+37. The car screen in the app’s language: `SkLanguage.over` around the context of the `ComposeView` in `ProjectionDisplay.kt`
+   (a display’s context takes the system’s language again).

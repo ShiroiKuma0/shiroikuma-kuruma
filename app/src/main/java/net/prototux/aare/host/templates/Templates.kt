@@ -102,6 +102,7 @@ internal fun TemplateContent(template: Template) {
 private fun MediaPlaybackTemplateView(t: MediaPlaybackTemplate) {
     val host = LocalTemplateHost.current
     TemplateScaffold(headerSpec(headerOrNull { t.header })) {
+        host.mediaPlayer?.let { it(Modifier.fillMaxSize()); return@TemplateScaffold } // 白い熊: the player itself
         Column(
             Modifier.fillMaxSize().padding(32.dp),
             verticalArrangement = Arrangement.Center,
