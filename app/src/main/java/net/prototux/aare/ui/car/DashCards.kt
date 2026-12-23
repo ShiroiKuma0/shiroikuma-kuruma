@@ -232,7 +232,7 @@ internal fun TripCard(state: CarUiState, actions: CarActions, compact: Boolean, 
 @Composable
 internal fun ClockCard(state: CarUiState, modifier: Modifier) {
     val background = !slotHasBackground()
-    Card(modifier) { state.clockFace?.let { FaceView(it, state, Modifier.fillMaxSize(), background) } ?: PlainClock(Modifier.fillMaxSize()) }
+    Card(modifier) { if (shiroikuma.kuruma.SkUi.kanjiClock) shiroikuma.kuruma.SkKanjiClock(Modifier.fillMaxSize()) else state.clockFace?.let { FaceView(it, state, Modifier.fillMaxSize(), background) } ?: PlainClock(Modifier.fillMaxSize()) }
 }
 
 /** The clock card's plain style, the default: the time as big as the card allows, and the date. */

@@ -282,7 +282,7 @@ private fun Home() {
     CertificateQuestion(settings)
     // 白い熊: the 白い熊 車 UI page, over the settings; "App settings" on it leads back to the home list.
     var skUi by rememberSaveable { mutableStateOf(false) }
-    if (skUi) { shiroikuma.kuruma.SkUiScreen(onBack = { skUi = false }, onAppSettings = { skUi = false; page = null }, onImported = { settingsGeneration++ }); return }
+    if (skUi) { shiroikuma.kuruma.SkUiScreen(onBack = { skUi = false }, onAppSettings = { skUi = false; page = null }, onImported = { settingsGeneration++ }, onClockCards = { skUi = false; page = Page.FACES }); return }
 
     key(settingsGeneration) { AnimatedContent(page, label = "page", transitionSpec = { fadeIn(tween(150)) togetherWith fadeOut(tween(100)) }) { p ->
         if (p == null) {

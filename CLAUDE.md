@@ -232,3 +232,16 @@ The list of what the fork adds on top of upstream — each entry is checked afte
    upstream’s `DateFormat.is24HourFormat(context)`: `Clock` in `CarShell.kt`, three lines in `DashCards.kt` (the
    arrival time twice, the clock card), `clockData` in `FaceView.kt`. A new place upstream adds that asks
    `is24HourFormat` needs its own decision — `grep -rn is24HourFormat app/src/main/java/net` must print nothing.
+29. The kanji clock (白い熊, 2026-12-22), the clock card as the Japanese clock widgets of 白い熊 自由作業盤 write the time.
+   `SkKanjiClock.kt`: `SkKanji` (the words — the rules of 自由作業盤’s tasks `dt.calc.time`, `dt.calc.date`, `dt.numkanji`;
+   `SkKanjiClockTest`), `skKanjiCard` (a tree of `SkKanjiNode`; the twelve forms, `SK_KANJI_LOW` … `SK_KANJI_WIDE_UNDER`, numbers stored
+   and shown on the tiles — chosen, never changed by the
+   card’s shape; 白い熊 tries them in the car and then keeps one or two), `SkKanjiClock` (drawn on a canvas and fitted
+   whole to the box, the scale taken from the longest words), `SkKanjiClockTiles` (the forms as pictures). Settings:
+   `SkUi.kanjiClock` (`kanji_clock`, on by default — it overrides upstream’s clock style), `SkUi.kanjiLayout`
+   (`kanji_layout`), the font `SkFont.CAR_KANJI` (an imported file; the month and the day are always the system’s serif),
+   the role `CAR_KANJI_CLOCK`; all in the export. The rows are the group “Clock card” of “Car screen”, with a pill to
+   upstream’s page “Clock and custom cards” (`onClockCards` of `SkUiScreen`, set in `MainActivity.kt`). Hooks: the
+   start of the `Card` line of `ClockCard` (`DashCards.kt`); in `FacesSettings.kt` the tiles before the grid, the first
+   line of `pick`, and `&& !…kanjiClock` on the two `selected`. The brush font (Morisawa 勘亭流) is 白い熊’s licensed
+   file: never in the repository or the APK.

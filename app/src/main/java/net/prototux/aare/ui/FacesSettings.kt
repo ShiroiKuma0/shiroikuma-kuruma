@@ -92,16 +92,18 @@ internal fun FacesSettings(settings: Settings) {
 
     Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
         Section(stringResource(R.string.dash_card_clock)) {
+            shiroikuma.kuruma.SkKanjiClockTiles { settings.showCard(DashCard.CLOCK) } // 白い熊: the kanji clock's forms, above upstream's styles
             // The plain clock (null) first: the default.
             Grid(listOf(null) + bundled) { face ->
                 val id = face?.id ?: FaceStore.PLAIN_CLOCK
                 val pick = {
+                    shiroikuma.kuruma.SkUi.storeKanjiClock(false) // 白い熊: one of upstream's styles takes the card back
                     clock = id
                     settings.clockFace = id
                     settings.showCard(DashCard.CLOCK)
                 }
-                if (face == null) Tile(settings, stringResource(R.string.face_plain), selected = id == clock, broken = false, onClick = pick) { PlainClock(Modifier.fillMaxSize()) }
-                else FaceTile(settings, face, selected = id == clock, onClick = pick)
+                if (face == null) Tile(settings, stringResource(R.string.face_plain), selected = id == clock && !shiroikuma.kuruma.SkUi.kanjiClock, broken = false, onClick = pick) { PlainClock(Modifier.fillMaxSize()) }
+                else FaceTile(settings, face, selected = id == clock && !shiroikuma.kuruma.SkUi.kanjiClock, onClick = pick)
             }
         }
         Section(stringResource(R.string.faces_section_own)) {

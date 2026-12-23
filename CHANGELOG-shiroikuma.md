@@ -3,6 +3,24 @@
 This file carries both histories: what 白い熊 車 adds, and the notes of the AARE versions each
 release is built on. Newest first.
 
+## 1.6.0+2026-12-16.07-33.g64143255+016 — 2026-12-22
+
+### 白い熊 車
+
+- Five wide forms of the kanji clock (白い熊, 2026-12-22: “all your cards are tall, while stock ones nicely wide and low”), for a clock card wider than high; the tall forms of `+015` were made after the narrow slot of the phone’s preview. On “Clock and custom cards” they stand first, in upstream’s wide box, two in a row: 8 — the time on one line, the weekday, the date and the year under it; 9 — the hour at the left, the minutes, the weekday and the date at the right; 10 — the hour over the minutes at the left, the weekday and the date written downward at the right; 11 — the same with the weekday, the month, the day and the year stacked at the right; 12 — the hour at the left, the minutes and the weekday at the right, the year and the date under them. The seven forms of `+015` follow, unchanged, with their numbers. All twelve are for trying in the car; one or two will stay.
+
+## 1.6.0+2026-12-16.07-33.g64143255+015 — 2026-12-22
+
+### 白い熊 車
+
+- The kanji clock has seven forms, chosen from pictures (白い熊, 2026-12-22: “Why don’t we just pick from a preview list”). On upstream’s page “Clock and custom cards” the forms stand above upstream’s styles, each drawn live in the shape of the car’s narrow side card and numbered: 1 and 2 are the forms of `+014`; 3 — every part on its own line, with the year; 4 — the same without the year; 5 — the hour’s two kanji one above the other, each as wide as the card; 6 — the date and the weekday written downward in two columns; 7 — the date on one line and the year below. A tap chooses the form and switches the kanji clock on. The forms are for trying in the car; one or two will stay. The switch “Tall form” of `+014` is gone. The card’s scale is now taken from the longest words a day can bring, so it does not change from minute to minute.
+
+## 1.6.0+2026-12-16.07-33.g64143255+014 — 2026-12-22
+
+### 白い熊 車
+
+- The kanji clock (白い熊, 2026-12-22: “make me a Clock card for us to use, that has this gigantic time in this format”): the clock card of the car’s home screen written as the Japanese clock widgets of 白い熊 自由作業盤 write the time on the launcher — the hour in huge kanji on a 12-hour clock (“四時”; “十一” alone for eleven), the minutes under it (“三十九分”, “丁度” on the hour, “半” at half past), then the date. Two forms, chosen with the switch “Tall form” and never changed by the card’s shape: low — one line “（火）令和八年十二月二十二日”; tall — “火曜日 十二月二十二日” and “令和八年” on its own line below. The whole is fitted to the card’s box. The time, the weekday and the year are in a brush font imported on the UI page (“Kanji clock font”; the file is not part of the app), the month and the day in the system’s serif; with no file chosen everything is in the serif. On the UI page, section “Car screen”, a group “Clock card”: “Kanji clock” (on by default), “Tall form”, the font, and a pill to upstream’s page “Clock and custom cards”. There the kanji clock is the first tile, above upstream’s styles; choosing one of those switches it off. A new colour, “Kanji clock”, yellow by default. Everything travels in the export.
+
 ## 1.6.0+2026-12-16.07-33.g64143255+013 — 2026-12-22
 
 ### 白い熊 車
