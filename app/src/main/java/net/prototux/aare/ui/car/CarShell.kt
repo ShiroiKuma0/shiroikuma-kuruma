@@ -491,8 +491,9 @@ private fun RailContent(state: CarUiState, actions: CarActions, horizontal: Bool
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) { apps(fit.recentSlots, fit.settings, fit.phone) }
             }
+            Spacer(Modifier.height(shiroikuma.kuruma.skBarGap(0.dp))) // 白い熊: the apps keep the gap from the app list
             menu()
-            Spacer(Modifier.height(shiroikuma.kuruma.skBarGap(8.dp)))
+            if (shiroikuma.kuruma.SkUi.micButton) Spacer(Modifier.height(shiroikuma.kuruma.skBarGap(8.dp))) // 白い熊: without the microphone the house ends the bar
             mic()
         }
     }
@@ -541,7 +542,7 @@ private fun RailButton(
     val bg = if (selected) MaterialTheme.colorScheme.primaryContainer else Color.Transparent
     val fg = if (selected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant
     Box(
-        Modifier.skBarItem(shiroikuma.kuruma.SkBarKind.APPS).size(size).clip(MaterialTheme.shapes.medium).background(bg).carClickable(MaterialTheme.shapes.medium, onLongClick = onLongClick, onClick = onClick),
+        Modifier.skBarItem(shiroikuma.kuruma.SkBarKind.APPS).size(size, shiroikuma.kuruma.skBarSymbolHeight(size, iconSize)).clip(MaterialTheme.shapes.medium).background(bg).carClickable(MaterialTheme.shapes.medium, onLongClick = onLongClick, onClick = onClick),
         contentAlignment = shiroikuma.kuruma.LocalSkBarAlign.current, // 白い熊
     ) {
         Icon(icon, contentDescription = label, tint = fg, modifier = Modifier.size(iconSize).skBarSymbol(iconSize))

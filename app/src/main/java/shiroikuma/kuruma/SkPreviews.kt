@@ -35,6 +35,7 @@ import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.FlashOn
 import androidx.compose.material.icons.rounded.Language
+import androidx.compose.material.icons.rounded.Home
 import androidx.compose.material.icons.rounded.Map
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.MusicNote
@@ -272,7 +273,7 @@ private fun CarPicture() {
         val button: @Composable (ImageVector?, Int?, Boolean) -> Unit = { symbol, picture, selected ->
             val shape = RoundedCornerShape(6.dp)
             Box(
-                Modifier.barAt(barBias).size(if (picture != null) barIcon * 4 / 3 else barButton).clip(shape).background(SkUi.color(if (selected) SkRole.CAR_SELECTED_GROUND else SkRole.CAR_BAR_GROUND))
+                Modifier.barAt(barBias).then(if (picture != null) Modifier.size(barIcon * 4 / 3) else Modifier.size(barButton, if (symbol == Icons.Rounded.Mic) barButton else barIcon)).clip(shape).background(SkUi.color(if (selected) SkRole.CAR_SELECTED_GROUND else SkRole.CAR_BAR_GROUND))
                     .then(if (barFrame.value > 0f) Modifier.border(barFrame / 2, SkUi.color(SkRole.CAR_BAR_FRAME), shape) else Modifier),
                 contentAlignment = androidx.compose.ui.BiasAlignment(barBias, 0f),
             ) {
@@ -328,7 +329,11 @@ private fun CarPicture() {
                     shown.forEach { p -> p.place(0, y); y += p.height + gap }
                 }
             }
+            // The app list and the house under it, at the bar's end, as on every screen with an open app.
+            Spacer(Modifier.height(barGap))
             button(Icons.Rounded.Apps, null, false)
+            Spacer(Modifier.height(barGap))
+            button(Icons.Rounded.Home, null, false)
             if (SkUi.micButton) { Spacer(Modifier.height(barGap)); button(Icons.Rounded.Mic, null, false) }
         }
         Box(Modifier.width(1.dp).fillMaxHeight().background(SkUi.color(SkRole.CAR_DIVIDER)))

@@ -3,6 +3,12 @@
 This file carries both histories: what 白い熊 車 adds, and the notes of the AARE versions each
 release is built on. Newest first.
 
+## Unreleased
+
+### 白い熊 車
+
+- `+008`: In the bar at the side of the car screen the house stands at the very bottom and the app list right above it (白い熊, 2026-12-23: “the home is too high, it should sit on the bottom”). Both are only as high as their symbols, with the bar’s gap between them, and the switched-off microphone leaves no gap under the house; the room goes to the apps above. The bar’s picture on the UI page shows the same.
+
 ## 1.6.0+2026-12-22.04-46.gd5236144+007 — 2026-12-23
 
 ### 白い熊 車

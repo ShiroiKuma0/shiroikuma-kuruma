@@ -198,6 +198,8 @@ The list of what the fork adds on top of upstream — each entry is checked afte
    `PhoneStatusIcons`, the field `net` of `PhoneStatusInfo` (`PhoneStatus.kt`), the bell in `NotificationsScreen.kt`.
 20. An app’s box in the bar is its icon (`skBarAppBox`, `skBarAppChosen` in `RailApp` of `CarShell.kt`), so
    `CAR_BAR_GAP` alone spaces the apps; `CAR_BAR_BUTTON` is the symbols’ box.
+   In the upright bar a symbol’s box is only as high as its icon too (`skBarSymbolHeight` in `RailButton`; 白い熊, 2026-12-23), and
+   without the microphone nothing stands under the house.
 21. A navigation app is for driving (`SK_NAVIGATION_SHOWN_BY_DEFAULT` in `SkHooks.kt`): `effectiveDrivingRule`
    (`DrivingRules.kt`) gives a navigation app “Navigation” by default, and `parkedOnlyLifted` (`TemplateHost.kt`,
    `CarAppScreen.kt`, asked in `CommonUi.kt`) lets a hosted navigation app’s parked-only buttons work while
