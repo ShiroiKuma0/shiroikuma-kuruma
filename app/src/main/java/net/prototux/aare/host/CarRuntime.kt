@@ -479,7 +479,7 @@ class CarRuntime(
         ui.dashboardCustom = settings.dashboardCustom
         ui.dashTakeTurns = settings.dashboardTakeTurns
         ui.dashRotateSeconds = settings.dashboardRotateSeconds
-        applyClockFace(settings.clockFace)
+        applyClockFace(shiroikuma.kuruma.SkDash.face ?: settings.clockFace) // 白い熊: the layout in use
         // Driving without Passenger mode: no layout editing.
         // The classic style has no dashboard to edit.
         if (ui.drivingRestricted || ui.layout == CarLayout.CLASSIC) ui.editingLayout = false
@@ -609,6 +609,8 @@ class CarRuntime(
                 .collect { playbackGuard.keepPaused(it) }
         }
         scope.launch { watchDashboardInfo() }
+        shiroikuma.kuruma.skFollowLayouts(scope, context, ::applyClockFace, ::refreshApps) // 白い熊: the layouts of the UI page
+        scope.launch { media.like.collect { ui.like = it } } // 白い熊: the heart of the music card
         // The user's cards: read once, then followed as they're imported or deleted on the phone.
         scope.launch {
             FaceStore.load(context)
@@ -746,6 +748,8 @@ class CarRuntime(
         if (settings.videos) {
             entries += CarAppEntry(VIDEOS_ID, context.packageName, context.getString(R.string.videos_app_label), builtinIcon(R.drawable.ic_car_videos), CarAppKind.VIDEOS)
         }
+        if (shiroikuma.kuruma.SkDash.on) entries += CarAppEntry(shiroikuma.kuruma.SK_LAYOUTS_APP, context.packageName, context.getString(R.string.app_name),
+            runCatching { context.packageManager.getApplicationIcon(context.packageName).toBitmap(128, 128) }.getOrNull(), CarAppKind.LAYOUTS) // 白い熊: the layouts
         for (m in messaging) {
             if (!inAppList(m.packageName, CarAppKind.MESSAGING, hidden) || entries.any { it.packageName == m.packageName }) continue
             entries += CarAppEntry(messagingId(m.packageName), m.packageName, m.label, m.icon, CarAppKind.MESSAGING)
@@ -1064,6 +1068,7 @@ class CarRuntime(
             if (app.kind == CarAppKind.EXIT) { exitToCar?.invoke(); return }
             start(app)
             showApp(app.id)
+            if (app.kind == CarAppKind.LAYOUTS) return // 白い熊: no recent app of the bar
             ui.recentAppIds.remove(app.id)
             ui.recentAppIds.add(0, app.id)
             while (ui.recentAppIds.size > 6) ui.recentAppIds.removeAt(ui.recentAppIds.lastIndex)
@@ -1400,6 +1405,7 @@ class CarRuntime(
                             }
                             CarAppKind.BROWSER -> BrowserScreen(this, ui.drivingRestricted, settings.browserUrl, mod)
                             CarAppKind.CAR_DATA -> CarDataScreen(mod)
+                            CarAppKind.LAYOUTS -> shiroikuma.kuruma.SkCarLayouts(mod) { actions.goHome() } // 白い熊
                             CarAppKind.VIDEOS -> VideosScreen(this, ui.drivingRestricted, settings, mod)
                             CarAppKind.HOME -> HomeScreen(ui.home, actions, mod)
                             CarAppKind.OBD -> net.prototux.aare.ui.car.obd.ObdAppScreen(mod, ui.drivingRestricted, location = { carLocation })

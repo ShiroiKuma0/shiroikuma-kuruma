@@ -40,7 +40,10 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.automirrored.rounded.ViewList
+import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Build
+import androidx.compose.material.icons.rounded.Dashboard
+import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.VpnLock
 import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material.icons.rounded.Category
@@ -86,6 +89,7 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -155,6 +159,7 @@ fun SkUiScreen(onBack: () -> Unit, onAppSettings: () -> Unit, onImported: () -> 
             CarThemeRows(onClockCards)
             GroupSection(SkGroup.CAR, listOf(SkFont.CAR_TEXT, SkFont.CAR_CLOCK))
         },
+        PageSection("dashboard", R.string.sk_ui_sec_dashboard, Icons.Rounded.Dashboard, SkRole.SEC_FRAME, preview = { SkDashPreview() }) { SkDashSection() },
         PageSection("car_keys", R.string.sk_ui_sec_car_keys, Icons.Rounded.TouchApp, SkRole.SEC_REACH) { SkCarKeysSection() },
         PageSection("section_icons", R.string.sk_ui_sec_section_icons, Icons.Rounded.Category, SkRole.SEC_BASE, preview = { SectionIconsPreview() }) { GroupSection(SkGroup.SECTION_ICONS) },
         // A finished export or import closes the page with its panel; an import has the app's cards read again.
@@ -172,19 +177,53 @@ fun SkUiScreen(onBack: () -> Unit, onAppSettings: () -> Unit, onImported: () -> 
                 fontWeight = FontWeight(SkUi.size(SkSize.HEADING_WEIGHT)))
         }
         // The preview of the open section being worked in stays above the rows, so that every
-        // drag of a slider is seen at once. It takes at most the upper half of the screen.
+        // drag of a slider is seen at once. The handle on the line under it sets how much of the screen it takes.
         val screen = with(LocalDensity.current) { androidx.compose.ui.platform.LocalConfiguration.current.screenHeightDp.dp.roundToPx() }
         val shown = inOrder.filter { it.preview != null && it.key in SkUi.openSections && headerTops[it.key] != null }
         fun top(s: PageSection) = listTop + (headerTops[s.key] ?: 0) - scroll.value
         fun bottom(s: PageSection) = inOrder.getOrNull(inOrder.indexOf(s) + 1)?.let { n -> headerTops[n.key]?.let { listTop + it - scroll.value } } ?: Int.MAX_VALUE
-        val pinned = shown.lastOrNull { top(it) <= screen / 3 && bottom(it) > 0 } ?: shown.firstOrNull { top(it) in 0..(screen * 3 / 4) }
+        // While the handle is dragged: whose preview it is, and its height, px.
+        var pulled by remember { mutableStateOf<Pair<String, Int>?>(null) }
+        val pinned = pulled?.let { p -> shown.firstOrNull { it.key == p.first } } ?: shown.lastOrNull { top(it) <= screen / 3 && bottom(it) > 0 } ?: shown.firstOrNull { top(it) in 0..(screen * 3 / 4) }
         if (pinned != null) {
-            Column(Modifier.fillMaxWidth().heightIn(max = with(LocalDensity.current) { (screen / 2).toDp() }).verticalScroll(rememberScrollState())
+            // One pane and one handle for all sections, only what they show changes: keyed by the section, the
+            // swap from one open section to another left a second handle and drew nothing of the rows (+005).
+            val paneScroll = remember(pinned.key) { androidx.compose.foundation.ScrollState(0) }
+            var paneHeight by remember { mutableStateOf(0) }
+            val most = pulled?.second ?: (screen * (SkUi.previewHeights[pinned.key] ?: skPreviewDefault(pinned.key)) / 100)
+            Column(Modifier.fillMaxWidth().heightIn(max = with(LocalDensity.current) { most.toDp() }).onSizeChanged { paneHeight = it.height }.verticalScroll(paneScroll)
                 .padding(horizontal = SK_EDGE, vertical = 4.dp)) {
-                Text(stringResource(pinned.title) + " — " + stringResource(R.string.sk_ui_sub_preview), color = SkUi.color(SkRole.TEXT_NOTE), fontSize = noteSp(), modifier = Modifier.padding(bottom = 3.dp))
-                pinned.preview?.invoke()
+                // The dashboard's preview folds: in the car the dashboard itself is the preview. The heading carries the fold's mark.
+                val folds = pinned.key == "dashboard"
+                val folded = folds && SkDash.value.folded
+                Row(
+                    (if (folds) Modifier.clip(skPillShape()).clickable { SkDash.store(SkDash.value.copy(folded = !folded)) } else Modifier).padding(bottom = 3.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (folds) Icon(if (folded) Icons.AutoMirrored.Rounded.KeyboardArrowRight else Icons.Rounded.KeyboardArrowDown,
+                        stringResource(if (folded) R.string.sk_ui_section_folded else R.string.sk_ui_section_open), tint = SkUi.color(SkRole.TEXT_HEADING), modifier = Modifier.size(22.dp))
+                    Text(stringResource(pinned.title) + (if (folds) ": “${SkDash.edited.name}”" else " — " + stringResource(R.string.sk_ui_sub_preview)), color = SkUi.color(if (folds) SkRole.TEXT_HEADING else SkRole.TEXT_NOTE),
+                        fontSize = if (folds) labelSp() else noteSp(), fontWeight = if (folds) FontWeight.Bold else null)
+                }
+                if (!folded) pinned.preview?.invoke()
             }
-            SkDivider()
+            if (pinned.key == "dashboard" && SkDash.value.folded) SkDivider()
+            else {
+                val from = remember { intArrayOf(0) }
+                SkSplitter(
+                    onStart = { from[0] = paneHeight; pulled = pinned.key to paneHeight },
+                    onDrag = { by ->
+                        val content = paneHeight + paneScroll.maxValue
+                        val top = minOf(content, screen * SK_PREVIEW_MAX / 100)
+                        pulled = pinned.key to (from[0] + by.toInt()).coerceIn(minOf(top, screen * SK_PREVIEW_MIN / 100), top)
+                    },
+                    onEnd = {
+                        // A touch that moved nothing changes nothing.
+                        pulled?.let { (section, height) -> if (height != from[0]) SkUi.storePreviewHeight(section, skPreviewShare(height, paneHeight + paneScroll.maxValue, screen)) }
+                        pulled = null
+                    },
+                )
+            }
         }
         Column(Modifier.fillMaxSize().verticalScroll(scroll)) {
             // The link to the app's own settings: the first element, the thick pill.
@@ -451,7 +490,7 @@ private fun GroupSection(group: SkGroup, fonts: List<SkFont> = emptyList()) {
     val sizes = SkSize.entries.filter { it.group == group }
     if (sizes.isNotEmpty()) {
         SubHeader(stringResource(R.string.sk_ui_sub_measures))
-        sizes.forEach { SliderRow(it) }
+        sizes.forEach { if (it != SkSize.CAR_SIDE_WIDTH || !SkDash.on) SliderRow(it) }
     }
 }
 
@@ -479,6 +518,10 @@ private fun CarThemeRows(onClockCards: () -> Unit) {
         description = stringResource(R.string.sk_ui_car_bell_note), icon = Icons.Rounded.Notifications, tint = SkRole.ICON_VIEW,
     ) { SkUi.storeBarBell(it) }
     ToggleRow(
+        stringResource(R.string.sk_ui_bar_home), SkUi.barOnHome,
+        description = stringResource(R.string.sk_ui_bar_home_note), icon = Icons.Rounded.Dashboard, tint = SkRole.SEC_FRAME,
+    ) { SkUi.storeBarOnHome(it) }
+    ToggleRow(
         stringResource(R.string.sk_ui_car_link), SkUi.carLink,
         description = stringResource(R.string.sk_ui_car_link_note), icon = Icons.Rounded.VpnLock, tint = SkRole.ICON_CALL,
     ) { SkUi.storeCarLink(it) }
@@ -487,7 +530,9 @@ private fun CarThemeRows(onClockCards: () -> Unit) {
     }
     // The clock card: the kanji clock and its font; its forms are chosen from pictures on upstream's page of the clock styles.
     SubHeader(stringResource(R.string.sk_ui_kanji))
-    ToggleRow(
+    // With our layouts each has its own clock, chosen in the section “Dashboard”.
+    if (SkDash.on) RowNote(stringResource(R.string.sk_ui_kanji_by_layout), level = 2)
+    else ToggleRow(
         stringResource(R.string.sk_ui_kanji_clock), SkUi.kanjiClock, level = 2,
         description = stringResource(R.string.sk_ui_kanji_clock_note), icon = Icons.Rounded.Schedule, tint = SkRole.ICON_CONTACT,
     ) { SkUi.storeKanjiClock(it) }

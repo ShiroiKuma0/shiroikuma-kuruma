@@ -115,6 +115,8 @@ class HeadUnit(
         val width: Int = 1280,
         val height: Int = 720,
         val dpi: Int = 160,
+        /** 白い熊: rows of the video left black, half above and half below, for a wide screen like the Cadillac's (--height-margin). */
+        val heightMargin: Int = 0,
         val fps60: Boolean = false,
         val name: String = "AARE desktop head unit",
         val rightHandDrive: Boolean = false,
@@ -235,7 +237,7 @@ class HeadUnit(
 
     // ------------------------------------------------------------------ input
 
-    /** A touch in video coordinates; [action] is a PointerAction. */
+    /** A touch in video coordinates, counted from the band's top with --height-margin (白い熊); [action] is a PointerAction. */
     fun touch(action: PointerAction, x: Int, y: Int) {
         if (!tlsUp) return
         send(chInput, InputMsg.INPUT_REPORT, InputReport.newBuilder().setTimestamp(System.nanoTime() / 1000)
@@ -644,7 +646,7 @@ class HeadUnit(
                 .setAvailableType(sim.videoCodec)
                 .addVideoConfigs(VideoConfiguration.newBuilder().setCodecResolution(res)
                     .setFrameRate(if (config.fps60) VideoFrameRateType.VIDEO_FPS_60 else VideoFrameRateType.VIDEO_FPS_30)
-                    .setDensity(config.dpi).setWidthMargin(0).setHeightMargin(0)
+                    .setDensity(config.dpi).setWidthMargin(0).setHeightMargin(config.heightMargin) // 白い熊
                     // A config with no codec reads as H.264: only another codec is spelled out.
                     .apply { if (sim.videoCodec != MediaCodecType.MEDIA_CODEC_VIDEO_H264_BP) setVideoCodecType(sim.videoCodec) })))
             .apply {
@@ -664,7 +666,7 @@ class HeadUnit(
                 .apply {
                     // A real rotary/D-pad-only unit declares no touch panel (--no-touch).
                     if (!config.noTouch) addTouchscreen(
-                        InputSourceService.TouchScreen.newBuilder().setWidth(config.width).setHeight(config.height))
+                        InputSourceService.TouchScreen.newBuilder().setWidth(config.width).setHeight(config.height - config.heightMargin)) // 白い熊: the panel covers the band only, as in a car
                 }))
             .addChannels(Service.newBuilder().setId(chSensors).setSensorSourceService(SensorSourceService.newBuilder().apply {
                 for (t in listOf(SensorType.SENSOR_DRIVING_STATUS_DATA, SensorType.SENSOR_NIGHT_MODE, SensorType.SENSOR_LOCATION,

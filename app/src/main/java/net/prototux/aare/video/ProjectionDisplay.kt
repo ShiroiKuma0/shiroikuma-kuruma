@@ -183,7 +183,7 @@ class ProjectionDisplay(
             // Android 7's Presentation leaves its window an application one, which only an activity
             // may show; from Android 8 on it picks a presentation type by itself.
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) window?.setType(TYPE_PRIVATE_PRESENTATION)
-            val view = ComposeView(context).apply { setContent(content) }
+            val view = ComposeView(shiroikuma.kuruma.SkLanguage.over(context)).apply { setContent(content) }
             val decor: View = window!!.decorView
             decor.setViewTreeLifecycleOwner(this)
             decor.setViewTreeSavedStateRegistryOwner(this)

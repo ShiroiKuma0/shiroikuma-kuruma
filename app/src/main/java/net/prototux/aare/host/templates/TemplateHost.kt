@@ -52,6 +52,9 @@ interface TemplateHost {
     /** 白い熊: a navigation app's parked-only buttons work while driving too (2026-12-21). */
     val parkedOnlyLifted: Boolean get() = false
 
+    /** 白い熊: the player for a MediaPlaybackTemplate, drawn from the app's media session; null where there is none. */
+    val mediaPlayer: (@Composable (Modifier) -> Unit)? get() = null
+
     /** A parked-only action was tapped while driving: tell the driver why nothing happens. */
     fun showParkedOnlyMessage()
 

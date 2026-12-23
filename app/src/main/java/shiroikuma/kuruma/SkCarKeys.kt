@@ -10,6 +10,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import androidx.compose.runtime.mutableStateMapOf
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
@@ -71,9 +72,14 @@ fun skTaskPath(task: SkKeyTask): Set<String> {
     return out
 }
 
-/** What a car key runs: on a press, and held. An empty slot keeps the key's own behaviour for that kind of press. */
-data class SkKeySlots(val press: SkKeyTask? = null, val hold: SkKeyTask? = null) {
-    val empty get() = press == null && hold == null
+/** The three kinds of press a task can be on. */
+enum class SkKeySlot(val id: String) { PRESS("press"), HOLD("hold"), DOUBLE("double") }
+
+/** What a car key runs: on a press, held, and pressed twice. An empty slot keeps the key's own behaviour for that kind of press. */
+data class SkKeySlots(val press: SkKeyTask? = null, val hold: SkKeyTask? = null, val double: SkKeyTask? = null) {
+    val empty get() = press == null && hold == null && double == null
+    operator fun get(slot: SkKeySlot): SkKeyTask? = when (slot) { SkKeySlot.PRESS -> press; SkKeySlot.HOLD -> hold; SkKeySlot.DOUBLE -> double }
+    fun with(slot: SkKeySlot, task: SkKeyTask?): SkKeySlots = when (slot) { SkKeySlot.PRESS -> copy(press = task); SkKeySlot.HOLD -> copy(hold = task); SkKeySlot.DOUBLE -> copy(double = task) }
 }
 
 /**
@@ -89,19 +95,28 @@ class SkKeyPress {
         SWALLOW,
         PRESS,
         HOLD,
+        DOUBLE,
+        /** The end of a press on a key with a task for the double press: a press only once [DOUBLE_MS] pass without a second one ([expired]). */
+        WAIT,
     }
 
-    private class State(var long: Boolean = false, var fired: Boolean = false)
+    private class State(var long: Boolean = false, var fired: Boolean = false, var second: Boolean = false)
 
     private val states = HashMap<Int, State>()
+    /** When a press ended that may still become a double one. */
+    private val waiting = HashMap<Int, Long>()
 
-    fun onKey(code: Int, hasPress: Boolean, hasHold: Boolean, down: Boolean, longPress: Boolean): Result {
-        if (!hasPress && !hasHold) { states.remove(code); return Result.PASS }
+    /** The wait for a second press is over; false when there was none to end. */
+    fun expired(code: Int): Boolean = waiting.remove(code) != null
+
+    fun onKey(code: Int, hasPress: Boolean, hasHold: Boolean, down: Boolean, longPress: Boolean, hasDouble: Boolean = false, now: Long = 0): Result {
+        if (!hasPress && !hasHold && !hasDouble) { waiting.remove(code); states.remove(code); return Result.PASS }
         val s = states.getOrPut(code) { State() }
         if (down) {
             if (!longPress) {
                 s.long = false; s.fired = false
-                return if (hasPress) Result.SWALLOW else Result.PASS
+                if (hasDouble) waiting.remove(code)?.let { s.second = now - it <= DOUBLE_MS }
+                return if (hasPress || hasDouble) Result.SWALLOW else Result.PASS
             }
             s.long = true
             if (!hasHold) return Result.PASS
@@ -113,12 +128,16 @@ class SkKeyPress {
         val fired = s.fired
         states.remove(code)
         return when {
+            !long && s.second -> Result.DOUBLE
+            !long && hasDouble -> { waiting[code] = now; Result.WAIT }
             !long -> if (hasPress) Result.PRESS else Result.PASS
             !hasHold -> Result.PASS
             fired -> Result.SWALLOW
             else -> Result.HOLD
         }
     }
+
+    companion object { const val DOUBLE_MS = 400L }
 }
 
 object SkCarKeys {
@@ -138,7 +157,7 @@ object SkCarKeys {
     /** The last failure of a slot, by [slotKey], for its row on the UI page; gone with the next good run or a new choice. */
     val errors = mutableStateMapOf<String, String>()
 
-    fun slotKey(code: Int, hold: Boolean) = "$code/${if (hold) "hold" else "press"}"
+    fun slotKey(code: Int, slot: SkKeySlot) = "$code/${slot.id}"
 
     /** The stored map, decoded once per change. */
     fun map(): Map<Int, SkKeySlots> {
@@ -147,11 +166,11 @@ object SkCarKeys {
         return decoded
     }
 
-    fun set(code: Int, hold: Boolean, task: SkKeyTask?) {
+    fun set(code: Int, slot: SkKeySlot, task: SkKeyTask?) {
         val old = map()[code] ?: SkKeySlots()
-        val next = if (hold) old.copy(hold = task) else old.copy(press = task)
+        val next = old.with(slot, task)
         SkUi.storeCarKeyTasks(encode(if (next.empty) map() - code else map() + (code to next)))
-        errors.remove(slotKey(code, hold))
+        errors.remove(slotKey(code, slot))
     }
 
     fun encode(map: Map<Int, SkKeySlots>): String {
@@ -163,6 +182,7 @@ object SkCarKeys {
             o.put(code.toString(), JSONObject().apply {
                 s.press?.let { put("press", slot(it)) }
                 s.hold?.let { put("hold", slot(it)) }
+                s.double?.let { put("double", slot(it)) }
             })
         }
         return o.toString()
@@ -181,7 +201,7 @@ object SkCarKeys {
         o.keys().forEach { k ->
             val code = k.toIntOrNull() ?: return@forEach
             val v = o.optJSONObject(k) ?: return@forEach
-            val s = SkKeySlots(slot(v.optJSONObject("press")), slot(v.optJSONObject("hold")))
+            val s = SkKeySlots(slot(v.optJSONObject("press")), slot(v.optJSONObject("hold")), slot(v.optJSONObject("double")))
             if (!s.empty) out[code] = s
         }
         return out
@@ -190,20 +210,40 @@ object SkCarKeys {
     /**
      * The hook of `CarSession.onKey` (main thread): true when the event belongs to a task of the
      * key, which then wins over upstream's assignment and the key's own behaviour. [notice] puts
-     * a short notice on the car screen.
+     * a short notice on the car screen. [again] gives the event back to the session: a key with a
+     * task on the double press alone keeps its own behaviour for a single one, a moment later.
      */
-    fun onKey(context: Context, code: Int, down: Boolean, longPress: Boolean, notice: (title: String, text: String) -> Unit): Boolean {
+    fun onKey(context: Context, code: Int, down: Boolean, longPress: Boolean, again: () -> Unit, notice: (title: String, text: String) -> Unit): Boolean {
+        if (replaying) return false
         SkUi.init(context)
         val slots = map()[code]
-        return when (press.onKey(code, slots?.press != null, slots?.hold != null, down, longPress)) {
+        val double = slots?.double != null
+        if (double && down && !longPress) held[code] = arrayListOf(again) else if (double) held[code]?.add(again)
+        return when (press.onKey(code, slots?.press != null, slots?.hold != null, down, longPress, double, SystemClock.uptimeMillis())) {
+            SkKeyPress.Result.DOUBLE -> { held.remove(code); slots?.double?.let { run(context, code, SkKeySlot.DOUBLE, it, notice) }; true }
+            SkKeyPress.Result.WAIT -> {
+                val events = held.remove(code).orEmpty()
+                main.postDelayed({
+                    if (press.expired(code)) {
+                        val single = slots?.press
+                        if (single != null) run(context, code, SkKeySlot.PRESS, single, notice)
+                        else { replaying = true; try { events.forEach { it() } } finally { replaying = false } }
+                    }
+                }, SkKeyPress.DOUBLE_MS)
+                true
+            }
             SkKeyPress.Result.PASS -> false
             SkKeyPress.Result.SWALLOW -> true
-            SkKeyPress.Result.PRESS -> { slots?.press?.let { run(context, code, false, it, notice) }; true }
-            SkKeyPress.Result.HOLD -> { slots?.hold?.let { run(context, code, true, it, notice) }; true }
+            SkKeyPress.Result.PRESS -> { slots?.press?.let { run(context, code, SkKeySlot.PRESS, it, notice) }; true }
+            SkKeyPress.Result.HOLD -> { slots?.hold?.let { run(context, code, SkKeySlot.HOLD, it, notice) }; true }
         }
     }
 
-    private fun run(context: Context, code: Int, hold: Boolean, task: SkKeyTask, notice: (String, String) -> Unit) {
+    /** The events of a press under way on a key with a task for the double press, to be given back; and that this is happening. */
+    private val held = HashMap<Int, ArrayList<() -> Unit>>()
+    private var replaying = false
+
+    private fun run(context: Context, code: Int, slot: SkKeySlot, task: SkKeyTask, notice: (String, String) -> Unit) {
         val app = context.applicationContext
         calls.execute {
             val extras = Bundle().apply {
@@ -213,9 +253,9 @@ object SkCarKeys {
             }
             val answer = call(app, "run_task", extras)?.getString("result") ?: lastFailure
             val ok = answer.startsWith("OK")
-            DiagLog.add("car key task “${task.task}”${if (hold) ", held" else ""}: $answer")
+            DiagLog.add("car key task “${task.task}”${if (slot == SkKeySlot.PRESS) "" else ", ${slot.id}"}: $answer")
             main.post {
-                val key = slotKey(code, hold)
+                val key = slotKey(code, slot)
                 if (ok) { errors.remove(key); return@post }
                 errors[key] = answer
                 val text = when {

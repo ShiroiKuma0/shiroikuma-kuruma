@@ -245,6 +245,7 @@ private class ConnectionTemplateHost(val conn: CarAppConnection, val runtime: Ca
     override fun contentLimit(type: Int): Int = runtime.contentLimit(type)
     override val done = CarAppConnection.templateDone
     override fun back() = conn.back()
+    override val mediaPlayer: @Composable (Modifier) -> Unit = { m -> shiroikuma.kuruma.SkHostedPlayer(runtime.media, conn.info.packageName, conn.skMedia.token, driving, m, ::back) } // 白い熊
     override fun loadIcon(icon: CarIcon, sizePx: Int): ImageBitmap? =
         if (icon.type == CarIcon.TYPE_APP_ICON) appIcon(sizePx) else runtime.icons.load(icon, sizePx, conn.info.packageName)
 

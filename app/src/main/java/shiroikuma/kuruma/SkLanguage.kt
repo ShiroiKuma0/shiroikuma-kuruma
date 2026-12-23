@@ -101,6 +101,17 @@ object SkLanguage {
         return base.createConfigurationContext(configuration)
     }
 
+    /**
+     * The car screen's [context] in the chosen language: a display of its own takes the phone's language again,
+     * whatever its outer context has. Laid over it, so that the display's window manager and its size stay.
+     */
+    fun over(context: Context): Context {
+        val tag = tag(context)
+        if (tag.isEmpty()) return context
+        val language = Configuration().apply { fontScale = 0f; setLocale(Locale.forLanguageTag(tag)) } // 0: not set
+        return android.view.ContextThemeWrapper(context, 0).apply { applyOverrideConfiguration(language) }
+    }
+
     /** Stores [tag] (empty: the system's language) and redraws [activity] in it. */
     fun set(activity: Activity, tag: String) {
         SkUi.init(activity)

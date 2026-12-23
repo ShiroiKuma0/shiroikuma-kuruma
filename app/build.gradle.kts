@@ -177,6 +177,7 @@ dependencies {
     implementation(libs.androidx.car.app)
     implementation(libs.androidx.car.app.projected)
     implementation(libs.media3.session)
+    implementation("androidx.media:media:1.7.0") // 白い熊: the session token a hosted app sends; media3 packs the same version already
     // The car screen's own video player (local videos, Jellyfin).
     implementation(libs.media3.exoplayer)
     // Jellyfin re-encodes heavy files for the car as HLS.

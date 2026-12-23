@@ -219,6 +219,7 @@ class CarSession(
         // The head unit is waiting for our version answer: start the protocol before the UI work.
         aap.start()
         shiroikuma.kuruma.SkCarMark.car(true) // 白い熊: a car is there for the bar's marks
+        shiroikuma.kuruma.SkCarMark.onDone = ::skNoteDone // 白い熊: the music plays again after a voice note's last beep
         runtime.microphone = { sink, stopped -> micRouter.open(sink, stopped) }
         runtime.projection = projection
         runtime.exitToCar = ::exitToCar
@@ -418,6 +419,7 @@ class CarSession(
             InputChannel(s, inputListener).also { ch ->
                 ch.touchScreen?.let { touchSize = it.width to it.height }
                 setUpInput(ch)
+                shiroikuma.kuruma.SkKeyTest.supported(context, ch.keycodes) // 白い熊: for the key test
                 channels += ch
                 DiagLog.add("input: display ${s.inputSourceService.displayId} panel ${ch.touchScreen?.let { "${it.width}x${it.height}" } ?: "none"} of ${inputServices.size} service(s)")
             }
@@ -531,6 +533,22 @@ class CarSession(
         scheduleRecordingDone()
     }
 
+    /** 白い熊: a phone app records right now, as the last callback said (main). */
+    private var skRecords = false
+    /** 白い熊: 自由作業盤 said its note is over while a recording was still reported: play on as soon as it is not. */
+    private var skDoneEarly = false
+
+    /** 白い熊: 自由作業盤's note is over, its last beep included (`car_mark` done): no need to wait for the hold (main). */
+    private fun skNoteDone() {
+        if (closed) return
+        if (skRecords) { skDoneEarly = true; return }
+        skDoneEarly = false
+        if (recordingPause.stop() != MicTakeover.Action.CLOSE) return
+        main.removeCallbacks(recordingDone)
+        runtime.voiceEnded()
+        main.post(resumeAfterRecording)
+    }
+
     /** Plays on what a recording paused, once no call or assistant answer runs on the phone. */
     private val resumeAfterRecording: Runnable = Runnable {
         if (closed || !pausedForRecording) return@Runnable
@@ -569,6 +587,8 @@ class CarSession(
                 configs.map { PhoneRecording(-1, it.clientAudioSource, Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && it.isClientSilenced) },
                 emptySet(),
             )
+            if (recording && !skRecords) skDoneEarly = false // 白い熊: a new recording, not the note that is over
+            skRecords = recording
             if (recordingPause.onRecording(recording, SystemClock.uptimeMillis()) == MicTakeover.Action.OPEN) {
                 runtime.voiceStarted()
                 main.removeCallbacks(resumeAfterRecording)
@@ -579,6 +599,7 @@ class CarSession(
                 if (pausedForRecording) media.pause()
             }
             scheduleRecordingDone()
+            if (!recording && skDoneEarly) skNoteDone() // 白い熊
         }
     }
 
@@ -1075,7 +1096,7 @@ class CarSession(
                     main.post { if (!closed) net.prototux.aare.ui.car.CarFocusVisibility.tilt = true }
                 for (k in report.keyEvent.keysList) {
                     Log.d(TAG, "input key: code=${k.keycode} down=${k.down} meta=${k.metastate} long=${k.longpress}")
-                    main.post { if (!closed) keys.onKey(k.keycode, k.down, k.metastate, k.longpress) }
+                    main.post { if (!closed && !shiroikuma.kuruma.SkKeyTest.onKey(context, k.keycode, k.down, k.longpress)) keys.onKey(k.keycode, k.down, k.metastate, k.longpress) }
                 }
             }
             if (report.hasRelativeEvent()) {
@@ -1190,7 +1211,7 @@ class CarSession(
         // A user remap wins over the key's normal behaviour below (never over the guard above:
         // that's about not acting before there's a screen at all, remapped or not).
         // 白い熊: a key with a task of 白い熊 自由作業盤 (SkCarKeys) wins over the remap and the key's own behaviour.
-        if (shiroikuma.kuruma.SkCarKeys.onKey(context, code, down, longPress) { title, text -> runtime.notice(title, text) }) return
+        if (shiroikuma.kuruma.SkCarKeys.onKey(context, code, down, longPress, again = { if (!closed) onKey(key) }) { title, text -> runtime.notice(title, text) }) return
         resolveCarKeyAction(carKeyMap, code)?.let { action ->
             if (!down) performCarKeyAction(action)
             return
@@ -1922,6 +1943,7 @@ class CarSession(
     private fun teardown() {
         closed = true
         shiroikuma.kuruma.SkCarMark.car(false) // 白い熊: the bar's marks end with the session
+        main.post { shiroikuma.kuruma.SkKeyTest.stop() } // 白い熊: and so does the key test
         net.prototux.aare.ui.car.CarFocusVisibility.rotary = false // the next car may have no knob
         net.prototux.aare.ui.car.CarFocusVisibility.tilt = false
         net.prototux.aare.ui.car.CarFocusVisibility.touchscreen = true
