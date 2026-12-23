@@ -8,7 +8,7 @@ A fork of [AARE](https://github.com/prototux/AARE) with **major additions**: a b
 
 Installs **side-by-side** with AARE (app id `shiroikuma.kuruma`).
 
-**📥 Latest release: [`1.6.0+2026-12-22.04-46.gd5236144+007`](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases)
+**📥 Latest release: [`1.6.0+2026-12-22.04-46.gd5236144+008`](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases)
 
 </div>
 
@@ -40,7 +40,7 @@ An app that leaves its player to the car, such as [白い熊 音楽乙](https://
 ---
 
 ## 🚗 A bar that fits your screen
-A fixed width down to nothing, padding, button size, icon size up to 400 %, the gap between the items, and a position of its own for the clock, the status items and the apps — down to the very edge of the screen. Nothing is dropped on a low screen; the bar cuts what does not fit. No frames around the bar’s buttons unless you want them. The battery is a plain number with a bolt while charging, the network symbol says how the phone really reaches the internet — or that it does not — and one slider sizes battery, network and bell. Battery, weather and outside temperature shrink to a narrow bar instead of losing a digit at its edge. The app icons stand as close as the gap you set. The microphone button and the notification bell are optional, and the clock — like every other time on the car screen — can be 24-hour whatever the phone says. The gap around the cards and the width of the side cards are sliders too.
+A fixed width down to nothing, padding, button size, icon size up to 400 %, the gap between the items, and a position of its own for the clock, the status items and the apps — down to the very edge of the screen. Nothing is dropped on a low screen; the apps scroll. In a side bar the house stands at the very bottom with the app list right above it, so the apps get the room. No frames around the bar’s buttons unless you want them. The battery is a plain number with a bolt while charging, the network symbol says how the phone really reaches the internet — or that it does not — and one slider sizes battery, network and bell. Battery, weather and outside temperature shrink to a narrow bar instead of losing a digit at its edge. The app icons stand as close as the gap you set. The microphone button and the notification bell are optional, and the clock — like every other time on the car screen — can be 24-hour whatever the phone says. The gap around the cards and the width of the side cards are sliders too.
 
 ---
 

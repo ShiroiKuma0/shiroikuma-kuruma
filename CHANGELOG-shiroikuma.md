@@ -3,7 +3,7 @@
 This file carries both histories: what 白い熊 車 adds, and the notes of the AARE versions each
 release is built on. Newest first.
 
-## Unreleased
+## 1.6.0+2026-12-22.04-46.gd5236144+008 — 2026-12-23
 
 ### 白い熊 車
 
