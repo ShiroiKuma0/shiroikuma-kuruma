@@ -157,6 +157,14 @@ private fun SkBars(level: Int?, crossed: Boolean, size: Dp, fg: Color, dim: Colo
 @Composable
 fun skBarAppBox(upstream: Dp, icon: Dp): Dp = if (LocalSkActive.current && LocalSkBar.current) icon else upstream
 
+/**
+ * The height of a symbol's box in the upright bar — the app list and the house (白い熊, 2026-12-23: “the
+ * home is too high, it should sit on the bottom”): in the fork's theme its icon, as with the apps, so that
+ * the bar's gap alone spaces them. Its width stays the button's. In the bar along the bottom, [upstream].
+ */
+@Composable
+fun skBarSymbolHeight(upstream: Dp, icon: Dp): Dp = if (LocalSkActive.current && LocalSkBarPlace.current?.horizontal == false) icon else upstream
+
 /** The open app: with no ground left around its icon, a frame on the icon marks it. */
 fun Modifier.skBarAppChosen(chosen: Boolean, shape: Shape): Modifier = composed {
     if (!chosen || !LocalSkActive.current || !LocalSkBar.current) this
