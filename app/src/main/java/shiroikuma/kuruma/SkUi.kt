@@ -117,6 +117,7 @@ enum class SkRole(val key: String, val group: SkGroup, val default: Int, @String
     CAR_TEXT("car_text", SkGroup.CAR, Sk.YELLOW, R.string.sk_role_car_text),
     CAR_NOTE("car_note", SkGroup.CAR, Sk.DIM_GOLD, R.string.sk_role_car_note),
     CAR_CLOCK("car_clock", SkGroup.CAR, Sk.YELLOW, R.string.sk_role_car_clock),
+    CAR_KANJI_CLOCK("car_kanji_clock", SkGroup.CAR, Sk.YELLOW, R.string.sk_role_car_kanji_clock),
     CAR_CARD_GROUND("car_card_ground", SkGroup.CAR, Sk.BLACK, R.string.sk_role_car_card_ground),
     CAR_CARD_FRAME("car_card_frame", SkGroup.CAR, Sk.YELLOW, R.string.sk_role_car_card_frame),
     CAR_BAR_GROUND("car_bar_ground", SkGroup.CAR, Sk.BLACK, R.string.sk_role_car_bar_ground),
@@ -218,6 +219,8 @@ enum class SkFont(val key: String, @StringRes val label: Int) {
     PHONE_HEADING("phone_heading", R.string.sk_font_phone_heading),
     CAR_TEXT("car_text", R.string.sk_font_car_text),
     CAR_CLOCK("car_clock", R.string.sk_font_car_clock),
+    /** The brush face of the kanji clock card ([SkKanjiClock]). */
+    CAR_KANJI("car_kanji", R.string.sk_font_car_kanji),
 }
 
 /** The values written once: the two primaries, and the colours that carry a meaning. */
@@ -254,6 +257,8 @@ object SkUi {
     private const val BAR_BELL = "bar_bell"
     private const val CLOCK_24 = "clock_24"
     private const val CAR_LINK = "car_link"
+    private const val KANJI_CLOCK = "kanji_clock"
+    private const val KANJI_LAYOUT = "kanji_layout"
     /** What the car's keys run in 白い熊 自由作業盤, JSON ([SkCarKeys]). */
     private const val CAR_KEY_TASKS = "car_key_tasks"
     /** The filter heads' order and pins, JSON per screen ([SkFilterLayout]). */
@@ -347,6 +352,27 @@ object SkUi {
         prefs?.edit()?.putInt(CLOCK_24, clock24)?.apply()
     }
 
+    /**
+     * Whether the clock card of the car's home screen is the kanji clock ([SkKanjiClock]). On by default
+     * (白い熊, 2026-12-22); off, the style chosen on upstream's page "Clock and custom cards" is shown.
+     */
+    var kanjiClock by mutableStateOf(true)
+        private set
+
+    fun storeKanjiClock(on: Boolean) {
+        kanjiClock = on
+        prefs?.edit()?.putInt(KANJI_CLOCK, if (on) 1 else 0)?.apply()
+    }
+
+    /** The kanji clock's form, one of [SK_KANJI_FORMS]. Chosen, never changed by the card's shape. */
+    var kanjiLayout by mutableStateOf(SK_KANJI_LOW)
+        private set
+
+    fun storeKanjiLayout(layout: Int) {
+        kanjiLayout = layout.coerceIn(0, SK_KANJI_FORMS - 1)
+        prefs?.edit()?.putInt(KANJI_LAYOUT, kanjiLayout)?.apply()
+    }
+
     fun storeBarBell(on: Boolean) {
         barBell = on
         prefs?.edit()?.putInt(BAR_BELL, if (on) 1 else 0)?.apply()
@@ -383,6 +409,8 @@ object SkUi {
         barBell = p.getInt(BAR_BELL, 1) != 0
         clock24 = p.getInt(CLOCK_24, 0) and SK_CLOCK_ALL
         carLink = p.getInt(CAR_LINK, 1) != 0
+        kanjiClock = p.getInt(KANJI_CLOCK, 1) != 0
+        kanjiLayout = p.getInt(KANJI_LAYOUT, SK_KANJI_LOW).coerceIn(0, SK_KANJI_FORMS - 1)
         filterLayout = p.getString(FILTER_LAYOUT, "").orEmpty()
         carKeyTasks = p.getString(CAR_KEY_TASKS, "").orEmpty()
         revision++
@@ -499,6 +527,8 @@ object SkUi {
         BAR_BELL.let { k -> (json.opt(k) as? Number)?.let { e.putInt(k, if (it.toInt() != 0) 1 else 0) } ?: e.remove(k) }
         CLOCK_24.let { k -> (json.opt(k) as? Number)?.let { e.putInt(k, it.toInt() and SK_CLOCK_ALL) } ?: e.remove(k) }
         CAR_LINK.let { k -> (json.opt(k) as? Number)?.let { e.putInt(k, if (it.toInt() != 0) 1 else 0) } ?: e.remove(k) }
+        KANJI_CLOCK.let { k -> (json.opt(k) as? Number)?.let { e.putInt(k, if (it.toInt() != 0) 1 else 0) } ?: e.remove(k) }
+        KANJI_LAYOUT.let { k -> (json.opt(k) as? Number)?.let { e.putInt(k, it.toInt().coerceIn(0, SK_KANJI_FORMS - 1)) } ?: e.remove(k) }
         listOf(RECENT, ORDER, OPEN, LANGUAGE).forEach { k -> (json.opt(k) as? String)?.let { e.putString(k, it) } }
         (json.opt(FILTER_LAYOUT) as? String)?.let { e.putString(FILTER_LAYOUT, it) } ?: e.remove(FILTER_LAYOUT)
         // Read and written again: only key codes with named tasks pass.

@@ -129,7 +129,7 @@ private fun ordered(sections: List<PageSection>, stored: List<String>): List<Pag
  * draggable chip index; every section starts folded.
  */
 @Composable
-fun SkUiScreen(onBack: () -> Unit, onAppSettings: () -> Unit, onImported: () -> Unit = {}) {
+fun SkUiScreen(onBack: () -> Unit, onAppSettings: () -> Unit, onImported: () -> Unit = {}, onClockCards: () -> Unit = {}) {
     val context = LocalContext.current
     SkUi.init(context)
     BackHandler(onBack = onBack)
@@ -152,7 +152,7 @@ fun SkUiScreen(onBack: () -> Unit, onAppSettings: () -> Unit, onImported: () -> 
         PageSection("menus", R.string.sk_ui_sec_menus, Icons.Rounded.Menu, SkRole.SEC_REACH, preview = { MenuPreview() }) { GroupSection(SkGroup.MENUS) },
         PageSection("filters", R.string.sk_ui_sec_filters, Icons.Rounded.FilterList, SkRole.SEC_CONTROLS, preview = { SkFiltersPreview() }) { GroupSection(SkGroup.FILTERS) },
         PageSection("car", R.string.sk_ui_sec_car, Icons.Rounded.DirectionsCar, SkRole.SEC_FRAME, preview = { CarPreview() }) {
-            CarThemeRows()
+            CarThemeRows(onClockCards)
             GroupSection(SkGroup.CAR, listOf(SkFont.CAR_TEXT, SkFont.CAR_CLOCK))
         },
         PageSection("car_keys", R.string.sk_ui_sec_car_keys, Icons.Rounded.TouchApp, SkRole.SEC_REACH) { SkCarKeysSection() },
@@ -457,7 +457,7 @@ private fun GroupSection(group: SkGroup, fonts: List<SkFont> = emptyList()) {
 
 /** Which theme the car screen is drawn in: the roles of the "Car screen" section apply to the fork's own only. */
 @Composable
-private fun CarThemeRows() {
+private fun CarThemeRows(onClockCards: () -> Unit) {
     val context = LocalContext.current
     val settings = remember { net.prototux.aare.Settings(context) }
     var themeId by remember { mutableStateOf(settings.carThemeId) }
@@ -485,6 +485,15 @@ private fun CarThemeRows() {
     ActionRow(stringResource(R.string.setup_preview_car_screen), Icons.Rounded.DirectionsCar, description = stringResource(R.string.sk_ui_car_preview_note), opens = true) {
         context.startActivity(Intent(context, net.prototux.aare.ui.CarPreviewActivity::class.java))
     }
+    // The clock card: the kanji clock and its font; its forms are chosen from pictures on upstream's page of the clock styles.
+    SubHeader(stringResource(R.string.sk_ui_kanji))
+    ToggleRow(
+        stringResource(R.string.sk_ui_kanji_clock), SkUi.kanjiClock, level = 2,
+        description = stringResource(R.string.sk_ui_kanji_clock_note), icon = Icons.Rounded.Schedule, tint = SkRole.ICON_CONTACT,
+    ) { SkUi.storeKanjiClock(it) }
+    FontRow(SkFont.CAR_KANJI)
+    RowNote(stringResource(R.string.sk_ui_kanji_font_note), level = 2)
+    ActionRow(stringResource(R.string.faces_page_title), Icons.Rounded.Schedule, SkRole.ICON_CONTACT, description = stringResource(R.string.sk_ui_kanji_faces_note), level = 2, opens = true, onClick = onClockCards)
     // 24-hour time, place by place; off, the phone's setting decides.
     SubHeader(stringResource(R.string.sk_ui_clock24))
     RowNote(stringResource(R.string.sk_ui_clock24_note))

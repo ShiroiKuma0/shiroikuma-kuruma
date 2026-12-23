@@ -45,7 +45,8 @@ object SkFonts {
         else -> id.substringBeforeLast('.')
     }
 
-    private fun typeface(context: Context, id: String): Typeface? = when (id) {
+    /** The typeface for [id]; null for the system's default and for a file that is gone or unreadable. */
+    fun typeface(context: Context, id: String): Typeface? = when (id) {
         SYSTEM -> null
         SANS -> Typeface.SANS_SERIF
         SERIF -> Typeface.SERIF
