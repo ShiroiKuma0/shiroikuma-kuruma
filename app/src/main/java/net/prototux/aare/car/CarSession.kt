@@ -144,6 +144,8 @@ class CarSession(
 
     interface Listener {
         fun onStatus(session: CarSession, status: String)
+        /** 白い熊: [videoDescription] changed. */
+        fun onVideo(session: CarSession) {}
         /**
          * [certificateRefusal] is set when the head unit refused the phone's certificate,
          * [pinRefusal] when the phone refused the head unit's.
@@ -220,6 +222,7 @@ class CarSession(
         aap.start()
         shiroikuma.kuruma.SkCarMark.car(true) // 白い熊: a car is there for the bar's marks
         shiroikuma.kuruma.SkCarMark.onDone = ::skNoteDone // 白い熊: the music plays again after a voice note's last beep
+        shiroikuma.kuruma.SkCarScreen.begin(this, relay = { videoConfig?.let { if (!closed) relayOut(it, runtime.rightHandDrive) } }, assistant = { if (!closed) runtime.assistant() }, notice = { title, text -> runtime.notice(title, text) }) // 白い熊
         runtime.microphone = { sink, stopped -> micRouter.open(sink, stopped) }
         runtime.projection = projection
         runtime.exitToCar = ::exitToCar
@@ -799,7 +802,7 @@ class CarSession(
     /** Where the UI goes: the car's area, or the visible area of the touch calibration saved for it. */
     private fun layoutOf(config: VideoConfiguration, w: Int, h: Int) = carLayoutOf(config, w, h).let { car ->
         touchCalibration?.margins(w, h)?.let { m -> car.withMargins(m[0], m[1], m[2], m[3]) } ?: car
-    }
+    }.let { shiroikuma.kuruma.SkCarScreen.layout(context, it) } // 白い熊: the whole screen
 
     /** The car's own area: its reported margins, or vehicles.json's. */
     private fun carLayoutOf(config: VideoConfiguration, w: Int, h: Int) = ProjectionLayout.of(config, w, h).let { base ->
@@ -855,6 +858,7 @@ class CarSession(
         showLayout(layout, densityOf(config, w, h), rightHandDrive)
         applyChrome(config)
         videoDescription = videoFormat + layout.describe()
+        listener.onVideo(this) // 白い熊
         display?.invalidate() // a frame with the new layout, which a UI config reply waits for
     }
 
@@ -893,6 +897,8 @@ class CarSession(
         videoFormat = "${w}x$h@$fps ${dpi}dpi" + (if (aspect != 1f) " pixel aspect $aspect" else "")
         videoDescription = videoFormat + layout.describe()
         net.prototux.aare.SessionAapLog.i("projection $videoDescription")
+        listener.onVideo(this) // 白い熊: the size line of the main screen, which was filled in before the video began
+        shiroikuma.kuruma.SkCarScreen.log(videoFormat, carLayoutOf(config, w, h)) // 白い熊
         touchCalibration?.let { DiagLog.add("calibration: using the one saved for ${calibrationCarName}: ${it.describe()}") }
 
         val ch = video ?: return
@@ -1076,7 +1082,7 @@ class CarSession(
         override fun postDelayed(task: Runnable, delayMs: Long) { main.postDelayed(task, delayMs) }
         override fun cancel(task: Runnable) = main.removeCallbacks(task)
         override fun uptimeMillis() = SystemClock.uptimeMillis()
-    }, carLongPressOnly = setOf(KeyEvent.KEYCODE_HOME), emit = ::onKey)
+    }, carLongPressOnly = setOf(KeyEvent.KEYCODE_HOME), skHold = shiroikuma.kuruma.SkCarKeys::hasHold, emit = ::onKey)
 
     private val inputListener = object : InputChannel.Listener {
         override fun onTouchPadUpdate(pad: TouchPad) = onTouchpadUpdate(pad)
@@ -1211,7 +1217,7 @@ class CarSession(
         // A user remap wins over the key's normal behaviour below (never over the guard above:
         // that's about not acting before there's a screen at all, remapped or not).
         // 白い熊: a key with a task of 白い熊 自由作業盤 (SkCarKeys) wins over the remap and the key's own behaviour.
-        if (shiroikuma.kuruma.SkCarKeys.onKey(context, code, down, longPress, again = { if (!closed) onKey(key) }) { title, text -> runtime.notice(title, text) }) return
+        if (shiroikuma.kuruma.SkCarKeys.onKey(context, code, down, longPress, key.repeat > 0, again = { if (!closed) onKey(key) }) { title, text -> runtime.notice(title, text) }) return
         resolveCarKeyAction(carKeyMap, code)?.let { action ->
             if (!down) performCarKeyAction(action)
             return
@@ -1942,6 +1948,7 @@ class CarSession(
 
     private fun teardown() {
         closed = true
+        shiroikuma.kuruma.SkCarScreen.end(this) // 白い熊
         shiroikuma.kuruma.SkCarMark.car(false) // 白い熊: the bar's marks end with the session
         main.post { shiroikuma.kuruma.SkKeyTest.stop() } // 白い熊: and so does the key test
         net.prototux.aare.ui.car.CarFocusVisibility.rotary = false // the next car may have no knob

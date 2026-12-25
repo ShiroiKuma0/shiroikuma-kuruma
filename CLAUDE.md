@@ -88,8 +88,8 @@ JAVA_HOME=<a JDK 17+> headunit/build/install/aare-headunit/bin/aare-headunit --r
 - `--headless DIR` saves pictures instead of opening a window; `--script "tap:X,Y@S key:3@S"` sends
   input; `--route FILE` takes “lat,lon” lines (two points a few metres apart stand still).
 - Only one head unit can be connected at a time. Disconnect wireless adb when the session ends.
-- With `--height-margin` the touch panel is the visible band, as in a car: `tap:X,Y` counts Y from the band’s top (0–639 at the Cadillac’s proportions), while the `--headless` pictures are the whole 1080-row frame.
-- The global skill “headunit” starts it at the Cadillac’s proportions (`--res 1920x1080 --height-margin 440 --dpi 200`, an estimate), over `skhw:15555` with a keeper for the forward, and with `_JAVA_AWT_WM_NONREPARENTING=1`, without which the window does not follow a resize.
+- With `--height-margin` the touch panel is the visible band, as in a car: `tap:X,Y` counts Y from the band’s top (0–625 at the Cadillac’s proportions), while the `--headless` pictures are the whole 1080-row frame.
+- The global skill “headunit” starts it at the Cadillac’s proportions (`--res 1920x1080 --height-margin 454 --dpi 163`, measured in the car on 2026-12-25), over `skhw:15555` with a keeper for the forward, and with `_JAVA_AWT_WM_NONREPARENTING=1`, without which the window does not follow a resize.
 
 ## House rules that bind this repository
 
@@ -293,3 +293,16 @@ The list of what the fork adds on top of upstream — each entry is checked afte
    `skSource` in `DefaultMediaHub.kt`.
 37. The car screen in the app’s language: `SkLanguage.over` around the context of the `ComposeView` in `ProjectionDisplay.kt`
    (a display’s context takes the system’s language again).
+38. The whole screen of the car (白い熊, 2026-12-25; the Cadillac: panel 2833 × 923, frame 1920 × 1080 at 163 dpi, margins top and bottom 227,
+   insets l32 t35 r31 b29, all of 1920 × 626 visible but a few px at the top): `SkCarScreen.kt` — `skWholeScreen` drops the insets, `SkUi.wholeScreen`
+   (`whole_screen`, on by default, in the export). Hooks in `CarSession.kt`: the end of `layoutOf`, `SkCarScreen.begin` / `end` / `log`, and
+   `listener.onVideo` (the size line of the main screen, taken in `ProjectionService.kt`). `SkCarScreenTest`.
+39. Car keys as the Cadillac sends them: `skKeyButton` / `skByButton` (play, pause and play/pause are one button), `repeat` and `holdBack` in
+   `SkKeyPress.onKey` (repeated downs start no new press; a direction with a task on the hold waits, `REPLAY` gives a short press back), and
+   `skHold` in `KeyInjector.kt` (a long press for a focus key only when its hold has a task). Previous, next, media and navigation
+   arrive there as 0–1 ms presses: no hold is possible on them.
+40. The voice button over Bluetooth hands-free: `SkVoiceCommandActivity` (`VOICE_COMMAND`, in the manifest) → `SkCarScreen.voice`, the pseudo key
+   `SK_VOICE_KEY`; only with a car connected. `Assistants.phoneDefault` leaves our own package out. Not proven in the car yet.
+41. The section “Car keys” in blocks, and which keys can be held (白い熊, 2026-12-25): `SkKeyBlocks.kt` — `SkKeyBlock` (the keys and their order),
+   `SK_KEYS_LEFT_OUT` (F1, from the bench: not listed, its task dropped in `skByButton`), `skCanHold` (the Cadillac’s keys as measured, else what the
+   key test found, `SkUi.carKeyHolds`, `car_key_holds`, not in the export). `SkKeyBlocksTest`.

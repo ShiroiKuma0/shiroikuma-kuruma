@@ -746,6 +746,8 @@ class ProjectionService : Service() {
             updateNotification(status)
         }
 
+        override fun onVideo(session: CarSession) { if (this@ProjectionService.session === session) _state.update { it.copy(video = session.videoDescription) } } // 白い熊
+
         override fun onEnded(session: CarSession, reason: String, certificateRefusal: CertificateRefusal?, pinRefusal: PinRefusal?) {
             if (destroyed || this@ProjectionService.session !== session) return
             this@ProjectionService.session = null

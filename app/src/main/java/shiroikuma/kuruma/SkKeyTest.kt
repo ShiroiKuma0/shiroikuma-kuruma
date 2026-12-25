@@ -117,6 +117,15 @@ object SkKeyTest {
     /** The car's list of keys, as it connects (any thread). */
     fun supported(context: Context, codes: List<Int>) { main.post { SkUi.init(context); SkUi.storeCarKeyCodes(codes.distinct()) } }
 
+    /** The voice button over Bluetooth (main thread); true while the test takes it. */
+    fun voice(): Boolean {
+        if (!on) return false
+        again()
+        seen = skKeysSeen(seen, SkKeySeen(SK_VOICE_KEY, 0, false, 1))
+        write("${SimpleDateFormat("HH:mm:ss.SSS", Locale.ROOT).format(Date())}  voice button, over Bluetooth")
+        return true
+    }
+
     /** A key as the car reported it (main thread); true while the test takes it. */
     fun onKey(context: Context, code: Int, down: Boolean, hold: Boolean): Boolean {
         if (!on) return !down && open.remove(code)
@@ -124,6 +133,7 @@ object SkKeyTest {
         net.prototux.aare.Settings(context).rememberCarKey(code, KeyEvent.keyCodeToString(code))
         val press = watch.onKey(code, down, hold, SystemClock.uptimeMillis()) ?: return true
         seen = skKeysSeen(seen, press)
+        SkUi.storeCarKeyHolds(skHoldTested(SkUi.carKeyHolds, press))
         write("${SimpleDateFormat("HH:mm:ss.SSS", Locale.ROOT).format(Date())}  ${KeyEvent.keyCodeToString(code)} ($code)  down ${press.ms} ms  marked as a hold by the car: ${if (press.hold) "yes" else "no"}  downs ${press.downs}")
         return true
     }
@@ -133,6 +143,7 @@ object SkKeyTest {
 @Composable
 internal fun skKeySeenText(s: SkKeySeen): Pair<String, String> {
     val name = keyLabel(s.code, null)
+    if (s.code == SK_VOICE_KEY) return name to stringResource(R.string.sk_voice_seen, s.count)
     return "$name · ${s.code}" to stringResource(R.string.sk_keytest_line, String.format(Locale.ROOT, "%.2f", s.ms / 1000f), stringResource(if (s.hold) R.string.sk_keytest_hold else R.string.sk_keytest_no_hold), s.count)
 }
 

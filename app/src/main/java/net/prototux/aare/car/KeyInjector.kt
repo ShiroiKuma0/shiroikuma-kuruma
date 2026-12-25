@@ -45,6 +45,7 @@ internal class KeyInjector(
     private val longPressTimeoutMs: Long,
     private val scheduler: Scheduler,
     private val carLongPressOnly: Set<Int> = emptySet(),
+    private val skHold: (Int) -> Boolean = { false }, // 白い熊: a focus key with a task on its hold gets a long press too
     private val emit: (CarKey) -> Unit,
 ) {
     interface Scheduler {
@@ -128,7 +129,7 @@ internal class KeyInjector(
         }
         if (hold == null) {
             val first = CarKey(code, true, meta, downTime = now)
-            held[code] = Hold(first).also { if (code !in FOCUS_KEYS) scheduler.postDelayed(it, longPressTimeoutMs) }
+            held[code] = Hold(first).also { if (code !in FOCUS_KEYS || skHold(code)) scheduler.postDelayed(it, longPressTimeoutMs) }
             emit(first)
         } else {
             emit(CarKey(code, true, meta, repeat = ++hold.repeats, downTime = hold.first.downTime))

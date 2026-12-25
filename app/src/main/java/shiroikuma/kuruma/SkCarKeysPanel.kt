@@ -5,24 +5,37 @@
 package shiroikuma.kuruma
 
 import android.view.KeyEvent
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.FastForward
+import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Timer
+import androidx.compose.material.icons.rounded.TimerOff
+import androidx.compose.material3.Icon
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
 import net.prototux.aare.R
 import net.prototux.aare.car.carKeyLabelRes
 
 /**
- * “Car keys”: one block per key the car has ever sent (upstream records them for its “Car
- * buttons”), each with a pill for the press and one for the hold, opening the task picker.
+ * “Car keys”: the keys the car has ever sent (upstream records them for its “Car buttons”) in the
+ * blocks of [SkKeyBlock], each with a pill per kind of press, opening the task picker.
  */
 @Composable
 internal fun SkCarKeysSection() {
@@ -33,15 +46,23 @@ internal fun SkCarKeysSection() {
     RowNote(stringResource(R.string.sk_keys_intro))
     SkKeyTestRows()
     // A key with a task stays listed even when this phone has not seen it (an imported page).
-    val codes = (seen.keys + map.keys).distinct()
+    val codes = (seen.keys.map(::skKeyButton) + map.keys).distinct() - SK_VOICE_KEY - SK_KEYS_LEFT_OUT
     if (codes.isEmpty()) RowNote(stringResource(R.string.sk_keys_empty))
-    codes.map { code -> code to keyLabel(code, seen[code]) }.sortedBy { it.second }.forEach { (code, label) ->
-        SubHeader(label)
-        val slots = map[code]
-        SlotRow(code, SkKeySlot.PRESS, slots?.press, Icons.Rounded.PlayArrow) { picking = code to SkKeySlot.PRESS }
-        SlotRow(code, SkKeySlot.DOUBLE, slots?.double, Icons.Rounded.FastForward) { picking = code to SkKeySlot.DOUBLE }
-        SlotRow(code, SkKeySlot.HOLD, slots?.hold, Icons.Rounded.Timer) { picking = code to SkKeySlot.HOLD }
-        if (code == KeyEvent.KEYCODE_HOME) RowNote(stringResource(R.string.sk_keys_home_hold), level = 2)
+    // The voice button that comes over Bluetooth is always there: one press, no hold and no double press.
+    skKeyBlocks(codes + SK_VOICE_KEY).forEach { (block, keys) ->
+        SubHeader(stringResource(block.label))
+        keys.forEach { code ->
+            val slots = map[code]
+            val canHold = skCanHold(code, SkUi.carKeyHolds)
+            val voice = code == SK_VOICE_KEY
+            KeyHeader(keyLabel(code, seen[code]), canHold)
+            SlotRow(code, SkKeySlot.PRESS, slots?.press, if (voice) Icons.Rounded.Mic else Icons.Rounded.PlayArrow) { picking = code to SkKeySlot.PRESS }
+            if (!voice) SlotRow(code, SkKeySlot.DOUBLE, slots?.double, Icons.Rounded.FastForward) { picking = code to SkKeySlot.DOUBLE }
+            // No pill where a hold cannot arrive; one with a task on it stays, so that the task can be taken off.
+            if (!voice && (canHold != false || slots?.hold != null)) SlotRow(code, SkKeySlot.HOLD, slots?.hold, Icons.Rounded.Timer) { picking = code to SkKeySlot.HOLD }
+            if (code == KeyEvent.KEYCODE_HOME) RowNote(stringResource(R.string.sk_keys_home_hold), level = 3)
+            if (voice) RowNote(stringResource(R.string.sk_voice_note), level = 3)
+        }
     }
     picking?.let { (code, slot) ->
         val slots = map[code]
@@ -55,9 +76,23 @@ internal fun SkCarKeysSection() {
     }
 }
 
+/** A key's name, and beside it whether the car tells a hold of it from a press ([skCanHold]). */
+@Composable
+private fun KeyHeader(name: String, canHold: Boolean?) {
+    val ink = SkUi.color(when (canHold) { true -> SkRole.ICON_CALL; false -> SkRole.ICON_DELETE; null -> SkRole.TEXT_NOTE })
+    Row(Modifier.padding(start = skIndent(2), end = SK_EDGE, top = 8.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
+        Text(name, color = SkUi.color(SkRole.LIST_PRIMARY), fontSize = labelSp(), fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f, fill = false))
+        Spacer(Modifier.width(14.dp))
+        Icon(if (canHold == false) Icons.Rounded.TimerOff else Icons.Rounded.Timer, null, tint = ink, modifier = Modifier.size(18.dp))
+        Spacer(Modifier.width(5.dp))
+        Text(stringResource(when (canHold) { true -> R.string.sk_keys_can_hold; false -> R.string.sk_keys_cannot_hold; null -> R.string.sk_keys_hold_unknown }), color = ink, fontSize = noteSp())
+    }
+}
+
 /** A readable name for the key [code], as upstream's “Car buttons” shows it. */
 @Composable
 internal fun keyLabel(code: Int, stored: String?): String {
+    if (code == SK_VOICE_KEY) return stringResource(R.string.sk_voice_key)
     val res = carKeyLabelRes(code)
     return when {
         res == null -> (stored ?: KeyEvent.keyCodeToString(code)).removePrefix("KEYCODE_")
@@ -78,6 +113,6 @@ private fun SlotRow(code: Int, slot: SkKeySlot, task: SkKeyTask?, icon: ImageVec
     }
     ActionRow(
         stringResource(when (slot) { SkKeySlot.HOLD -> R.string.sk_keys_hold; SkKeySlot.DOUBLE -> R.string.sk_keys_double; SkKeySlot.PRESS -> R.string.sk_keys_press }, name), icon, SkRole.ICON_CALL,
-        description = description, descriptionWarns = task != null && error != null, level = 2, opens = true, onClick = onClick,
+        description = description, descriptionWarns = task != null && error != null, level = 3, opens = true, onClick = onClick,
     )
 }

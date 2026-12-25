@@ -56,7 +56,7 @@ object Assistants {
         for (action in listOf(Intent.ACTION_ASSIST, Intent.ACTION_VOICE_COMMAND)) {
             val pkg = pm.resolveActivity(Intent(action), PackageManager.MATCH_DEFAULT_ONLY)?.activityInfo?.packageName
             // "android" is the chooser: several apps, no default.
-            if (pkg != null && pkg != "android") return pkg
+            if (pkg != null && pkg != "android" && pkg != context.packageName) return pkg // 白い熊: we answer the voice button (SkVoiceCommandActivity), as no assistant
         }
         return null
     }
