@@ -55,6 +55,7 @@ import androidx.compose.material.icons.rounded.ImportExport
 import androidx.compose.material.icons.rounded.Key
 import androidx.compose.material.icons.rounded.Language
 import androidx.compose.material.icons.rounded.Menu
+import androidx.compose.material.icons.rounded.Fullscreen
 import androidx.compose.material.icons.rounded.Mic
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.Schedule
@@ -509,6 +510,10 @@ private fun CarThemeRows(onClockCards: () -> Unit) {
         themeId = if (on) Sk.CAR_THEME_ID else "aare"
         settings.carThemeId = themeId
     }
+    ToggleRow(
+        stringResource(R.string.sk_ui_whole_screen), SkUi.wholeScreen,
+        description = stringResource(R.string.sk_ui_whole_screen_note), icon = Icons.Rounded.Fullscreen, tint = SkRole.SEC_FRAME,
+    ) { SkUi.storeWholeScreen(it) }
     ToggleRow(
         stringResource(R.string.sk_ui_car_mic), SkUi.micButton,
         description = stringResource(R.string.sk_ui_car_mic_note), icon = Icons.Rounded.Mic, tint = SkRole.ICON_CALL,

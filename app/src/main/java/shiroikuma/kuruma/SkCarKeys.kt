@@ -11,6 +11,7 @@ import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
+import android.view.KeyEvent
 import androidx.compose.runtime.mutableStateMapOf
 import java.util.concurrent.Callable
 import java.util.concurrent.Executors
@@ -98,6 +99,8 @@ class SkKeyPress {
         DOUBLE,
         /** The end of a press on a key with a task for the double press: a press only once [DOUBLE_MS] pass without a second one ([expired]). */
         WAIT,
+        /** A short press of a key whose events were held back for a hold: they go to the key's own behaviour now. */
+        REPLAY,
     }
 
     private class State(var long: Boolean = false, var fired: Boolean = false, var second: Boolean = false)
@@ -109,14 +112,19 @@ class SkKeyPress {
     /** The wait for a second press is over; false when there was none to end. */
     fun expired(code: Int): Boolean = waiting.remove(code) != null
 
-    fun onKey(code: Int, hasPress: Boolean, hasHold: Boolean, down: Boolean, longPress: Boolean, hasDouble: Boolean = false, now: Long = 0): Result {
+    fun onKey(code: Int, hasPress: Boolean, hasHold: Boolean, down: Boolean, longPress: Boolean, hasDouble: Boolean = false, now: Long = 0, repeat: Boolean = false, holdBack: Boolean = false): Result {
         if (!hasPress && !hasHold && !hasDouble) { waiting.remove(code); states.remove(code); return Result.PASS }
+        val going = code in states
         val s = states.getOrPut(code) { State() }
+        // [holdBack]: a key that acts on its down (the knob's directions) waits until it is known not to be a hold.
+        val ours = hasPress || hasDouble || hasHold && holdBack
         if (down) {
             if (!longPress) {
+                // A down the car repeats while the key is held ([repeat]) starts no new press.
+                if (repeat && going) return if (s.fired || !s.long && ours) Result.SWALLOW else Result.PASS
                 s.long = false; s.fired = false
                 if (hasDouble) waiting.remove(code)?.let { s.second = now - it <= DOUBLE_MS }
-                return if (hasPress || hasDouble) Result.SWALLOW else Result.PASS
+                return if (ours) Result.SWALLOW else Result.PASS
             }
             s.long = true
             if (!hasHold) return Result.PASS
@@ -130,7 +138,7 @@ class SkKeyPress {
         return when {
             !long && s.second -> Result.DOUBLE
             !long && hasDouble -> { waiting[code] = now; Result.WAIT }
-            !long -> if (hasPress) Result.PRESS else Result.PASS
+            !long -> if (hasPress) Result.PRESS else if (ours) Result.REPLAY else Result.PASS
             !hasHold -> Result.PASS
             fired -> Result.SWALLOW
             else -> Result.HOLD
@@ -138,6 +146,27 @@ class SkKeyPress {
     }
 
     companion object { const val DOUBLE_MS = 400L }
+}
+
+/**
+ * The key whose tasks the key [code] runs. A play/pause button may send play and pause in turn, as the
+ * Cadillac's does (白い熊, 2026-12-25), so the three codes are one button. Pure.
+ */
+fun skKeyButton(code: Int): Int = when (code) {
+    KeyEvent.KEYCODE_MEDIA_PLAY, KeyEvent.KEYCODE_MEDIA_PAUSE -> KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
+    else -> code
+}
+
+/** The stored map by button: tasks stored under a code of its own before are taken along. Pure. */
+fun skByButton(map: Map<Int, SkKeySlots>): Map<Int, SkKeySlots> {
+    val out = HashMap<Int, SkKeySlots>()
+    // The button's own entry first, then play before pause.
+    map.entries.filter { it.key !in SK_KEYS_LEFT_OUT }.sortedWith(compareBy({ it.key != skKeyButton(it.key) }, { it.key })).forEach { (code, s) ->
+        val b = skKeyButton(code)
+        val o = out[b]
+        out[b] = if (o == null) s else SkKeySlots(o.press ?: s.press, o.hold ?: s.hold, o.double ?: s.double)
+    }
+    return out
 }
 
 object SkCarKeys {
@@ -162,7 +191,7 @@ object SkCarKeys {
     /** The stored map, decoded once per change. */
     fun map(): Map<Int, SkKeySlots> {
         val stored = SkUi.carKeyTasks
-        if (stored != decodedFrom) { decoded = decode(stored); decodedFrom = stored }
+        if (stored != decodedFrom) { decoded = skByButton(decode(stored)); decodedFrom = stored }
         return decoded
     }
 
@@ -213,13 +242,18 @@ object SkCarKeys {
      * a short notice on the car screen. [again] gives the event back to the session: a key with a
      * task on the double press alone keeps its own behaviour for a single one, a moment later.
      */
-    fun onKey(context: Context, code: Int, down: Boolean, longPress: Boolean, again: () -> Unit, notice: (title: String, text: String) -> Unit): Boolean {
+    fun onKey(context: Context, key: Int, down: Boolean, longPress: Boolean, repeat: Boolean, again: () -> Unit, notice: (title: String, text: String) -> Unit): Boolean {
         if (replaying) return false
         SkUi.init(context)
+        val code = skKeyButton(key)
         val slots = map()[code]
         val double = slots?.double != null
-        if (double && down && !longPress) held[code] = arrayListOf(again) else if (double) held[code]?.add(again)
-        return when (press.onKey(code, slots?.press != null, slots?.hold != null, down, longPress, double, SystemClock.uptimeMillis())) {
+        val holdBack = slots?.hold != null && key in net.prototux.aare.car.KeyInjector.FOCUS_KEYS
+        // The down and the up, without the car's repeats.
+        if (double || holdBack) {
+            if (!down) held[code]?.add(again) else if (!longPress && !(repeat && code in held)) held[code] = arrayListOf(again)
+        }
+        return when (press.onKey(code, slots?.press != null, slots?.hold != null, down, longPress, double, SystemClock.uptimeMillis(), repeat, holdBack)) {
             SkKeyPress.Result.DOUBLE -> { held.remove(code); slots?.double?.let { run(context, code, SkKeySlot.DOUBLE, it, notice) }; true }
             SkKeyPress.Result.WAIT -> {
                 val events = held.remove(code).orEmpty()
@@ -227,11 +261,12 @@ object SkCarKeys {
                     if (press.expired(code)) {
                         val single = slots?.press
                         if (single != null) run(context, code, SkKeySlot.PRESS, single, notice)
-                        else { replaying = true; try { events.forEach { it() } } finally { replaying = false } }
+                        else replay(events)
                     }
                 }, SkKeyPress.DOUBLE_MS)
                 true
             }
+            SkKeyPress.Result.REPLAY -> { replay(held.remove(code).orEmpty()); true }
             SkKeyPress.Result.PASS -> false
             SkKeyPress.Result.SWALLOW -> true
             SkKeyPress.Result.PRESS -> { slots?.press?.let { run(context, code, SkKeySlot.PRESS, it, notice) }; true }
@@ -242,6 +277,18 @@ object SkCarKeys {
     /** The events of a press under way on a key with a task for the double press, to be given back; and that this is happening. */
     private val held = HashMap<Int, ArrayList<() -> Unit>>()
     private var replaying = false
+
+    private fun replay(events: List<() -> Unit>) { replaying = true; try { events.forEach { it() } } finally { replaying = false } }
+
+    /** Whether [key] has a task on the hold: only then does a direction of the knob get a long press (`KeyInjector`). */
+    fun hasHold(key: Int): Boolean = map()[skKeyButton(key)]?.hold != null
+
+    /** The voice button over Bluetooth: runs its task; false when it has none. */
+    fun voice(context: Context, notice: (String, String) -> Unit): Boolean {
+        val task = map()[SK_VOICE_KEY]?.press ?: return false
+        run(context, SK_VOICE_KEY, SkKeySlot.PRESS, task, notice)
+        return true
+    }
 
     private fun run(context: Context, code: Int, slot: SkKeySlot, task: SkKeyTask, notice: (String, String) -> Unit) {
         val app = context.applicationContext

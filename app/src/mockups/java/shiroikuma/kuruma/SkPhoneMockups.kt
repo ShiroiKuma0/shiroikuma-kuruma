@@ -70,4 +70,13 @@ class SkPhoneMockups {
     @Test fun main() = shot { SkMainLayouts(true) }
     @Test fun tiles() = shot { SkKanjiClockTiles {} }
     @Test fun keys() = shot { SkKeyTestRows() }
+    /** The section “Car keys” with a task on each of [codes]: the keys a phone has seen are not there in this test. */
+    private fun carKeys(vararg codes: Int) {
+        paparazzi.unsafeUpdateConfig(deviceConfig = DeviceConfig.PIXEL_5.copy(screenWidth = 1848, screenHeight = 3400, softButtons = false))
+        SkUi.init(paparazzi.context)
+        SkUi.storeCarKeyTasks(SkCarKeys.encode(codes.associateWith { SkKeySlots(double = SkKeyTask("音声覚書 切替", "音声覚書")) }))
+        shot { SkCarKeysSection() }
+    }
+    @Test fun carKeysPlaybackVoice() = carKeys(84, 87, 88, 126, 131)
+    @Test fun carKeysKnobScreens() = carKeys(4, 19, 23, 65537, 65538)
 }

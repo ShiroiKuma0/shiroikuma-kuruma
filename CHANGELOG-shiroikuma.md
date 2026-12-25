@@ -3,6 +3,19 @@
 This file carries both histories: what 白い熊 車 adds, and the notes of the AARE versions each
 release is built on. Newest first.
 
+## Unreleased
+
+### 白い熊 車
+
+- `+011`: In the section “Car keys” Media stands above Navigation.
+- `+010`: The section “Car keys” is in blocks (白い熊, 2026-12-25): playback, voice, the knob with its four directions, and back, navigation and media; any other key stands at the end. F1, which came from a test on the PC, is gone, with the task stored on it.
+- `+010`: Beside each car key stands whether a hold works on it, and a key without a hold no longer offers one. The keys measured in the Cadillac are known from the start; for the others the key test finds out.
+- `+009`: The car screen fills the whole area the car shows (白い熊, 2026-12-25, measured in the Cadillac): the strip along the edges the car asks to keep free is no longer left black, which gives about 15 % more area there. The switch “Use the whole screen” in the section “Car screen” is on by default and works at once, also while connected.
+- `+009`: Play and pause count as one button in the section “Car keys”, since a play/pause button may send the two in turn: a double press on it is recognised, and it has one set of tasks. Tasks stored under play or pause before are taken along.
+- `+009`: Holding back runs its task once, without the short press after it, in a car that repeats the key while it is held. The four directions of the knob can have a task on the hold too; a short press then moves the selection as it is let go.
+- `+009`: The car’s voice button is answered when the car sends it over the Bluetooth connection for calls: a row of its own under the car keys, with a task; without one it opens the voice assistant. The key test shows whether it arrives.
+- `+009`: The phone’s main screen shows the size and margins of the car’s picture while connected; the line was missing. The connection log has one line with the car’s own figures.
+
 ## 1.6.0+2026-12-22.04-46.gd5236144+008 — 2026-12-23
 
 ### 白い熊 車
