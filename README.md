@@ -8,7 +8,7 @@ A fork of [AARE](https://github.com/prototux/AARE) with **major additions**: a b
 
 Installs **side-by-side** with AARE (app id `shiroikuma.kuruma`).
 
-**📥 Latest release: [`1.6.0+2026-12-22.04-46.gd5236144+008`](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases)
+**📥 Latest release: [`1.6.0+2026-12-22.04-46.gd5236144+011`](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases)
 
 </div>
 
@@ -44,6 +44,9 @@ A fixed width down to nothing, padding, button size, icon size up to 400 %, the 
 
 ---
 
+## 🖥️ The whole screen of the car
+The picture fills everything the car shows, the strip along the edges that would otherwise stay black included — about 15 % more room in the Cadillac it was measured in. One switch turns it off.
+
 ## 🇯🇵 Japanese, in full
 The whole app is translated into Japanese, AARE’s own strings included, and the app language is chosen inside the app from 26 languages. The car screen follows that choice.
 
@@ -60,7 +63,7 @@ Android lets no app inside a strict VPN use the car’s Wi-Fi, so a wireless And
 ---
 
 ## 🎛️ The car’s keys run your tasks
-A key of the steering wheel can run a task of [白い熊 自由作業盤](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban) — one when it is pressed, another when it is held, a third on a double press. Start and end a voice memo without looking at a screen, or anything else a task can do. The tasks are picked from a tree of projects and groups, in colour and with a search, on the page “Car keys”. While a memo records, a red microphone stands over the map or in the car’s bar, and the music plays on after the last beep. A key test shows which keys the car really sends.
+A key of the steering wheel or the knob can run a task of [白い熊 自由作業盤](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban) — one when it is pressed, another when it is held, a third on a double press. Start and end a voice memo without looking at a screen, or anything else a task can do. The tasks are picked from a tree of projects and groups, in colour and with a search, on the page “Car keys”. While a memo records, a red microphone stands over the map or in the car’s bar, and the music plays on after the last beep. The keys stand in blocks, each with a mark that says whether a hold works on it, and a key test shows which keys the car really sends.
 
 ---
 
