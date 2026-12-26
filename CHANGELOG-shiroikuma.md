@@ -3,6 +3,28 @@
 This file carries both histories: what 白い熊 車 adds, and the notes of the AARE versions each
 release is built on. Newest first.
 
+## Unreleased
+
+### 白い熊 車
+
+- `+000`: Built on the newest AARE, `9a82bb05` of 2026-12-24. Everything 白い熊 車 adds is unchanged.
+
+### Upstream AARE d5236144..9a82bb05
+
+AARE’s own version is still 1.6.0; these changes came after that release.
+
+- Driving limits also by speed: the keyboard, long lists, video and parked-only apps are limited whenever the car moves, also in a car that never says it is being driven. The phone’s GPS is used when the car gives no speed. The limits stay for 10 seconds after the last movement; passenger mode still lifts them.
+- The picture goes on when the car stops confirming frames; it froze for good while the sound carried on.
+- A player that is still buffering counts as playing: resuming at the start of a drive, after a call or with the Play key no longer pauses a stream that is about to start.
+- Touch: the wrong reports of two kinds of head units are put right, where a tap became a drag or did nothing.
+- The buttons of an app’s alert that have only an icon show it, and keep their colour; they all read “OK”.
+- Messages can be answered and marked as read with the actions an app publishes only for cars.
+- Distances in kilometres or miles keep their decimal: “0.4 mi” no longer reads “0 mi”.
+- A double tap on the map of a hosted app zooms in. A single tap reaches the app about 0.3 seconds later.
+- Android 10: navigation keeps the location with the phone locked.
+- Desktop head unit: `--unrestricted`, a car that never says it is being driven.
+- The Xposed module’s documentation has a step-by-step guide to adding an app that refuses AARE.
+
 ## 1.6.0+2026-12-22.04-46.gd5236144+011 — 2026-12-25
 
 ### 白い熊 車
