@@ -227,6 +227,19 @@ fun SkDialogPanel(
     }
 }
 
+/** A field to write one line in, in the theme's field roles. */
+@Composable
+fun SkTextField(value: String, onChange: (String) -> Unit, modifier: Modifier = Modifier, hint: String = "") {
+    val size = SkUi.size(SkSize.LABEL_SIZE).sp
+    Box(modifier.fillMaxWidth().border(SkUi.dp(SkSize.PILL_REGULAR), SkUi.color(SkRole.FIELD_FRAME), RoundedCornerShape(10.dp)).padding(horizontal = 12.dp, vertical = 10.dp)) {
+        if (value.isEmpty() && hint.isNotEmpty()) Text(hint, color = SkUi.color(SkRole.TEXT_NOTE), fontSize = size)
+        androidx.compose.foundation.text.BasicTextField(
+            value, onChange, Modifier.fillMaxWidth(), singleLine = true, textStyle = androidx.compose.ui.text.TextStyle(color = SkUi.color(SkRole.FIELD_TEXT), fontSize = size),
+            cursorBrush = androidx.compose.ui.graphics.SolidColor(SkUi.color(SkRole.FIELD_CURSOR)),
+        )
+    }
+}
+
 /** A 1 dp line in the divider's role, the clear one between the groups of a list or a page. */
 @Composable
 fun SkDivider(modifier: Modifier = Modifier, role: SkRole = SkRole.LIST_DIVIDER) {

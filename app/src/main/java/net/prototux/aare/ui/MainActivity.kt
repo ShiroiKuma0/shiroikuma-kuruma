@@ -216,6 +216,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge(androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT), androidx.activity.SystemBarStyle.dark(android.graphics.Color.TRANSPARENT))
         super.onCreate(savedInstanceState)
         applyDebugExtras(intent)
+        shiroikuma.kuruma.SkFilesAtStart.created(fresh = savedInstanceState == null) // 白い熊: the access to all files
         setContent { PhoneTheme(dark = isSystemInDarkTheme()) { Surface(Modifier.fillMaxSize()) { Home() } } }
         if (savedInstanceState == null)
             net.prototux.aare.audio.CaptureConsentActivity.takeBackIfSilent(this, ProjectionService.state.value.audioCapture, "AARE opened")
@@ -225,6 +226,7 @@ class MainActivity : ComponentActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        shiroikuma.kuruma.SkFilesAtStart.opened(intent) // 白い熊: the access to all files
         if (applyDebugExtras(intent)) {
             ProjectionService.startIdleIfEnabled(this)
             recreate() // the settings screen shows the new state
@@ -280,6 +282,7 @@ private fun Home() {
     BackHandler(enabled = page != null) { page = page?.parent }
     OldAndroidNotice(settings)
     CertificateQuestion(settings)
+    shiroikuma.kuruma.SkFilesQuestion() // 白い熊: the access to all files, asked at the start
     // 白い熊: the 白い熊 車 UI page, over the settings; "App settings" on it leads back to the home list.
     var skUi by rememberSaveable { mutableStateOf(false) }
     if (skUi) { shiroikuma.kuruma.SkUiScreen(onBack = { skUi = false }, onAppSettings = { skUi = false; page = null }, onImported = { settingsGeneration++ }, onClockCards = { skUi = false; page = Page.FACES }); return }
@@ -485,6 +488,7 @@ private fun CertificateQuestion(settings: Settings) {
     if (!open) return
     val alreadyThere = remember { runCatching { net.prototux.aare.cert.CertificateStore(ctx).hasGoogleCertificate() }.getOrDefault(false) }
     if (alreadyThere) { settings.certificateQuestionAnswered = true; return }
+    shiroikuma.kuruma.SkFilesAtStart.After() // 白い熊: the question about the access to all files comes after this one
     AlertDialog(
         onDismissRequest = { open = false },
         title = { Text(stringResource(R.string.cert_question_title)) },
@@ -1172,8 +1176,8 @@ private fun CarScreenSettings(settings: Settings, refresh: Int, openFaces: () ->
     var wallpaper by remember { mutableStateOf(settings.wallpaper) }
     var mapInset by remember { mutableStateOf(settings.mapCardBottomInset) }
     val scope = rememberCoroutineScope()
-    val photoPicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
-        if (uri != null) scope.launch {
+    val photoPicker = shiroikuma.kuruma.rememberFileChoice(shiroikuma.kuruma.SkFileKind.PICTURE, stringResource(R.string.sk_files_for_wallpaper)) { uri -> // 白い熊: the file dialog
+        scope.launch {
             val ok = withContext(Dispatchers.IO) { saveWallpaper(ctx, uri) }
             if (ok) {
                 // Through "none", so the car reloads the photo even if one was already set.
@@ -1238,7 +1242,7 @@ private fun CarScreenSettings(settings: Settings, refresh: Int, openFaces: () ->
         Section(stringResource(R.string.setup_section_dashboard)) {
             Select(stringResource(R.string.setup_choice_wallpaper), listOf("none" to stringResource(R.string.setup_wallpaper_none)) + WALLPAPER_NAMES.map { it to it.replaceFirstChar(Char::uppercase) } +
                 listOf(Settings.WALLPAPER_CUSTOM to stringResource(R.string.setup_wallpaper_photo)), wallpaper) { choice ->
-                if (choice == Settings.WALLPAPER_CUSTOM) photoPicker.launch("image/*")
+                if (choice == Settings.WALLPAPER_CUSTOM) photoPicker()
                 else { wallpaper = choice; settings.wallpaper = choice }
             }
             Spacer(Modifier.height(8.dp))
@@ -1963,9 +1967,8 @@ private fun CertificatesCard(certs: CertificateStore, state: ProjectionService.S
     val settings = remember { Settings(ctx) }
     var autoUpdate by remember { mutableStateOf(settings.certAutoUpdate) }
     val scope = rememberCoroutineScope()
-    val keyPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { keyUri ->
-        val certUri = pickCert ?: return@rememberLauncherForActivityResult
-        if (keyUri == null) return@rememberLauncherForActivityResult
+    val keyPicker = shiroikuma.kuruma.rememberFileChoice(shiroikuma.kuruma.SkFileKind.KEY) { keyUri -> // 白い熊: the file dialog
+        val certUri = pickCert ?: return@rememberFileChoice
         error = runCatching {
             val cert = ctx.contentResolver.openInputStream(certUri)!!.use { it.readBytes().decodeToString() }
             val key = ctx.contentResolver.openInputStream(keyUri)!!.use { it.readBytes().decodeToString() }
@@ -1973,13 +1976,12 @@ private fun CertificatesCard(certs: CertificateStore, state: ProjectionService.S
             entries = certs.entries()
         }.exceptionOrNull()?.message
     }
-    val certPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
+    val certPicker = shiroikuma.kuruma.rememberFileChoice(shiroikuma.kuruma.SkFileKind.CERTIFICATE) { uri -> // 白い熊: the file dialog
         // Document URIs (msf:1234) carry no extension: ask the provider for the file name and type.
         val name = displayName(ctx, uri)
         val type = ctx.contentResolver.getType(uri)
         if (name.endsWith(".p12", true) || name.endsWith(".pfx", true) || type == "application/x-pkcs12") p12 = uri
-        else { pickCert = uri; keyPicker.launch(arrayOf("*/*")) }
+        else { pickCert = uri; keyPicker() }
     }
     Section(stringResource(R.string.cert_section_title)) {
         Text(stringResource(R.string.cert_hint),
@@ -1996,7 +1998,7 @@ private fun CertificatesCard(certs: CertificateStore, state: ProjectionService.S
             }
         }
         Row {
-            TextButton(onClick = { certPicker.launch(arrayOf("*/*")) }) { Text(stringResource(R.string.cert_action_import)) }
+            TextButton(onClick = { certPicker() }) { Text(stringResource(R.string.cert_action_import)) }
             TextButton(enabled = !downloading, onClick = {
                 downloading = true
                 error = null
@@ -2177,8 +2179,7 @@ private fun VehicleOverridesCard() {
     val file = remember { net.prototux.aare.car.VehicleOverrides.file(ctx) }
     var count by remember { mutableIntStateOf(net.prototux.aare.car.VehicleOverrides.ruleCount(ctx)) }
     var problem by remember { mutableStateOf(net.prototux.aare.car.VehicleOverrides.problem(ctx)) }
-    val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
+    val import = shiroikuma.kuruma.rememberFileChoice(shiroikuma.kuruma.SkFileKind.RULES) { uri -> // 白い熊: the file dialog
         runCatching {
             ctx.contentResolver.openInputStream(uri)?.use { input -> file.outputStream().use { input.copyTo(it) } }
         }.onFailure { Toast.makeText(ctx, it.message, Toast.LENGTH_SHORT).show() }
@@ -2203,7 +2204,7 @@ private fun VehicleOverridesCard() {
         Text(file.absolutePath, style = MaterialTheme.typography.bodySmall.copy(fontFamily = FontFamily.Monospace),
             color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 2.dp))
         Row {
-            TextButton(onClick = { import.launch(arrayOf("application/json", "text/plain", "*/*")) }) { Text(stringResource(R.string.vehicles_import)) }
+            TextButton(onClick = { import() }) { Text(stringResource(R.string.vehicles_import)) }
             TextButton(onClick = {
                 runCatching { file.parentFile?.mkdirs(); file.writeText(net.prototux.aare.car.VehicleOverrides.template()) }
                     .onFailure { Toast.makeText(ctx, it.message, Toast.LENGTH_SHORT).show() }
@@ -2337,8 +2338,7 @@ private fun LogCard() {
     val log by DiagLog.lines.collectAsState()
     val title = stringResource(R.string.setup_section_connection_log)
     // Writes every retained line to a file the user picks, to attach to a bug report.
-    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
+    val save = shiroikuma.kuruma.rememberSaveChoice(stringResource(R.string.sk_files_for_log), "text/plain") { uri -> // 白い熊: the file dialog
         runCatching {
             ctx.contentResolver.openOutputStream(uri)?.use { it.write(DiagLog.lines.value.joinToString("\n").toByteArray()) }
         }.onFailure { Toast.makeText(ctx, it.message, Toast.LENGTH_SHORT).show() }
@@ -2361,7 +2361,7 @@ private fun LogCard() {
                     ctx.getSystemService(ClipboardManager::class.java)
                         ?.setPrimaryClip(ClipData.newPlainText(title, log.joinToString("\n")))
                 }) { Text(stringResource(android.R.string.copy)) }
-                TextButton(onClick = { save.launch("aare-log.txt") }) { Text(stringResource(R.string.setup_log_save)) }
+                TextButton(onClick = { save("aare-log.txt") }) { Text(stringResource(R.string.setup_log_save)) }
                 TextButton(onClick = { DiagLog.clear() }) { Text(stringResource(R.string.common_clear)) }
             }
         }
@@ -2379,8 +2379,7 @@ private fun SettingsBackupCard(settings: Settings, onImported: () -> Unit) {
     val ctx = LocalContext.current
     val scope = rememberCoroutineScope()
     var pendingImport by remember { mutableStateOf<Uri?>(null) }
-    val export = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
+    val export = shiroikuma.kuruma.rememberSaveChoice(stringResource(R.string.sk_files_for_settings), "application/json") { uri -> // 白い熊: the file dialog
         // 白い熊: the UI page (roles, measures, fonts, arrangement) travels in the same file.
         val json = SettingsBackup.export(settings.all).put(shiroikuma.kuruma.SkUi.PREFS, shiroikuma.kuruma.SkUi.toJson()).toString(2)
         scope.launch {
@@ -2391,15 +2390,15 @@ private fun SettingsBackupCard(settings: Settings, onImported: () -> Unit) {
             if (!ok) Toast.makeText(ctx, R.string.setup_backup_export_failed, Toast.LENGTH_LONG).show()
         }
     }
-    val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri != null) pendingImport = uri
+    val import = shiroikuma.kuruma.rememberFileChoice(shiroikuma.kuruma.SkFileKind.SETTINGS) { uri -> // 白い熊: the file dialog
+        pendingImport = uri
     }
     Section(stringResource(R.string.setup_section_backup)) {
         Text(stringResource(R.string.setup_backup_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(8.dp))
         Row {
-            TextButton(onClick = { export.launch("aare-settings.json") }) { Text(stringResource(R.string.setup_backup_export)) }
-            TextButton(onClick = { import.launch(arrayOf("application/json", "text/plain", "*/*")) }) { Text(stringResource(R.string.setup_backup_import)) }
+            TextButton(onClick = { export("aare-settings.json") }) { Text(stringResource(R.string.setup_backup_export)) }
+            TextButton(onClick = { import() }) { Text(stringResource(R.string.setup_backup_import)) }
         }
     }
     pendingImport?.let { uri ->
@@ -2582,8 +2581,7 @@ private fun DeveloperLogCard() {
     val ctx = LocalContext.current
     val settings = remember { Settings(ctx) }
     val scope = rememberCoroutineScope()
-    val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("text/plain")) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
+    val save = shiroikuma.kuruma.rememberSaveChoice(stringResource(R.string.sk_files_for_dev_log), "text/plain") { uri -> // 白い熊: the file dialog
         scope.launch {
             val saved = withContext(Dispatchers.IO) {
                 runCatching {
@@ -2606,7 +2604,7 @@ private fun DeveloperLogCard() {
             privacy = it; settings.developerLogPrivacy = it
             if (settings.developerMode) DevLog.restart(ctx)
         }
-        TextButton(onClick = { save.launch("aare-developer-log.txt") }) { Text(stringResource(R.string.setup_dev_log_save)) }
+        TextButton(onClick = { save("aare-developer-log.txt") }) { Text(stringResource(R.string.setup_dev_log_save)) }
     }
 }
 

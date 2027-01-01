@@ -88,7 +88,7 @@ class StateExportService : Service() {
             SkUi.exportDir.isNotBlank() -> {
                 val tree = SkUi.exportDir
                 SkBackup.exportToTree(app, Uri.parse(tree), categories, onProgress) { cancelled }
-                    ?.let { SkBackup.Written((SkBackup.treePath(tree) ?: tree) + "/" + it.name, it.bytes, it.categories) }
+                    ?.let { SkBackup.Written((shiroikuma.kuruma.SkFiles.directory(Uri.parse(tree))?.path ?: tree) + "/" + it.name, it.bytes, it.categories) }
             }
             else -> return "ERROR:no-directory"
         } ?: return "ERROR:cancelled"

@@ -142,12 +142,6 @@ object SkBackup {
         else -> "$bytes B"
     }
 
-    /** The real path of a directory chosen on the device's own storage ("primary:Backups"), where there is one. */
-    fun treePath(tree: String): String? = runCatching {
-        val id = DocumentsContract.getTreeDocumentId(Uri.parse(tree))
-        if (id.startsWith("primary:")) "/storage/emulated/0/" + id.removePrefix("primary:") else null
-    }.getOrNull()
-
     private fun ZipOutputStream.json(name: String, json: JSONObject) {
         putNextEntry(ZipEntry(name))
         write(json.toString(2).toByteArray())
@@ -155,7 +149,7 @@ object SkBackup {
     }
 
     /**
-     * Writes the backup into the directory [tree] names. The archive is written under a ".part"
+     * Writes the backup into the directory [tree] names, a path or an address of Android's picker ([SkFiles]). The archive is written under a ".part"
      * name and takes its final name only once it is complete; a failure removes the part, so
      * that nothing half-written ever looks like a backup.
      */
@@ -164,6 +158,7 @@ object SkBackup {
         onProgress: ((cat: Cat, position: Int, total: Int) -> Unit)? = null,
         isCancelled: () -> Boolean = { false },
     ): Written? {
+        if (SkFiles.isPath(tree)) return exportToDirectory(context, File(tree.path!!), categories, onProgress, isCancelled)?.let { Written(File(it.name).name, it.bytes, it.categories) }
         val resolver = context.contentResolver
         val name = fileName()
         val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
@@ -259,30 +254,15 @@ object SkBackup {
 
     // ------------------------------------------------------------------ the directory
 
-    /** Keeps the right to the directory the picker returned, across restarts. */
+    /** Keeps the directory chosen: a path as it is, Android's address with the right to it across restarts. */
     fun keep(context: Context, tree: Uri) {
-        context.contentResolver.takePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+        if (!SkFiles.isPath(tree)) context.contentResolver.takePersistableUriPermission(tree, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
         SkUi.storeExportDir(tree.toString())
     }
 
-    /** The directory as a person reads it: "Backups" of "primary:Backups", or the whole id. */
-    fun directoryName(tree: String): String = runCatching {
-        DocumentsContract.getTreeDocumentId(Uri.parse(tree)).substringAfter(':').ifBlank { DocumentsContract.getTreeDocumentId(Uri.parse(tree)) }
-    }.getOrDefault(tree)
-
     /** The newest complete backup in the directory, with its time; a ".part" is never one. */
-    fun newest(context: Context, tree: Uri): Pair<String, Long>? = runCatching {
-        val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
-        var best: Pair<String, Long>? = null
-        context.contentResolver.query(children, arrayOf(DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_LAST_MODIFIED), null, null, null)?.use { c ->
-            while (c.moveToNext()) {
-                val name = c.getString(0) ?: continue
-                if (!name.startsWith(FILE_PREFIX) || !name.endsWith(".zip")) continue
-                val modified = c.getLong(1)
-                if (best == null || modified > best!!.second) best = name to modified
-            }
-        }
-        best
+    fun newest(context: Context, dir: Uri): Pair<String, Long>? = runCatching {
+        SkFiles.files(context, dir).filter { (name, _) -> name.startsWith(FILE_PREFIX) && name.endsWith(".zip") }.maxByOrNull { it.second }
     }.getOrNull()
 
     fun stamp(millis: Long): String = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.ROOT).format(Date(millis))

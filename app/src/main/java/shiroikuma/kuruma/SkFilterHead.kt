@@ -305,6 +305,11 @@ class SkFilterHeadState internal constructor(val screen: String) {
         if (moved) SkUi.storeFilterLayout(SkFilterLayout.write(SkUi.filterLayout, screen, layout))
     }
 
+    /** A tap on [item]. The chip sees the lifting finger before the drag does: one that was held and never moved says what it does. */
+    internal fun tapped(item: SkFilterItem) {
+        if (dragKey == null) item.onToggle() else { val held = ghost; cancel(); help = held }
+    }
+
     internal fun cancel() {
         dragKey = null; dragZone = null; ghost = null; ghostHeading = null
         layout = SkFilterLayout.read(SkUi.filterLayout, screen)
@@ -552,6 +557,9 @@ fun SkFilterRow(
     modifier: Modifier = Modifier,
     sister: Boolean? = null,
     onSister: () -> Unit = {},
+    /** Found and total, for a head without the search field that shows them; with them comes the ✕ that clears every filter. */
+    count: Pair<Int, Int>? = null,
+    onClear: () -> Unit = {},
 ) {
     val density = LocalDensity.current.density
     val haptic = LocalHapticFeedback.current
@@ -573,7 +581,7 @@ fun SkFilterRow(
                 pinned.isNotEmpty() -> pinned.forEach { item ->
                     key(item.key) {
                         SkFilterChip(
-                            item.label, item.color, on = false, onClick = item.onToggle, icon = item.icon, count = item.count,
+                            item.label, item.color, on = false, onClick = { head.tapped(item) }, icon = item.icon, count = item.count,
                             modifier = Modifier.draggableFilter(head, ZONE_ROW, item.key, item, null, density) { haptic.performHapticFeedback(HapticFeedbackType.LongPress) },
                         )
                     }
@@ -582,6 +590,18 @@ fun SkFilterRow(
             }
         }
         Spacer(Modifier.width(8.dp))
+        if (count != null) {
+            Text(
+                buildAnnotatedString {
+                    withStyle(SpanStyle(fontWeight = FontWeight.Bold, color = SkUi.color(SkRole.FILTER_COUNT))) { append(count.first.toString()) }
+                    withStyle(SpanStyle(color = SkUi.color(SkRole.LIST_SECONDARY))) { append(" / ${count.second}") }
+                },
+                fontSize = SkUi.size(SkSize.NOTE_SIZE).sp,
+            )
+            if (tokens.isNotEmpty()) Icon(Icons.Rounded.Close, stringResource(R.string.sk_flt_clear_all), tint = SkUi.color(SkRole.FILTER_ON),
+                modifier = Modifier.size(32.dp).clip(CircleShape).clickable(onClick = onClear).padding(7.dp))
+            Spacer(Modifier.width(8.dp))
+        }
         val badge = tokens.size + if (sister == true) 1 else 0
         Box {
             RoundButton(head.open, SkUi.color(SkRole.FILTER_ON), stringResource(if (head.open) R.string.sk_flt_fold else R.string.sk_flt_unfold), { head.toggle() }) {
@@ -659,7 +679,7 @@ fun SkFilterFoldUnder(head: SkFilterHeadState, groups: List<SkFilterGroup>, onCl
                     val chip: @Composable (SkFilterItem) -> Unit = { item ->
                         key(item.key) {
                             SkFilterChip(
-                                item.label, item.color, item.on, item.onToggle, icon = item.icon, count = item.count,
+                                item.label, item.color, item.on, { head.tapped(item) }, icon = item.icon, count = item.count,
                                 modifier = if (item.fixed) Modifier.onGloballyPositioned { c -> head.bounds[head.boundsKey(group.key, item.key)] = c.boundsInWindow() }
                                 else Modifier.draggableFilter(head, group.key, item.key, item, null, density) { haptic.performHapticFeedback(HapticFeedbackType.LongPress) },
                             )

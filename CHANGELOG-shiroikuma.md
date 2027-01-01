@@ -3,6 +3,16 @@
 This file carries both histories: what 白い熊 車 adds, and the notes of the AARE versions each
 release is built on. Newest first.
 
+## Unreleased
+
+### 白い熊 車
+
+- One file dialog, 白い熊’s own, for every file and directory chosen on the phone: the backup directory and the import of a backup, fonts, the wallpaper, the pictures of layouts and cards, certificates and keys, vehicle rules, the connection log and the developer log. It shows the list in five looks, the storages and the directories used last, takes a typed path, and searches names, tags and regular expressions in the open directory and below. A file that is already there is replaced only after a second question.
+- The dialog needs the access to all files. Where it is refused, Android’s picker is used as before.
+- The access to all files is asked for when the app is opened on the phone, as long as it is not granted: “Grant” opens Android’s page for it, “Not now” leaves it until the next start. Never on the car’s screen.
+- A filter chip held with a quite still finger says what it does; it no longer switches its filter.
+- UI page: the section “File dialog” with the access, the tag list that all of 白い熊’s apps share, and the dialog’s colours.
+
 ## 1.6.0+2026-12-24.09-01.g9a82bb05+000 — 2026-12-26
 
 ### 白い熊 車

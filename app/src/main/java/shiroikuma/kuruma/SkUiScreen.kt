@@ -46,6 +46,9 @@ import androidx.compose.material.icons.rounded.Dashboard
 import androidx.compose.material.icons.rounded.KeyboardArrowDown
 import androidx.compose.material.icons.rounded.VpnLock
 import androidx.compose.material.icons.rounded.FilterList
+import androidx.compose.material.icons.rounded.Sell
+import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Category
 import androidx.compose.material.icons.rounded.ContentCopy
 import androidx.compose.material.icons.rounded.CreateNewFolder
@@ -102,6 +105,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import androidx.core.graphics.drawable.toBitmap
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -156,6 +161,7 @@ fun SkUiScreen(onBack: () -> Unit, onAppSettings: () -> Unit, onImported: () -> 
         PageSection("lists", R.string.sk_ui_sec_lists, Icons.AutoMirrored.Rounded.ViewList, SkRole.SEC_FRAME, preview = { ListsPreview() }) { GroupSection(SkGroup.LISTS) },
         PageSection("menus", R.string.sk_ui_sec_menus, Icons.Rounded.Menu, SkRole.SEC_REACH, preview = { MenuPreview() }) { GroupSection(SkGroup.MENUS) },
         PageSection("filters", R.string.sk_ui_sec_filters, Icons.Rounded.FilterList, SkRole.SEC_CONTROLS, preview = { SkFiltersPreview() }) { GroupSection(SkGroup.FILTERS) },
+        PageSection("files", R.string.sk_ui_sec_files, Icons.Rounded.Folder, SkRole.SEC_REACH) { FilesSection() },
         PageSection("car", R.string.sk_ui_sec_car, Icons.Rounded.DirectionsCar, SkRole.SEC_FRAME, preview = { CarPreview() }) {
             CarThemeRows(onClockCards)
             GroupSection(SkGroup.CAR, listOf(SkFont.CAR_TEXT, SkFont.CAR_CLOCK))
@@ -493,6 +499,27 @@ private fun GroupSection(group: SkGroup, fonts: List<SkFont> = emptyList()) {
         SubHeader(stringResource(R.string.sk_ui_sub_measures))
         sizes.forEach { if (it != SkSize.CAR_SIDE_WIDTH || !SkDash.on) SliderRow(it) }
     }
+}
+
+/** The file dialog: whether the app may see all files, which it needs for it, the tag list of its search, and its colours. */
+@Composable
+private fun FilesSection() {
+    val context = LocalContext.current
+    var allowed by remember { mutableStateOf(SkFiles.allowed) }
+    val page = rememberAccessPage { allowed = it; if (it) SkUi.storeFilesRefused(false) }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) { allowed = SkFiles.allowed }
+    if (SkFiles.askable) ActionRow(stringResource(R.string.sk_files_access), Icons.Rounded.Folder, SkRole.FILE_DIRECTORY,
+        description = stringResource(if (allowed) R.string.sk_files_access_on else R.string.sk_files_access_off), descriptionWarns = !allowed, opens = true) { page(context) }
+    // The tag list that all apps share: it lets the search find a tag by its other words.
+    val list = SkTagStore.path
+    val choose = rememberFileChoice(SkFileKind.ORG, start = { list.takeIf { it.isNotEmpty() }?.let { java.io.File(it).parentFile }?.let { Uri.fromFile(it) } }) { picked ->
+        val file = SkFiles.directory(picked)
+        if (file != null) SkTagStore.store(context, file.path) else Toast.makeText(context, R.string.sk_tag_list_not_here, Toast.LENGTH_LONG).show()
+    }
+    ActionRow(stringResource(R.string.sk_tag_list), Icons.Rounded.Sell, SkRole.SEARCH_TAGS, description = list.ifEmpty { stringResource(R.string.sk_tag_list_none) }, opens = true) { choose() }
+    if (list.isNotEmpty()) ActionRow(stringResource(R.string.sk_tag_list_clear), Icons.Rounded.Close) { SkTagStore.store(context, "") }
+    RowNote(stringResource(R.string.sk_tag_list_note))
+    GroupSection(SkGroup.FILES)
 }
 
 /** Which theme the car screen is drawn in: the roles of the "Car screen" section apply to the fork's own only. */

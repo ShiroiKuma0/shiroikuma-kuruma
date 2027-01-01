@@ -11,9 +11,6 @@ import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.net.Uri
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.PickVisualMediaRequest
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -308,13 +305,13 @@ internal fun SkLayoutList() {
     var order by remember { mutableStateOf<List<String>>(emptyList()) }
     var naming by remember { mutableStateOf<Naming?>(null) }
     var deleting by remember { mutableStateOf<SkLayout?>(null) }
-    // Saveable: the picker may end this process's screen while it is open.
+    // Saveable: a picker may end this process's screen while it is open.
     var pictureFor by rememberSaveable { mutableStateOf<String?>(null) }
     val noPicture = stringResource(R.string.sk_layout_no_picture)
-    val picker = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+    val picker = rememberFileChoice(SkFileKind.PICTURE, stringResource(R.string.sk_files_for_layout)) { uri ->
         val id = pictureFor
         pictureFor = null
-        if (uri != null && id != null) scope.launch {
+        if (id != null) scope.launch {
             val name = withContext(Dispatchers.IO) { SkLayoutPictures.take(context, uri) }
             val layout = SkDash.layouts.firstOrNull { it.id == id }
             if (name == null || layout == null) Toast.makeText(context, noPicture, Toast.LENGTH_LONG).show()
@@ -365,7 +362,7 @@ internal fun SkLayoutList() {
                 LayoutMenu(
                     layout, last = all.size < 2,
                     onEdit = { SkDash.edit(layout.id) }, onRename = { naming = Naming(layout, false) }, onDuplicate = { naming = Naming(layout, true) },
-                    onPicture = { pictureFor = layout.id; picker.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) },
+                    onPicture = { pictureFor = layout.id; picker() },
                     onNoPicture = { SkDash.picture(layout.id, ""); SkLayoutPictures.delete(context, layout.picture) },
                     onDelete = { deleting = layout },
                 )

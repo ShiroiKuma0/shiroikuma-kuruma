@@ -870,10 +870,10 @@ internal fun PhoneLayoutEditorContent(
     }
     // Photo picker (no storage permission needed); guard registry owner so JVM preview/mockup hosts stay safe.
     val launcher = if (LocalActivityResultRegistryOwner.current != null) {
-        rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
+        shiroikuma.kuruma.rememberFileChoice(shiroikuma.kuruma.SkFileKind.PICTURE, stringResource(R.string.sk_files_for_card)) { uri -> // 白い熊: the file dialog
             val target = pendingImageTarget
             pendingImageTarget = null
-            if (uri == null || target == null) return@rememberLauncherForActivityResult
+            if (target == null) return@rememberFileChoice
             val appCtx = ctx.applicationContext
             val failedMsg = ctx.getString(R.string.dash_layout_picture_import_failed)
             importingImage = true
@@ -891,7 +891,7 @@ internal fun PhoneLayoutEditorContent(
     fun pickImage(target: ImagePickTarget) {
         if (importingImage || launcher == null) return
         pendingImageTarget = target
-        launcher.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly))
+        launcher()
     }
 
     Box(modifier.fillMaxWidth().onGloballyPositioned { overlayOrigin = it.positionInRoot() }) {

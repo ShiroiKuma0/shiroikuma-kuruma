@@ -41,7 +41,7 @@ val LocalSkBarPlace = staticCompositionLocalOf<SkBarPlace?> { null }
 val LocalSkBarAlign = staticCompositionLocalOf<androidx.compose.ui.Alignment> { androidx.compose.ui.Alignment.Center }
 
 /** The sections of the UI page a role, a measure or a font is set in. */
-enum class SkGroup { FOUNDATION, TEXT, BUTTONS, SWITCHES, DIALOGS, MENUS, LISTS, FILTERS, CAR, SECTION_ICONS }
+enum class SkGroup { FOUNDATION, TEXT, BUTTONS, SWITCHES, DIALOGS, MENUS, LISTS, FILTERS, FILES, CAR, SECTION_ICONS }
 
 /**
  * The role table. The two primaries and the colours that carry a meaning are written here, once,
@@ -63,6 +63,7 @@ enum class SkRole(val key: String, val group: SkGroup, val default: Int, @String
     TEXT_UNSET("text_unset", SkGroup.TEXT, Sk.RED, R.string.sk_role_text_unset),
     FIELD_FRAME("field_frame", SkGroup.TEXT, Sk.YELLOW, R.string.sk_role_field_frame),
     FIELD_TEXT("field_text", SkGroup.TEXT, Sk.YELLOW, R.string.sk_role_field_text),
+    FIELD_CURSOR("field_cursor", SkGroup.TEXT, Sk.YELLOW, R.string.sk_role_field_cursor),
 
     // Buttons
     PILL_FRAME("pill_frame", SkGroup.BUTTONS, Sk.YELLOW, R.string.sk_role_pill_frame),
@@ -141,6 +142,34 @@ enum class SkRole(val key: String, val group: SkGroup, val default: Int, @String
     FILTER_IN_CAR("filter_in_car", SkGroup.FILTERS, Sk.GREEN, R.string.sk_role_filter_in_car),
     FILTER_HIDDEN("filter_hidden", SkGroup.FILTERS, Sk.RED, R.string.sk_role_filter_hidden),
     FILTER_KIND("filter_kind", SkGroup.FILTERS, Sk.LIGHT_BLUE, R.string.sk_role_filter_kind),
+
+    // The file dialog: what it is open for, the directories, and the files that cannot be taken
+    FILE_SURROUND("file_surround", SkGroup.FILES, Sk.SURROUND, R.string.sk_role_file_surround),
+    FILE_SAVE("file_save", SkGroup.FILES, Sk.ORANGE, R.string.sk_role_file_save),
+    FILE_OPEN("file_open", SkGroup.FILES, Sk.LIGHT_BLUE, R.string.sk_role_file_open),
+    FILE_DIRECTORY("file_directory", SkGroup.FILES, Sk.HEAVY_BLUE, R.string.sk_role_file_directory),
+    FILE_NAME("file_name", SkGroup.FILES, Sk.LIGHT_BLUE, R.string.sk_role_file_name),
+    FILE_BOX_FRAME("file_box_frame", SkGroup.FILES, Sk.DARK_ACCENT, R.string.sk_role_file_box_frame),
+    FILE_MARK("file_mark", SkGroup.FILES, Sk.YELLOW, R.string.sk_role_file_mark),
+    FILE_BACK("file_back", SkGroup.FILES, Sk.SWITCH_OFF, R.string.sk_role_file_back),
+    FILE_TOOL("file_tool", SkGroup.FILES, Sk.YELLOW, R.string.sk_role_file_tool),
+    FILE_ROW_LINE("file_row_line", SkGroup.FILES, Sk.ROW_LINE, R.string.sk_role_file_row_line),
+    FILE_GRIP("file_grip", SkGroup.FILES, Sk.YELLOW, R.string.sk_role_file_grip),
+    SEARCH_NAME("search_name", SkGroup.FILES, Sk.ROSE, R.string.sk_role_search_name),
+    SEARCH_TAGS("search_tags", SkGroup.FILES, Sk.LIGHT_BLUE, R.string.sk_role_search_tags),
+    SEARCH_REGEX("search_regex", SkGroup.FILES, Sk.ORANGE, R.string.sk_role_search_regex),
+    SEARCH_HOW("search_how", SkGroup.FILES, Sk.HEAVY_BLUE, R.string.sk_role_search_how),
+    FOUND_KINDS("found_kinds", SkGroup.FILES, Sk.HEAVY_BLUE, R.string.sk_role_found_kinds),
+    FOUND_CODES("found_codes", SkGroup.FILES, Sk.YELLOW, R.string.sk_role_found_codes),
+    FOUND_YEARS("found_years", SkGroup.FILES, Sk.ORANGE, R.string.sk_role_found_years),
+    FOUND_DIRECTORIES("found_directories", SkGroup.FILES, Sk.WHITE, R.string.sk_role_found_directories),
+    FOUND_PICTURES("found_pictures", SkGroup.FILES, Sk.LIGHT_BLUE, R.string.sk_role_found_pictures),
+    FOUND_VIDEOS("found_videos", SkGroup.FILES, Sk.ROSE, R.string.sk_role_found_videos),
+    FOUND_AUDIO("found_audio", SkGroup.FILES, Sk.ORANGE, R.string.sk_role_found_audio),
+    FOUND_DOCUMENTS("found_documents", SkGroup.FILES, Sk.YELLOW, R.string.sk_role_found_documents),
+    FOUND_ARCHIVES("found_archives", SkGroup.FILES, Sk.SWITCH_OFF, R.string.sk_role_found_archives),
+    FOUND_APPS("found_apps", SkGroup.FILES, Sk.RED, R.string.sk_role_found_apps),
+    FOUND_OTHER("found_other", SkGroup.FILES, Sk.GREY, R.string.sk_role_found_other),
 
     SEC_BASE("sec_base", SkGroup.SECTION_ICONS, Sk.YELLOW, R.string.sk_role_sec_base),
     SEC_CONTROLS("sec_controls", SkGroup.SECTION_ICONS, Sk.GREEN, R.string.sk_role_sec_controls),
@@ -227,7 +256,11 @@ enum class SkFont(val key: String, @StringRes val label: Int) {
 /** The values written once: the two primaries, and the colours that carry a meaning. */
 object Sk {
     const val YELLOW = 0xFFFFFF00.toInt()
+    const val WHITE = 0xFFFFFFFF.toInt()
+    const val GREY = 0xFF9E9E9E.toInt()
     const val BLACK = 0xFF000000.toInt()
+    /** The ground at 70 %: what a panel of almost the whole screen leaves of the app behind it. */
+    const val SURROUND = 0xB3000000.toInt()
     const val DIM_GOLD = 0xFFC8C800.toInt()
     const val DARK_ACCENT = 0xFFB3B300.toInt()
     const val SWITCH_OFF = 0xFF8C8C00.toInt()
@@ -237,6 +270,8 @@ object Sk {
     const val HEAVY_BLUE = 0xFF0066FF.toInt()
     const val ORANGE = 0xFFFF8000.toInt()
     const val ROSE = 0xFFFF3D7F.toInt()
+    /** The accent mixed 30 in 100 into the ground. */
+    const val ROW_LINE = 0xFF4D4D00.toInt()
 
     /** The id of the fork's car theme, stored in the settings: never change it. */
     const val CAR_THEME_ID = "shiroikuma"
@@ -249,6 +284,9 @@ object Sk {
  */
 object SkUi {
     const val PREFS = "shiroikuma_ui"
+    /** What the file dialog remembers — order, looks, the directories used last, the tag list's path —: things of this phone, in no export. */
+    const val FILES_PREFS = "shiroikuma_files"
+    private const val FILES_REFUSED = "files_refused"
     private const val RECENT = "recent_colors"
     private const val ORDER = "section_order"
     private const val OPEN = "sections_open"
@@ -463,12 +501,22 @@ object SkUi {
         prefs?.edit()?.putString(EXPORT_DIR, tree)?.apply()
     }
 
+    /** Whether the access to all files was refused: Android's picker then comes without a question. A thing of this install, in no export. */
+    var filesRefused by mutableStateOf(false)
+        private set
+
+    fun storeFilesRefused(refused: Boolean) {
+        filesRefused = refused
+        prefs?.edit()?.putBoolean(FILES_REFUSED, refused)?.apply()
+    }
+
     /** Safe to call from anywhere, any number of times; the roles answer with their defaults before it. */
     fun init(context: Context) {
         if (prefs != null) return
         app = context.applicationContext
         prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         load()
+        SkTagStore.load(context)
     }
 
     private fun load() {
@@ -481,6 +529,7 @@ object SkUi {
         sectionOrder = csv(p.getString(ORDER, ""))
         openSections = csv(p.getString(OPEN, "")).toSet()
         exportDir = p.getString(EXPORT_DIR, "").orEmpty()
+        filesRefused = p.getBoolean(FILES_REFUSED, false)
         micButton = p.getInt(MIC_BUTTON, 0) != 0
         barBell = p.getInt(BAR_BELL, 1) != 0
         wholeScreen = p.getInt(WHOLE_SCREEN, 1) != 0

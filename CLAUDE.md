@@ -302,7 +302,21 @@ The list of what the fork adds on top of upstream — each entry is checked afte
    `skHold` in `KeyInjector.kt` (a long press for a focus key only when its hold has a task). Previous, next, media and navigation
    arrive there as 0–1 ms presses: no hold is possible on them.
 40. The voice button over Bluetooth hands-free: `SkVoiceCommandActivity` (`VOICE_COMMAND`, in the manifest) → `SkCarScreen.voice`, the pseudo key
-   `SK_VOICE_KEY`; only with a car connected. `Assistants.phoneDefault` leaves our own package out. Not proven in the car yet.
+   `SK_VOICE_KEY`; only with a car connected. `Assistants.phoneDefault` leaves our own package out. Does not work in the Cadillac (白い熊, 2027-01-01); the cause is open — the connection log has the line “voice button over Bluetooth” when the press reaches the app.
 41. The section “Car keys” in blocks, and which keys can be held (白い熊, 2026-12-25): `SkKeyBlocks.kt` — `SkKeyBlock` (the keys and their order),
    `SK_KEYS_LEFT_OUT` (F1, from the bench: not listed, its task dropped in `skByButton`), `skCanHold` (the Cadillac’s keys as measured, else what the
    key test found, `SkUi.carKeyHolds`, `car_key_holds`, not in the export). `SkKeyBlocksTest`.
+42. The house’s file dialog (白い熊, 2026-12-31; black-yellow skill, “File dialog — one for every disk operation”), on the phone only. **Nothing in the app
+   opens a picker but `SkFileChoice.kt`**: `rememberFileChoice(kind, what)`, `rememberSaveChoice(what, mime)`, `rememberDirectoryChoice(what, start)`, which show
+   `SkFileDialog` with the access to all files and Android’s picker without it (`SkUi.filesRefused`), and hand over a `file://` or `content://` address; a new
+   kind of file is a line of `SkFileKind`. `SkFiles.kt` (addresses, lists, storages), `SkFilePictures.kt` (tiles), `SkFileSearch.kt` / `SkFileSearchUi.kt` (search),
+   `SkTagStore.kt` (the tag list’s path) — ported from 白い熊 走査; `SkTagNames.kt` from 白い熊 書類管理, where its rules are changed first. What the dialog remembers is in
+   the preferences file `shiroikuma_files` (`SkUi.FILES_PREFS`), in no export. `SkUi.exportDir` holds either form of address. UI page section “File dialog”
+   (`SkGroup.FILES`). Hooks: `MainActivity.kt` (wallpaper, certificate and key, vehicle rules, both logs, the hidden settings card) and `DashLayoutPhoneEditor.kt`, marked
+   “白い熊: the file dialog”; after a sync `grep -rnE 'OpenDocument|CreateDocument|GetContent|PickVisualMedia\(\)' app/src/main/java` must find `SkFileChoice.kt` alone
+   (imports aside). `SkFilesTest`, `SkFileSearchTest`, pictures in `SkFileMockups`.
+43. The access to all files is asked for at every start by hand while it is not granted (白い熊, 2026-12-31; black-yellow skill, “All files access is
+   requested at the start”), on the phone’s screen only: `SkFilesAtStart.kt` — `SkFilesAtStart` (which openings of `MainActivity` are a start;
+   `SkFilesAtStartTest`), `SkFilesQuestion` (the dialog; it waits for every other dialog, and is left out in a call and on another display).
+   Hooks in `MainActivity.kt`: `created` in `onCreate`, `opened` in `onNewIntent`, `SkFilesQuestion()` after `CertificateQuestion(settings)`, `After()` in
+   that question. A new question upstream puts at the start needs its own `After()`.

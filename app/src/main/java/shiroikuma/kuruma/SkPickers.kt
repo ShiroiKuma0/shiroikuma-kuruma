@@ -2,8 +2,6 @@ package shiroikuma.kuruma
 
 import android.app.Activity
 import android.widget.Toast
-import androidx.activity.compose.rememberLauncherForActivityResult
-import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -135,8 +133,7 @@ internal fun SkFontDialog(font: SkFont, onDismiss: () -> Unit) {
     val revision = SkUi.fontRevision
     val fonts = remember(revision) { SkFonts.all(context) }
     val current = SkUi.font(font)
-    val import = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
-        if (uri == null) return@rememberLauncherForActivityResult
+    val import = rememberFileChoice(SkFileKind.FONT) { uri ->
         val id = SkFonts.import(context, uri)
         if (id == null) Toast.makeText(context, R.string.sk_ui_font_import_failed, Toast.LENGTH_LONG).show()
         else { SkUi.fontsChanged(); SkUi.setFont(font, id) }
@@ -149,7 +146,7 @@ internal fun SkFontDialog(font: SkFont, onDismiss: () -> Unit) {
         buttons = { SkPill(stringResource(R.string.sk_ui_close), main = true, onClick = onDismiss) },
     ) {
         SkPill(stringResource(R.string.sk_ui_font_import), opens = true, icon = Icons.Rounded.FileOpen, iconTint = SkUi.color(SkRole.ICON_SHARE)) {
-            import.launch(arrayOf("font/*", "application/x-font-ttf", "application/x-font-otf", "application/vnd.ms-opentype", "application/octet-stream", "*/*"))
+            import()
         }
         Text(stringResource(R.string.sk_ui_font_import_note), color = SkUi.color(SkRole.TEXT_NOTE), fontSize = noteSp(), modifier = Modifier.padding(top = 3.dp, bottom = 8.dp))
         fonts.forEachIndexed { i, id ->
