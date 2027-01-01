@@ -8,7 +8,7 @@ A fork of [AARE](https://github.com/prototux/AARE) with **major additions**: a b
 
 Installs **side-by-side** with AARE (app id `shiroikuma.kuruma`).
 
-**📥 Latest release: [`1.6.0+2026-12-24.09-01.g9a82bb05+000`](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases)
+**📥 Latest release: [`1.6.0+2026-12-24.09-01.g9a82bb05+004`](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases/latest)** — [all releases & APK downloads »](https://github.com/ShiroiKuma0/shiroikuma-kuruma/releases)
 
 </div>
 
@@ -64,6 +64,11 @@ Android lets no app inside a strict VPN use the car’s Wi-Fi, so a wireless And
 
 ## 🎛️ The car’s keys run your tasks
 A key of the steering wheel or the knob can run a task of [白い熊 自由作業盤](https://github.com/ShiroiKuma0/shiroikuma-jiyusagyoban) — one when it is pressed, another when it is held, a third on a double press. Start and end a voice memo without looking at a screen, or anything else a task can do. The tasks are picked from a tree of projects and groups, in colour and with a search, on the page “Car keys”. While a memo records, a red microphone stands over the map or in the car’s bar, and the music plays on after the last beep. The keys stand in blocks, each with a mark that says whether a hold works on it, and a key test shows which keys the car really sends.
+
+---
+
+## 📁 One file dialog for everything
+Saving, opening and choosing a directory happen in one dialog of the app’s own, black and yellow like the rest: five looks from a plain list to picture tiles, the storages and the directories used last, a typed path, and a search by name, tag or regular expression that reaches into the directories below. Nothing is overwritten without a second question. It needs the access to all files; without it, Android’s own picker does the job.
 
 ---
 
