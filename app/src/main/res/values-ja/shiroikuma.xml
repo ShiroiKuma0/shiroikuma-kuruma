@@ -275,6 +275,8 @@
     <string name="sk_keytest_file">保存先: %1$s</string>
     <string name="sk_keytest_codes">車が送れると伝えたキーは%1$d個: %2$s</string>
     <string name="sk_keytest_codes_none">車が送れるキーは、一度接続すると分かります。</string>
+    <string name="sk_extra_channels">音声ボタンをほかのチャンネルでも探す</string>
+    <string name="sk_extra_channels_note">テスト用の設定です。次の接続から、車のほかの入力チャンネルと「Hotword」チャンネルも開き、車がそこで送る内容を接続ログに記録します。音声ボタンがそこに届けば、すぐに使えます。車の動作がおかしくなった場合はオフにしてください。</string>
     <string name="sk_voice_key">音声ボタン（Bluetooth 経由）</string>
     <string name="sk_voice_note">音声ボタンを通話用の Bluetooth 接続で送る車があります。その場合は、車が通話用に接続されている必要があります。タスクがなければ音声アシスタントを開きます。届いているかどうかは、キーのテストで分かります。</string>
     <string name="sk_voice_seen">Bluetooth 経由で受信 · %1$d 回</string>

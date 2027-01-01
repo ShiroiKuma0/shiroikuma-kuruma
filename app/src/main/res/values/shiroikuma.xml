@@ -277,6 +277,8 @@
     <string name="sk_keytest_file">Saved in: %1$s</string>
     <string name="sk_keytest_codes">The car says it can send %1$d keys: %2$s</string>
     <string name="sk_keytest_codes_none">Which keys the car can send is known once it has connected.</string>
+    <string name="sk_extra_channels">Look for the voice button on more channels</string>
+    <string name="sk_extra_channels_note">A test: from the next connection on, the app also opens the car’s other input channels and its “Hotword” channel, and writes what the car sends there into the connection log. If the voice button arrives there, it works at once. Turn this off if the car behaves differently.</string>
     <string name="sk_voice_key">Voice button (over Bluetooth)</string>
     <string name="sk_voice_note">Some cars send the voice button over the Bluetooth connection for calls. The car then has to be connected for calls. Without a task it opens the voice assistant. The key test shows whether it arrives.</string>
     <string name="sk_voice_seen">Arrived over Bluetooth · pressed %1$d ×</string>

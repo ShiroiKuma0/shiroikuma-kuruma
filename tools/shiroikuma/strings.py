@@ -298,6 +298,8 @@ S = {
     "sk_keytest_file": ("Saved in: %1$s", "保存先: %1$s"),
     "sk_keytest_codes": ("The car says it can send %1$d keys: %2$s", "車が送れると伝えたキーは%1$d個: %2$s"),
     "sk_keytest_codes_none": ("Which keys the car can send is known once it has connected.", "車が送れるキーは、一度接続すると分かります。"),
+    "sk_extra_channels": ("Look for the voice button on more channels", "音声ボタンをほかのチャンネルでも探す"),
+    "sk_extra_channels_note": ("A test: from the next connection on, the app also opens the car’s other input channels and its “Hotword” channel, and writes what the car sends there into the connection log. If the voice button arrives there, it works at once. Turn this off if the car behaves differently.", "テスト用の設定です。次の接続から、車のほかの入力チャンネルと「Hotword」チャンネルも開き、車がそこで送る内容を接続ログに記録します。音声ボタンがそこに届けば、すぐに使えます。車の動作がおかしくなった場合はオフにしてください。"),
     "sk_voice_key": ("Voice button (over Bluetooth)", "音声ボタン（Bluetooth 経由）"),
     "sk_voice_note": ("Some cars send the voice button over the Bluetooth connection for calls. The car then has to be connected for calls. Without a task it opens the voice assistant. The key test shows whether it arrives.", "音声ボタンを通話用の Bluetooth 接続で送る車があります。その場合は、車が通話用に接続されている必要があります。タスクがなければ音声アシスタントを開きます。届いているかどうかは、キーのテストで分かります。"),
     "sk_voice_seen": ("Arrived over Bluetooth · pressed %1$d ×", "Bluetooth 経由で受信 · %1$d 回"),

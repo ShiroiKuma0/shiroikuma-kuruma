@@ -175,6 +175,7 @@ internal fun SkKeyTestRows() {
     val context = LocalContext.current
     SubHeader(stringResource(R.string.sk_keytest))
     ToggleRow(stringResource(R.string.sk_keytest_on), SkKeyTest.on, description = stringResource(R.string.sk_keytest_note), level = 2) { if (it) SkKeyTest.start(context) else SkKeyTest.stop() }
+    ToggleRow(stringResource(R.string.sk_extra_channels), SkUi.extraChannels, description = stringResource(R.string.sk_extra_channels_note), level = 2) { SkUi.storeExtraChannels(it) }
     SkKeyTest.seen.forEach { s ->
         val (key, what) = skKeySeenText(s)
         RowBox(2) { Column { Text(key, color = SkUi.color(SkRole.LIST_PRIMARY), fontSize = labelSp(), fontWeight = FontWeight.Bold); Text(what, color = SkUi.color(SkRole.LIST_SECONDARY), fontSize = noteSp()) } }

@@ -305,6 +305,7 @@ object SkUi {
     private const val BAR_ON_HOME = "bar_on_home"
     private const val CAR_KEY_CODES = "car_key_codes"
     private const val CAR_KEY_HOLDS = "car_key_holds"
+    private const val EXTRA_CHANNELS = "extra_channels"
     private const val DASH_SCREEN = "dash_screen"
     private const val DASH_APPS = "dash_apps"
     /** How high the pinned preview of a section was dragged ([skPreviewHeights]); this phone's, not exported. */
@@ -480,6 +481,15 @@ object SkUi {
         prefs?.edit()?.putString(PREVIEW_HEIGHTS, previewHeights.entries.joinToString(",") { "${it.key}:${it.value}" })?.apply()
     }
 
+    /** The test for the voice button ([SkExtraChannels]). A thing of this phone and its car, in no export. */
+    var extraChannels by mutableStateOf(false)
+        private set
+
+    fun storeExtraChannels(on: Boolean) {
+        extraChannels = on
+        prefs?.edit()?.putInt(EXTRA_CHANNELS, if (on) 1 else 0)?.apply()
+    }
+
     fun storeWholeScreen(on: Boolean) {
         wholeScreen = on
         prefs?.edit()?.putInt(WHOLE_SCREEN, if (on) 1 else 0)?.apply()
@@ -533,6 +543,7 @@ object SkUi {
         micButton = p.getInt(MIC_BUTTON, 0) != 0
         barBell = p.getInt(BAR_BELL, 1) != 0
         wholeScreen = p.getInt(WHOLE_SCREEN, 1) != 0
+        extraChannels = p.getInt(EXTRA_CHANNELS, 0) != 0
         clock24 = p.getInt(CLOCK_24, 0) and SK_CLOCK_ALL
         carLink = p.getInt(CAR_LINK, 1) != 0
         barOnHome = p.getInt(BAR_ON_HOME, 0) != 0
@@ -646,7 +657,7 @@ object SkUi {
     fun toJson(): JSONObject = JSONObject().apply {
         val p = prefs ?: return@apply
         // The backup directory is a grant of this install and means nothing on another.
-        p.all.forEach { (k, v) -> if (k != EXPORT_DIR && k != DASH_SCREEN && k != DASH_APPS && k != PREVIEW_HEIGHTS && k != CAR_KEY_CODES && k != CAR_KEY_HOLDS && (v is Int || v is String)) put(k, v) }
+        p.all.forEach { (k, v) -> if (k != EXPORT_DIR && k != DASH_SCREEN && k != DASH_APPS && k != PREVIEW_HEIGHTS && k != CAR_KEY_CODES && k != CAR_KEY_HOLDS && k != EXTRA_CHANNELS && (v is Int || v is String)) put(k, v) }
     }
 
     /**

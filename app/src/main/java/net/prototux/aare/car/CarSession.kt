@@ -427,6 +427,8 @@ class CarSession(
                 DiagLog.add("input: display ${s.inputSourceService.displayId} panel ${ch.touchScreen?.let { "${it.width}x${it.height}" } ?: "none"} of ${inputServices.size} service(s)")
             }
         }
+        // 白い熊: the test for the voice button opens further channels
+        channels += shiroikuma.kuruma.SkExtraChannels.of(context, response.channelsList.filter { quirks?.skips(AapSession.serviceKind(it)) != true }, channels) { code, down, meta, held -> main.post { if (!closed && !shiroikuma.kuruma.SkKeyTest.onKey(context, code, down, held)) keys.onKey(code, down, meta, held) } }
         // Services the head unit lists that AARE doesn't speak, opened because a rule says this car wants them open.
         if (quirks?.openServices != null) for (s in response.channelsList) {
             val kind = AapSession.serviceKind(s)

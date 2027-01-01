@@ -3,6 +3,12 @@
 This file carries both histories: what 白い熊 車 adds, and the notes of the AARE versions each
 release is built on. Newest first.
 
+## Unreleased
+
+### 白い熊 車
+
+- UI page, section “Car keys”: the switch “Look for the voice button on more channels”, off by default. It is a test for cars whose voice button never arrives: from the next connection on, the car’s other input channels and its “Hotword” channel are opened too, and what the car sends there is written into the connection log. A voice key that arrives there works at once.
+
 ## 1.6.0+2026-12-24.09-01.g9a82bb05+004 — 2027-01-01
 
 ### 白い熊 車

@@ -320,3 +320,7 @@ The list of what the fork adds on top of upstream — each entry is checked afte
    `SkFilesAtStartTest`), `SkFilesQuestion` (the dialog; it waits for every other dialog, and is left out in a call and on another display).
    Hooks in `MainActivity.kt`: `created` in `onCreate`, `opened` in `onNewIntent`, `SkFilesQuestion()` after `CertificateQuestion(settings)`, `After()` in
    that question. A new question upstream puts at the start needs its own `After()`.
+44. A test for the voice button (白い熊, 2027-01-01): `SkExtraChannels.kt` — with `SkUi.extraChannels` (`extra_channels`, off, in no export; row under the
+   key test) the car's other inputs and Google's Hotword extension are opened too, what comes there goes into the connection log (“voice button test: …”), and a
+   voice key from there is taken as one. Never `com.gm.vip`. Hook: one line in `onServiceDiscovery` of `CarSession.kt`. `SkExtraChannelsTest`. It goes once the
+   button's way is known.
